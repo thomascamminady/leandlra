@@ -2,6 +2,7 @@ import LeanDLRA.Foundations.OneSided
 import LeanDLRA.Foundations.Galerkin
 import LeanDLRA.Stability.Energy
 import LeanDLRA.Matrix.Frobenius
+import LeanDLRA.Stiff.Defs
 
 /-!
 # Unique solvability of projected implicit stages
@@ -114,10 +115,6 @@ lemma inner_sub_smul_proj_ge (hP : IsOrthProj P) {α h : ℝ} (hh : 0 ≤ h) {x 
   rw [inner_sub_left, real_inner_smul_left, hP.inner_apply_left_of_mem _ hx,
     real_inner_self_eq_norm_sq]
   nlinarith [mul_le_mul_of_nonneg_left hT hh]
-
-/-- The linear map `x ↦ x - h P (T x)`. -/
-noncomputable def implicitOp (P T : E →L[ℝ] E) (h : ℝ) : E →ₗ[ℝ] E :=
-  LinearMap.id - h • (P.comp T).toLinearMap
 
 @[simp] lemma implicitOp_apply (P T : E →L[ℝ] E) (h : ℝ) (x : E) :
     implicitOp P T h x = x - h • P (T x) := rfl
@@ -562,10 +559,6 @@ end WeightedMismatch
 
 section LocallyLipschitz
 
-/-- The radial retraction onto the closed ball of radius `R` (the metric projection onto the
-ball). -/
-noncomputable def zeroBallRetract (R : ℝ) (x : E) : E := if ‖x‖ ≤ R then x else (R / ‖x‖) • x
-
 lemma norm_zeroBallRetract_le {R : ℝ} (hR : 0 ≤ R) (x : E) : ‖zeroBallRetract R x‖ ≤ R := by
   unfold zeroBallRetract
   split_ifs with h
@@ -940,14 +933,6 @@ theorem frob_inner_mul_right_self_le (B : Matrix n n ℝ) {b : ℝ}
   refine frob_inner_mul_self_le Bᵀ (fun y => ?_) Yᵀ
   rw [dotProduct_mulVec, vecMul_transpose, dotProduct_comm]
   exact hB y
-
-/-- The Sylvester operator `K ↦ A K + K M`. -/
-noncomputable def sylvesterOp (A : Matrix m m ℝ) (M : Matrix k k ℝ) :
-    Matrix m k ℝ →ₗ[ℝ] Matrix m k ℝ where
-  toFun K := A * K + K * M
-  map_add' K L := by simp only [Matrix.mul_add, Matrix.add_mul]; abel
-  map_smul' r K := by
-    simp only [Matrix.mul_smul, Matrix.smul_mul, smul_add, RingHom.id_apply]
 
 @[simp] lemma sylvesterOp_apply (A : Matrix m m ℝ) (M : Matrix k k ℝ) (K : Matrix m k ℝ) :
     sylvesterOp A M K = A * K + K * M := rfl
@@ -1378,10 +1363,6 @@ end Rothe
 /-! ### Minimising-movement (variational implicit) low-rank steps (OP-ST-17) -/
 
 section MinimizingMovement
-
-/-- The minimising-movement objective `ℰ(X) + ‖X - X₀‖² / (2 h)`. -/
-noncomputable def mmObjective (ℰ : E → ℝ) (h : ℝ) (X₀ X : E) : ℝ :=
-  ℰ X + ‖X - X₀‖ ^ 2 / (2 * h)
 
 omit [InnerProductSpace ℝ E] in
 /-- **Unconditional energy stability of minimising-movement steps** (OP-ST-17 (a),

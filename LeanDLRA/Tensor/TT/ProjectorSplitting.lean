@@ -2,6 +2,7 @@ import LeanDLRA.Tensor.TT.Operations
 import LeanDLRA.Tensor.TT.TangentProjector
 import LeanDLRA.Integrators.ProjectorSplitting
 import LeanDLRA.Foundations.Galerkin
+import LeanDLRA.Tensor.TT.Defs
 
 /-!
 # The tensor-train projector-splitting integrator (TT-KSL, one-site TDVP)
@@ -85,11 +86,6 @@ variable {d : ℕ} {ι : Fin d → Type*} {β : ℕ → Type*} [∀ k, Fintype (
 
 section Assemble
 
-/-- The multi-index with first `k` modes `w`, mode `k` equal to `c` and remaining modes `v`. -/
-def assemble (k : ℕ) (hk : k < d) (w : ∀ i : {i : Fin d // i.val < k}, ι i) (c : ι ⟨k, hk⟩)
-    (v : ∀ i : {i : Fin d // ¬ i.val < k + 1}, ι i) : ∀ i, ι i :=
-  merge (fun i : Fin d => i.val < k) w ((suffixSuccEquiv k hk).symm (c, v))
-
 variable (k : ℕ) (hk : k < d) (w : ∀ i : {i : Fin d // i.val < k}, ι i) (c : ι ⟨k, hk⟩)
   (v : ∀ i : {i : Fin d // ¬ i.val < k + 1}, ι i)
 
@@ -133,23 +129,6 @@ end Assemble
 section Coefficients
 
 variable [∀ i, Fintype (ι i)]
-
-/-- The **core coefficient** of a tensor `Z` at core `k` with respect to the left interface of `A`
-and the right interface of `B`:
-`C̃(α, c, α') = ∑_{w, v} X_{≤k}(w, α) Z(w, c, v) X_{>k+1}(v, α')` ([WangHu2026a, Eqs. (3.7)],
-(3.15), (3.23); the core-centred contraction of
-[PeterssonHodgesHeilmannGunther2026, Eqs. (4.22)–(4.23)]). -/
-noncomputable def ttCoreCoeff (A B : TTCores ι β) (k : ℕ) (hk : k < d) (Z : Tensor ι) :
-    β k → ι ⟨k, hk⟩ → β (k + 1) → ℝ :=
-  fun a c b => ∑ w, ∑ v, ttLeft A k w a * Z (assemble k hk w c v) * ttRight B (k + 1) v b
-
-/-- The **bond coefficient** `S̃ = X_{≤k}ᵀ Z⟨k⟩ X_{>k}` of a tensor `Z` at bond `k`
-([WangHu2026a, Eqs. (3.11), (3.19)]; the bond-centred contraction of
-[PeterssonHodgesHeilmannGunther2026, Eq. (4.26)]). -/
-noncomputable def ttBondCoeff (A B : TTCores ι β) (k : ℕ) (Z : Tensor ι) :
-    Matrix (β k) (β k) ℝ :=
-  fun a a' => ∑ w, ∑ v, ttLeft A k w a * Z (merge (fun i : Fin d => i.val < k) w v) *
-    ttRight B k v a'
 
 /-- **The core update is the forward substep projector** ([WangHu2026a], Steps 1b–1c, 3b–3c,
 5b–5c; [PeterssonHodgesHeilmannGunther2026, Eq. (4.24)]): inserting the core coefficient of `Z` as
@@ -264,19 +243,6 @@ end Coefficients
 
 section Substeps
 
-/-- The **forward substep projector** of core `k`: `P_{≤k} P_{>k+1}` (the paper's
-`P_{≤k-1} P_{>k}` for its core `k + 1`; [PeterssonHodgesHeilmannGunther2026, Eq. (4.29)], first
-line). -/
-noncomputable def ttKProj [∀ i, Fintype (ι i)] (A B : TTCores ι β) (k : ℕ) :
-    Tensor ι →L[ℝ] Tensor ι :=
-  ttLeftProj A k * ttRightProj B (k + 1)
-
-/-- The **backward substep projector** of bond `k + 1`: `P_{≤k+1} P_{>k+1}`
-([PeterssonHodgesHeilmannGunther2026], Eq. (4.29), second line). -/
-noncomputable def ttSProj [∀ i, Fintype (ι i)] (A B : TTCores ι β) (k : ℕ) :
-    Tensor ι →L[ℝ] Tensor ι :=
-  ttLeftProj A (k + 1) * ttRightProj B (k + 1)
-
 variable [∀ i, Fintype (ι i)]
 
 /-- The TT tangent projector is the signed sum of the substep projectors
@@ -284,11 +250,6 @@ variable [∀ i, Fintype (ι i)]
 theorem ttTangentProj_eq_sum_substeps (A B : TTCores ι β) :
     ttTangentProj A B =
       ∑ k ∈ Finset.range d, ttKProj A B k - ∑ k ∈ Finset.range (d - 1), ttSProj A B k := rfl
-
-/-- The `j`-th signed substep operator of one sweep: `ttKProj A B (j / 2)` for even `j` and
-`-ttSProj A B (j / 2)` for odd `j`. -/
-noncomputable def ttKSLOp (A B : TTCores ι β) (j : ℕ) : Tensor ι →L[ℝ] Tensor ι :=
-  if j % 2 = 0 then ttKProj A B (j / 2) else -ttSProj A B (j / 2)
 
 lemma ttKSLOp_even (A B : TTCores ι β) (k : ℕ) : ttKSLOp A B (2 * k) = ttKProj A B k := by
   simp [ttKSLOp]
@@ -469,28 +430,6 @@ section Discrete
 
 variable [∀ i, Fintype (ι i)] [∀ k, DecidableEq (β k)]
 
-/-- **One step of the fully discrete TT projector-splitting scheme** (Wang–Hu, [WangHu2026a],
-§3, Steps 1–5, discretize-then-project). Starting from `Y 0` in form (I) (`P_{>1} Y₀ = Y₀`, i.e.
-right-orthogonal cores `B i` for `i ≥ 1`), the forward substeps project the result of a one-step
-map `G k` (the paper's `G_Δt`, Eq. (3.4)) onto `P_{≤k} P_{>k+1}`, the QR step makes the new left
-core `A k` span the new tensor (`cap`, derived from a QR factorization in `capture_of_qr`), and
-the backward substeps project the result of `H k` (the paper's `H_Δt`, Eq. (3.5)) onto
-`P_{≤k+1} P_{>k+1}`. The result of the step is `Y (2 d - 1)`. -/
-structure IsTTKSLDiscreteStep (G H : ℕ → Tensor ι → Tensor ι) (A B : TTCores ι β)
-    (Y : ℕ → Tensor ι) : Prop where
-  /-- The new left cores (from the QR steps) are left-orthogonal. -/
-  leftOrth : ∀ i : Fin d, i.val + 1 < d → IsLeftOrth A i
-  /-- The old right cores are right-orthogonal. -/
-  rightOrth : ∀ i : Fin d, 0 < i.val → IsRightOrth B i
-  /-- The starting tensor is in form (I). -/
-  start : ttRightProj B 1 (Y 0) = Y 0
-  /-- Forward substep of core `k` (Steps 1, 3, 5). -/
-  fwd : ∀ k < d, Y (2 * k + 1) = ttKProj A B k (G k (Y (2 * k)))
-  /-- QR step: the new left core `A k` captures the new tensor (Steps 1d, 3d). -/
-  cap : ∀ k, k + 1 < d → ttLeftProj A (k + 1) (Y (2 * k + 1)) = Y (2 * k + 1)
-  /-- Backward substep of bond `k + 1` (Steps 2, 4). -/
-  bwd : ∀ k, k + 1 < d → Y (2 * k + 2) = ttSProj A B k (H k (Y (2 * k + 1)))
-
 namespace IsTTKSLDiscreteStep
 
 variable {G H : ℕ → Tensor ι → Tensor ι} {A B : TTCores ι β} {Y : ℕ → Tensor ι}
@@ -656,25 +595,6 @@ end Discrete
 section Continuous
 
 variable [∀ i, Fintype (ι i)] [∀ k, DecidableEq (β k)]
-
-/-- **One step of the TT projector-splitting integrator** (Lubich–Oseledets–Vandereycken,
-[LubichOseledetsVandereycken2015, §4]; the one-site TDVP sweep,
-[PeterssonHodgesHeilmannGunther2026, Eqs. (4.29)–(4.30)]), from `Y₀` in form (I) (right-orthogonal
-old cores `B i`, `i ≥ 1`): for `k < d` the forward K-substep `YK k' = P_{≤k} P_{>k+1} F(t, YK k)`,
-for `k + 1 < d` the QR step (`kCap`, the new left core `A k` spans `YK k t₁`) and the backward
-substep `YS k' = -P_{≤k+1} P_{>k+1} F(t, YS k)`, started from the end values of the previous
-substep. The new approximation is `YK (d - 1) t₁`. -/
-structure IsTTKSLStep (F : ℝ → Tensor ι → Tensor ι) (A B : TTCores ι β) (t₀ t₁ : ℝ)
-    (Y₀ : Tensor ι) (YK YS : ℕ → ℝ → Tensor ι) : Prop where
-  leftOrth : ∀ i : Fin d, i.val + 1 < d → IsLeftOrth A i
-  rightOrth : ∀ i : Fin d, 0 < i.val → IsRightOrth B i
-  start : ttRightProj B 1 Y₀ = Y₀
-  kSol : ∀ k < d, ODESolution (fun t x => ttKProj A B k (F t x)) (YK k) t₀ t₁
-  kStart₀ : YK 0 t₀ = Y₀
-  kCap : ∀ k, k + 1 < d → ttLeftProj A (k + 1) (YK k t₁) = YK k t₁
-  sSol : ∀ k, k + 1 < d → ODESolution (fun t x => -ttSProj A B k (F t x)) (YS k) t₀ t₁
-  sStart : ∀ k, k + 1 < d → YS k t₀ = YK k t₁
-  kStart : ∀ k, k + 1 < d → YK (k + 1) t₀ = YS k t₁
 
 namespace IsTTKSLStep
 

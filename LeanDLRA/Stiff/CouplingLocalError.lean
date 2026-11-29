@@ -3,6 +3,7 @@ import LeanDLRA.Foundations.OneSided
 import LeanDLRA.Foundations.Projector
 import LeanDLRA.Integrators.RankAdaptiveBUG
 import LeanDLRA.Matrix.Projectors
+import LeanDLRA.Stiff.Defs
 
 /-!
 # Stiff problems: a local error bound for the rank-adaptive BUG step with coupling numbers
@@ -127,22 +128,6 @@ theorem stiff_galerkin_compare {F G : ℝ → E → E} {𝓛 P : E →L[ℝ] E} 
     (fun t ht => P.hasFDerivAt.comp_hasDerivWithinAt t (hA.deriv t ht)) hdef hY.cont hY.deriv
     (fun t _ => by simp) le_rfl
   simpa using h
-
-/-- Bound for the part of `A(t₁) - YK(t₁)` inside the range of the frozen projector:
-`(κ + L_G) B₁ h² max(1, e^{ℓ h})`. -/
-noncomputable def stiffDrift (ℓ LG κ B₁ h : ℝ) : ℝ :=
-  (κ + LG) * (h * B₁) * h * max 1 (Real.exp (ℓ * h))
-
-/-- The capture bound of the stiff K-step lemma `stiff_kstep_capture`. -/
-noncomputable def stiffCapture (ℓ LG κ B₁ B₂ ε h : ℝ) : ℝ :=
-  stiffDrift ℓ LG κ B₁ h
-    + h * (ε + 2 * h * B₂ + (κ + LG) * stiffDrift ℓ LG κ B₁ h + (κ + 2 * LG) * h * B₁)
-
-/-- The constant of the `h²` term of the capture bound. It contains the one-sided Lipschitz
-constant `ℓ`, the Lipschitz constant `L_G` of the nonstiff part, the coupling number `κ` and the
-bounds `B₁`, `B₂` along the exact solution, and no norm of the stiff operator. -/
-noncomputable def stiffCaptureConst (ℓ LG κ B₁ B₂ h : ℝ) : ℝ :=
-  (κ + LG) * B₁ * max 1 (Real.exp (ℓ * h)) * (1 + h * (κ + LG)) + 2 * B₂ + (κ + 2 * LG) * B₁
 
 /-- The capture bound has the form `h (ε + C h)`. -/
 lemma stiffCapture_eq (ℓ LG κ B₁ B₂ ε h : ℝ) :

@@ -1,4 +1,5 @@
 import LeanDLRA.Tensor.TT.Basic
+import LeanDLRA.Tensor.TT.Defs
 
 /-!
 # Tensor trains: operations on cores, gauge transformations and the bond-centred form
@@ -323,11 +324,6 @@ end RankOne
 
 section Canonical
 
-/-- The cores `A i` for `i < k` followed by the cores `B i` for `i ≥ k` (the mixed canonical form
-with left-orthogonal `A` and right-orthogonal `B`, [PeterssonHodgesHeilmannGunther2026, Eq. (4.4)]).
--/
-def ttMix (A B : TTCores ι β) (k : ℕ) : TTCores ι β := fun i => if i.val < k then A i else B i
-
 /-- The left interfaces of `ttMix A B k` up to `k` are those of `A`. -/
 theorem ttLeft_ttMix (A B : TTCores ι β) {j k : ℕ} (hj : j ≤ k) :
     ttLeft (ttMix A B k) j = ttLeft A j :=
@@ -337,14 +333,6 @@ theorem ttLeft_ttMix (A B : TTCores ι β) {j k : ℕ} (hj : j ≤ k) :
 theorem ttRight_ttMix (A B : TTCores ι β) {j k : ℕ} (hj : k ≤ j) :
     ttRight (ttMix A B k) j = ttRight B j :=
   ttRight_congr j fun i hi => by simp [ttMix, show ¬ i.val < k by omega]
-
-/-- The **bond-centred tensor train** ([PeterssonHodgesHeilmannGunther2026, Eq. (4.12)]; the forms
-(II) and (IV) of [WangHu2026a, Eq. (3.6)]): `Y⟨k⟩ = X_{≤k} S X_{>k}ᵀ` with left interface of `A`,
-bond matrix `S` and right interface of `B`. -/
-noncomputable def ttBond (A B : TTCores ι β) (k : ℕ) (S : Matrix (β k) (β k) ℝ) : Tensor ι :=
-  WithLp.toLp 2 fun x => ∑ a, ∑ a',
-    ttLeft A k (Subtype.restrict (fun i : Fin d => i.val < k) x) a * S a a' *
-      ttRight B k (Subtype.restrict (fun i : Fin d => ¬ i.val < k) x) a'
 
 /-- The entries of the bond-centred tensor train. -/
 theorem ttBond_apply (A B : TTCores ι β) (k : ℕ) (S : Matrix (β k) (β k) ℝ) (x : ∀ i, ι i) :

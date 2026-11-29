@@ -233,6 +233,7 @@ import LeanDLRA.Tensor.Defs
 import LeanDLRA.Tensor.Steps
 import LeanDLRA.Tensor.TT.AugmentedBUG
 import LeanDLRA.Tensor.TT.Basic
+import LeanDLRA.Tensor.TT.Defs
 import LeanDLRA.Tensor.TT.NormalSecondOrder
 import LeanDLRA.Tensor.TT.NormalSecondOrderTrain
 import LeanDLRA.Tensor.TT.ObliqueProjector

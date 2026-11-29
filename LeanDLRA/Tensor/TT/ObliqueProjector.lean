@@ -1,5 +1,6 @@
 import LeanDLRA.Tensor.TT.ProjectorSplitting
 import LeanDLRA.Matrix.Interpolation
+import LeanDLRA.Tensor.TT.Defs
 
 /-!
 # Oblique TT tangent projectors and the TT tangent space
@@ -45,7 +46,8 @@ For selection (interpolation) test matrices `X = I(:, ℐ)`, written
 
 * `Tensor.ttCoreVarₗ`: the single-core variation `K ↦ tt (Function.update (ttMix A B k) k K)` as
   a linear map; `Tensor.ttTangentSpace`: the TT tangent space.
-* `Tensor.ttLeftObliqueProj`, `Tensor.ttRightObliqueProj`, `Tensor.ttObliqueTangentProj`.
+* `Tensor.ttLeftObliqueProj`, `Tensor.ttRightObliqueProj`, `Tensor.ttObliqueTangentProj` (in
+  `LeanDLRA.Tensor.TT.Defs`).
 
 ## Main results
 
@@ -286,32 +288,6 @@ end Range
 section Oblique
 
 variable [∀ i, Fintype (ι i)] [∀ i, DecidableEq (ι i)] [∀ k, DecidableEq (β k)]
-
-/-- The **oblique left interface projector** `P_{≤k} Z = Ten_k(U_{≤k} (X_{≤k}ᵀ U_{≤k})⁻¹ X_{≤k}ᵀ
-Z^{⟨k⟩})` of [Dektor2025, Eqs. (22)–(23)], acting on the modes `< k`, with test matrices
-`X k = X_{≤k}`; `P_{≤0} = 1` as in the paper. -/
-noncomputable def ttLeftObliqueProj (A : TTCores ι β)
-    (X : ∀ k : ℕ, Matrix (∀ i : {i : Fin d // i.val < k}, ι i) (β k) ℝ) (k : ℕ) :
-    Tensor ι →L[ℝ] Tensor ι :=
-  actOn (fun i : Fin d => i.val < k) (if 0 < k then obliqueProj (ttLeft A k) (X k) else 1)
-
-/-- The **oblique right interface projector** `P_{>k} Z = Ten_k(Z^{⟨k⟩} X_{>k} (V_{>k}ᵀ
-X_{>k})⁻¹ V_{>k}ᵀ)` of [Dektor2025, Eqs. (22)–(23)], acting on the modes `≥ k` (rows of the
-transposed unfolding) through `V_{>k} (X_{>k}ᵀ V_{>k})⁻¹ X_{>k}ᵀ = obliqueProj V_{>k} X_{>k}`,
-with test matrices `X k = X_{>k}`; `P_{>k} = 1` for `k ≥ d`. -/
-noncomputable def ttRightObliqueProj (B : TTCores ι β)
-    (X : ∀ k : ℕ, Matrix (∀ i : {i : Fin d // ¬ i.val < k}, ι i) (β k) ℝ) (k : ℕ) :
-    Tensor ι →L[ℝ] Tensor ι :=
-  actOn (fun i : Fin d => ¬ i.val < k) (if k < d then obliqueProj (ttRight B k) (X k) else 1)
-
-/-- The **oblique TT tangent projector** of [Dektor2025, Eq. (24)],
-`P_Y = ∑_{k=1}^{d} P_{≤k-1} P_{>k} - ∑_{k=1}^{d-1} P_{≤k} P_{>k}`, i.e. the core alternating sum
-`ttTangentSum` of the oblique interface projectors. -/
-noncomputable def ttObliqueTangentProj (A B : TTCores ι β)
-    (Xl : ∀ k : ℕ, Matrix (∀ i : {i : Fin d // i.val < k}, ι i) (β k) ℝ)
-    (Xr : ∀ k : ℕ, Matrix (∀ i : {i : Fin d // ¬ i.val < k}, ι i) (β k) ℝ) :
-    Tensor ι →L[ℝ] Tensor ι :=
-  ttTangentSum (ttLeftObliqueProj A Xl) (ttRightObliqueProj B Xr) d
 
 variable {A B : TTCores ι β}
   {Xl : ∀ k : ℕ, Matrix (∀ i : {i : Fin d // i.val < k}, ι i) (β k) ℝ}

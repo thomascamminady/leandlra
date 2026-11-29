@@ -1,6 +1,7 @@
 import LeanDLRA.Integrators.TuckerBUG
 import LeanDLRA.Foundations.OneSided
 import LeanDLRA.Matrix.Projectors
+import LeanDLRA.Stiff.Defs
 
 /-!
 # Implicit BUG integrators: implicit K-step capture, robust first order, B-convergence
@@ -314,14 +315,6 @@ section BUG
 
 variable {F : ℝ → E → E} {A : ℝ → E} {t₀ t₁ h L Lₜ B ℓ ε τ ϑ : ℝ}
 
-/-- The capture bound `h ((2 L B + Lₜ) h + ε) + τ` of `implicit_kstep_capture`. -/
-noncomputable def implicitCaptureBound (L Lₜ B h ε τ : ℝ) : ℝ := h * ((2 * L * B + Lₜ) * h + ε) + τ
-
-/-- The local error bound `((L B + Lₜ) h² + h L η) / (1 - h ℓ) + η + ϑ` of a truncated implicit
-Galerkin step whose projector captures the exact solution up to `η`. -/
-noncomputable def implicitLocalBound (L Lₜ B ℓ h η ϑ : ℝ) : ℝ :=
-  ((L * B + Lₜ) * h ^ 2 + h * L * η) / (1 - h * ℓ) + η + ϑ
-
 /-- **Truncated implicit Galerkin step, local error.**  `implicitGalerkin_local_error` followed
 by a truncation `‖Y₁ - x₁‖ ≤ ϑ`. -/
 theorem implicitGalerkin_trunc_local_error {P : E →L[ℝ] E} (hP : IsOrthProj P)
@@ -334,35 +327,6 @@ theorem implicitGalerkin_trunc_local_error {P : E →L[ℝ] E} (hP : IsOrthProj 
   unfold implicitLocalBound
   calc ‖Y₁ - A t₁‖ ≤ ‖Y₁ - x₁‖ + ‖x₁ - A t₁‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ _ := by linarith
-
-/-- **One step of the first-order implicit BUG integrator** (backward-Euler BUG, first-order
-RAIL of Nakao–Qiu–Einkemmer, arXiv 2311.15143, §3.1, and the BE-BUG of Saha–Yang–Yin,
-arXiv 2610.18419, Algorithm 3.1), in abstract projector form, from `Y₀` at `t₀` to `t₁ = t₀ + h`:
-
-* implicit K- and L-steps `YK = Y₀ + h Q₀ F(t₁, YK)`, `YL = Y₀ + h P₀ F(t₁, YL)`
-  (matrix form: Sylvester equations for `K₁ = K₀ + h F(t₁, K₁ V₀ᵀ) V₀` and its transpose);
-* new bases `P₁`, `Q₁` (commuting orthogonal projectors) capturing `YK`, `YL` up to the
-  reduction tolerance `τ` (reduced augmentation of RAIL, or exact capture `τ = 0` when the new
-  basis spans `K₁`, resp. `[K₁, U₀]` in the augmented BUG);
-* doubly normal components bounded by `ε` at `YK`, `YL`;
-* implicit Galerkin S-step `xS = P₁ Q₁ (Y₀ + h F(t₁, xS))` (equivalently started from the
-  orthogonal projection `P₁ Q₁ Y₀`, see `implicitGalerkin_start_proj`);
-* truncation `‖Y₁ - xS‖ ≤ ϑ`. -/
-structure IsImplicitBUGStep (F : ℝ → E → E) (ε τ ϑ : ℝ) (P₀ Q₀ P₁ Q₁ : E →L[ℝ] E)
-    (t₁ h : ℝ) (Y₀ YK YL xS Y₁ : E) : Prop where
-  hP₀ : IsOrthProj P₀
-  hQ₀ : IsOrthProj Q₀
-  hP₁ : IsOrthProj P₁
-  hQ₁ : IsOrthProj Q₁
-  comm : ∀ x, P₁ (Q₁ x) = Q₁ (P₁ x)
-  kstep : YK = Y₀ + h • Q₀ (F t₁ YK)
-  lstep : YL = Y₀ + h • P₀ (F t₁ YL)
-  kcap : ‖(1 - P₁) YK‖ ≤ τ
-  lcap : ‖(1 - Q₁) YL‖ ≤ τ
-  knormal : ‖(1 - P₁) ((1 - Q₀) (F t₁ YK))‖ ≤ ε
-  lnormal : ‖(1 - Q₁) ((1 - P₀) (F t₁ YL))‖ ≤ ε
-  sstep : xS = (P₁ * Q₁) (Y₀ + h • F t₁ xS)
-  trunc : ‖Y₁ - xS‖ ≤ ϑ
 
 namespace IsImplicitBUGStep
 
@@ -430,22 +394,6 @@ theorem implicitBUG_global_error (hF : IsLipschitzField F L) (hL : 0 ≤ L)
   refine lady_windermere hF hL hh hA hΦ hΦ₀ fun n hn => ?_
   obtain ⟨P₀, Q₀, P₁, Q₁, YK, YL, xS, hs⟩ := hstep n hn
   exact hs.local_error hF hL hFt hLt hB hos hhℓ (by ring) hh (hΦ n hn) (hΦ₀ n hn)
-
-/-- **One step of the first-order implicit Tucker BUG / 3d-RAIL integrator** (Nakao–Qiu–
-Einkemmer, arXiv 2503.04932, §3.2; Tucker analogue of `IsImplicitBUGStep`): `d` implicit mode
-K-steps `YK i = Y₀ + h Q₀ᵢ F(t₁, YK i)`, pairwise commuting new mode projectors `P₁ i` capturing
-`YK i` up to `τ`, doubly normal components bounded by `ε`, implicit Galerkin core step on the
-range of `∏ᵢ P₁ i` (`modeProd`) and truncation `ϑ`. -/
-structure IsImplicitTuckerBUGStep {d : ℕ} (F : ℝ → E → E) (ε τ ϑ : ℝ)
-    (Q₀ P₁ : Fin d → E →L[ℝ] E) (t₁ h : ℝ) (Y₀ : E) (YK : Fin d → E) (xS Y₁ : E) : Prop where
-  hQ₀ : ∀ i, IsOrthProj (Q₀ i)
-  hP₁ : ∀ i, IsOrthProj (P₁ i)
-  comm : ∀ i j x, P₁ i (P₁ j x) = P₁ j (P₁ i x)
-  kstep : ∀ i, YK i = Y₀ + h • Q₀ i (F t₁ (YK i))
-  kcap : ∀ i, ‖(1 - P₁ i) (YK i)‖ ≤ τ
-  knormal : ∀ i, ‖(1 - P₁ i) ((1 - Q₀ i) (F t₁ (YK i)))‖ ≤ ε
-  sstep : xS = modeProd P₁ (Y₀ + h • F t₁ xS)
-  trunc : ‖Y₁ - xS‖ ≤ ϑ
 
 namespace IsImplicitTuckerBUGStep
 
@@ -1397,34 +1345,6 @@ theorem matrix_sstep_iff {U₁ : Matrix m k ℝ} {V₁ : Matrix n k' ℝ} (hU₁
     exact this
   · intro h
     rw [← h]
-
-/-- **One step of the first-order implicit BUG integrator for matrices, at the level of the
-factors** (BE-BUG of Saha–Yang–Yin, arXiv 2610.18419, Algorithm 3.1; first-order RAIL of
-Nakao–Qiu–Einkemmer, arXiv 2311.15143, §3.1, with the reduced augmentation as the new bases):
-from `Y₀ = U₀ S₀ V₀ᵀ`,
-
-* K-step `K₁ = U₀ S₀ + h F(t₁, K₁ V₀ᵀ) V₀` and L-step `L₁ = V₀ S₀ᵀ + h F(t₁, U₀ L₁ᵀ)ᵀ U₀`
-  (Sylvester equations for linear `F`);
-* new orthonormal bases `U₁ : m × k`, `V₁ : n × k'` (any sizes, e.g. the reduced augmentation
-  of `[K₁, U₀]`) capturing `K₁ V₀ᵀ`, `U₀ L₁ᵀ` up to `τ`;
-* factored normal-component bounds `ε` at `K₁ V₀ᵀ`, `U₀ L₁ᵀ`;
-* S-step `S₁ = U₁ᵀ (Y₀ + h F(t₁, U₁ S₁ V₁ᵀ)) V₁` and truncation `‖Y₁ - U₁ S₁ V₁ᵀ‖ ≤ ϑ`. -/
-structure IsMatrixImplicitBUGStep (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (ε τ ϑ t₁ h : ℝ)
-    (U₀ : Matrix m (Fin r) ℝ) (S₀ : Matrix (Fin r) (Fin r) ℝ) (V₀ : Matrix n (Fin r) ℝ)
-    (K₁ : Matrix m (Fin r) ℝ) (L₁ : Matrix n (Fin r) ℝ) (U₁ : Matrix m k ℝ)
-    (V₁ : Matrix n k' ℝ) (S₁ : Matrix k k' ℝ) (Y₁ : Matrix m n ℝ) : Prop where
-  orthU₀ : U₀ᵀ * U₀ = 1
-  orthV₀ : V₀ᵀ * V₀ = 1
-  kstep : K₁ = U₀ * S₀ + h • (F t₁ (K₁ * V₀ᵀ) * V₀)
-  lstep : L₁ = V₀ * S₀ᵀ + h • ((F t₁ (U₀ * L₁ᵀ))ᵀ * U₀)
-  orthU₁ : U₁ᵀ * U₁ = 1
-  orthV₁ : V₁ᵀ * V₁ = 1
-  kcap : ‖(1 - U₁ * U₁ᵀ) * (K₁ * V₀ᵀ)‖ ≤ τ
-  lcap : ‖U₀ * L₁ᵀ * (1 - V₁ * V₁ᵀ)‖ ≤ τ
-  knormal : ‖(1 - U₁ * U₁ᵀ) * F t₁ (K₁ * V₀ᵀ) * (1 - V₀ * V₀ᵀ)‖ ≤ ε
-  lnormal : ‖(1 - U₀ * U₀ᵀ) * F t₁ (U₀ * L₁ᵀ) * (1 - V₁ * V₁ᵀ)‖ ≤ ε
-  sstep : S₁ = U₁ᵀ * (U₀ * S₀ * V₀ᵀ + h • F t₁ (U₁ * S₁ * V₁ᵀ)) * V₁
-  trunc : ‖Y₁ - U₁ * S₁ * V₁ᵀ‖ ≤ ϑ
 
 namespace IsMatrixImplicitBUGStep
 
