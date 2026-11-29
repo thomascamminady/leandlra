@@ -315,6 +315,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/ExplicitMidpointCapture`](../../LeanDLRA/Research/ExplicitMidpointCapture.lean) | The capture defect of the explicit midpoint step | 38 |  |
 | [`Research/ExplicitMidpointGalerkin`](../../LeanDLRA/Research/ExplicitMidpointGalerkin.lean) | The explicit midpoint Galerkin step in augmented bases | 20 |  |
 | [`Research/ExplicitMidpointRun`](../../LeanDLRA/Research/ExplicitMidpointRun.lean) | Runs of the explicit midpoint method in augmented bases: existence and second-order error | 23 |  |
+| [`Research/ExponentialSumRank`](../../LeanDLRA/Research/ExponentialSumRank.lean) | Ranks of Lyapunov solutions from one scalar approximation of `1 / x` | 32 |  |
 | [`Research/FederatedConvexThreshold`](../../LeanDLRA/Research/FederatedConvexThreshold.lean) | FeDLRT with convex clients: descent up to `s⋆ λ β < 2` | 5 |  |
 | [`Research/FederatedDescentThreshold`](../../LeanDLRA/Research/FederatedDescentThreshold.lean) | The descent threshold of the FeDLRT round | 23 | [2406.17887](https://arxiv.org/abs/2406.17887) |
 | [`Research/FederatedManySteps`](../../LeanDLRA/Research/FederatedManySteps.lean) | FeDLRT with averaged gradients: descent for every number of local steps | 5 |  |
@@ -345,7 +346,9 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/IntegratorErrorOrder`](../../LeanDLRA/Research/IntegratorErrorOrder.lean) | An error partial order of KSL, BUG, augmented BUG and parallel BUG | 53 |  |
 | [`Research/LoewnerRank`](../../LeanDLRA/Research/LoewnerRank.lean) | Ranks of truncated backward Euler runs through the Loewner order | 12 | [1304.7796](https://arxiv.org/abs/1304.7796) |
 | [`Research/ObliqueProjectorLowerBound`](../../LeanDLRA/Research/ObliqueProjectorLowerBound.lean) | Oblique tangent projectors on `2 × 2` rank-one states: error `2π k ε` at normal component `ε` | 50 |  |
+| [`Research/ObliqueProjectorRankLowerBound`](../../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean) | Oblique tangent projectors of rank `r` on `m × n` matrices: error `2π k ε` at normal component `ε` | 52 |  |
 | [`Research/PerturbedSylvester`](../../LeanDLRA/Research/PerturbedSylvester.lean) | The rank-adaptive BUG step for a Sylvester field with a Lipschitz perturbation | 40 |  |
+| [`Research/PlainCommutingRank`](../../LeanDLRA/Research/PlainCommutingRank.lean) | Ranks of the truncated backward Euler run in two commuting classes | 18 |  |
 | [`Research/PlainTruncationRank`](../../LeanDLRA/Research/PlainTruncationRank.lean) | Ranks of the truncated backward Euler run against the untruncated run | 21 |  |
 | [`Research/RankInformationUpperBound`](../../LeanDLRA/Research/RankInformationUpperBound.lean) | An upper bound for a method that evaluates the field on low-rank matrices only | 10 |  |
 | [`Research/RankOneGalerkinBarrier`](../../LeanDLRA/Research/RankOneGalerkinBarrier.lean) | No Galerkin step in a fixed rank-one space is of second order | 13 | [2104.05247](https://arxiv.org/abs/2104.05247), [2402.08607](https://arxiv.org/abs/2402.08607) |
@@ -364,6 +367,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/StiffVelocityVariation`](../../LeanDLRA/Research/StiffVelocityVariation.lean) | Stiff problems: the variation of the velocities of the L-steps is not bounded by the data | 12 |  |
 | [`Research/SylvesterFlows`](../../LeanDLRA/Research/SylvesterFlows.lean) | The rank-adaptive BUG step on fields of Sylvester type: the auxiliary flows exist | 12 |  |
 | [`Research/SylvesterGlobal`](../../LeanDLRA/Research/SylvesterGlobal.lean) | The rank-adaptive BUG integrator is of global order two on fields of Sylvester type | 1 |  |
+| [`Research/TurningFrameUpperBound`](../../LeanDLRA/Research/TurningFrameUpperBound.lean) | The error of the projected equation along a turning tangent space, without exponential factor | 12 |  |
 | [`Research/TwoSidedLeak`](../../LeanDLRA/Research/TwoSidedLeak.lean) | The rank-adaptive BUG step for fields with a two-sided term: a leak bound | 33 |  |
 | [`Research/TwoSidedPadded`](../../LeanDLRA/Research/TwoSidedPadded.lean) | The rank-adaptive BUG step from a start padded with the images of a two-sided term | 11 | [2104.05247](https://arxiv.org/abs/2104.05247), [2402.05347](https://arxiv.org/abs/2402.05347) |
 

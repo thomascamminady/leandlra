@@ -10,7 +10,7 @@ definitions relate to each other is the subject of [CONCEPTS.md](CONCEPTS.md). F
 structures, instances and notations are not listed; they are in the file of their
 structure or type.
 
-The core has 264 modules with 632 definitions (0 of them without a docstring) and 87 private definitions, which are helpers of one file and are not listed.
+The core has 268 modules with 656 definitions (0 of them without a docstring) and 87 private definitions, which are helpers of one file and are not listed.
 
 ## Numbers by folder
 
@@ -33,7 +33,7 @@ The core has 264 modules with 632 definitions (0 of them without a docstring) an
 | `LinearAlgebra/SVD` | 1 | 6 | 0 |
 | `Matrix` | 3 | 16 | 0 |
 | `Randomized` | 3 | 18 | 0 |
-| `Research` | 20 | 177 | 0 |
+| `Research` | 23 | 201 | 0 |
 | `Stability` | 2 | 13 | 0 |
 | `Stiff` | 4 | 27 | 0 |
 | `Stochastic` | 1 | 2 | 0 |
@@ -434,6 +434,13 @@ The core has 264 modules with 632 definitions (0 of them without a docstring) an
 | `LeanDLRA.AugmentationRank.Examples.sylField` | def | [Research/AugmentationRank.lean:803](../LeanDLRA/Research/AugmentationRank.lean#L803) | The linear field `F(Y) = E₂₁ Y + Y E₁₂` on `3 × 2` matrices, of Sylvester type. |
 | `LeanDLRA.DataDriven.subErr` | def | [Research/DataDrivenErrorRecursion.lean:114](../LeanDLRA/Research/DataDrivenErrorRecursion.lean#L114) | The local subspace error `d n = ‖(1 - Π n) A n‖`: the best-approximation error of the data `A n` in the range of the Galerkin projector `Π n` (`IsOrthProj.norm_sub_le_of_mem_range`). |
 | `LeanDLRA.DataDriven.drift` | def | [Research/DataDrivenErrorRecursion.lean:119](../LeanDLRA/Research/DataDrivenErrorRecursion.lean#L119) | The drift `s n = ‖Π (n + 1) (1 - Π n)‖` of consecutive Galerkin spaces. |
+| `LeanDLRA.ExponentialSumRankExample.lyapW` | def | [Research/ExponentialSumRank.lean:514](../LeanDLRA/Research/ExponentialSumRank.lean#L514) | The forcing factor `[1; 1]`. |
+| `LeanDLRA.ExponentialSumRankExample.lyapG` | def | [Research/ExponentialSumRank.lean:517](../LeanDLRA/Research/ExponentialSumRank.lean#L517) | The right-hand side `[[1, 1], [1, 1]]` of rank one. |
+| `LeanDLRA.ExponentialSumRankExample.lyapZ` | def | [Research/ExponentialSumRank.lean:521](../LeanDLRA/Research/ExponentialSumRank.lean#L521) | The solution of `P Z + Z P = G` for `P = diag(1, 2)`: the Cauchy matrix `Z_ij = 1 / (λ_i + λ_j)` with `λ = (1, 2)`. |
+| `LeanDLRA.ExponentialSumRankExample.lyapX₁` | def | [Research/ExponentialSumRank.lean:524](../LeanDLRA/Research/ExponentialSumRank.lean#L524) | The first backward Euler iterate from `0` with step size `1`. |
+| `LeanDLRA.ExponentialSumRankExample.lyapV` | def | [Research/ExponentialSumRank.lean:527](../LeanDLRA/Research/ExponentialSumRank.lean#L527) | The factor `[5/4; 1]` of the truncated iterate. |
+| `LeanDLRA.ExponentialSumRankExample.lyapX` | def | [Research/ExponentialSumRank.lean:530](../LeanDLRA/Research/ExponentialSumRank.lean#L530) | The untruncated run `0`, `lyapX₁`. |
+| `LeanDLRA.ExponentialSumRankExample.lyapY` | def | [Research/ExponentialSumRank.lean:533](../LeanDLRA/Research/ExponentialSumRank.lean#L533) | The truncated run `0`, `(1/5) lyapV lyapVᵀ`. |
 | `LeanDLRA.InformationLowerBoundExample.dirB` | def | [Research/InformationLowerBound.lean:236](../LeanDLRA/Research/InformationLowerBound.lean#L236) | The direction `e₂ e₂ᵀ` of the common field on rank-one matrices. |
 | `LeanDLRA.InformationLowerBoundExample.dirW` | def | [Research/InformationLowerBound.lean:239](../LeanDLRA/Research/InformationLowerBound.lean#L239) | The direction `e₁ e₁ᵀ` of the perturbation. |
 | `LeanDLRA.InformationLowerBoundExample.pairField` | def | [Research/InformationLowerBound.lean:242](../LeanDLRA/Research/InformationLowerBound.lean#L242) | The field `F_c(t, Z) = e₂e₂ᵀ + c dist(Z, M_{≤ 1}) e₁e₁ᵀ`. |
@@ -479,6 +486,21 @@ The core has 264 modules with 632 definitions (0 of them without a docstring) an
 | `LeanDLRA.ObliqueProjectorLowerBoundExample.advData` | def | [Research/ObliqueProjectorLowerBound.lean:218](../LeanDLRA/Research/ObliqueProjectorLowerBound.lean#L218) | The data `A(t) = Y(θ₀ + s t) + β(t) B(θ₀ + s t) + s ε N(θ₀ + s t) + ∫₀ᵗ restRate`. |
 | `LeanDLRA.ObliqueProjectorLowerBoundExample.advDeriv` | def | [Research/ObliqueProjectorLowerBound.lean:223](../LeanDLRA/Research/ObliqueProjectorLowerBound.lean#L223) | The velocity of the data, `s u⊥ e₁ᵀ + s β q`. |
 | `LeanDLRA.ObliqueProjectorLowerBoundExample.tangentObliqueProj` | def | [Research/ObliqueProjectorLowerBound.lean:522](../LeanDLRA/Research/ObliqueProjectorLowerBound.lean#L522) | The method `Π_κ(Y) a = a - ⟪N(Y), a⟫ (N(Y) + κ B(Y))` with `N(Y) = [[0, -Y₁₀], [0, Y₀₀]]` and `B(Y) = [[0, Y₀₀], [0, Y₁₀]]`. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.blockEmbed` | def | [Research/ObliqueProjectorRankLowerBound.lean:92](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L92) | The embedding `Φ X̂ = W₂ X̂ Z₂ᵀ` of `2 × 2` matrices as the turning block. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.blockCompress` | def | [Research/ObliqueProjectorRankLowerBound.lean:97](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L97) | The compression `Φ* X = W₂ᵀ X Z₂` onto the turning block. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.frozenState` | def | [Research/ObliqueProjectorRankLowerBound.lean:102](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L102) | The `κ` frozen modes `W_f Z_fᵀ`. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.turningState` | def | [Research/ObliqueProjectorRankLowerBound.lean:107](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L107) | The states `Y(θ) = W_f Z_fᵀ + Φ(u(θ) e₁ᵀ)` of rank `κ + 1`. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.turningNormal` | def | [Research/ObliqueProjectorRankLowerBound.lean:112](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L112) | The unit normal `N(θ) = Φ(u⊥(θ) e₂ᵀ)` at `Y(θ)`. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.turningSide` | def | [Research/ObliqueProjectorRankLowerBound.lean:117](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L117) | The unit tangent `B(θ) = Φ(u(θ) e₂ᵀ)` at `Y(θ)`. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.turningFrame` | def | [Research/ObliqueProjectorRankLowerBound.lean:259](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L259) | The left frame `L(θ) = [W_f, W₂ u(θ)]` of `Y(θ)`. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.turningFrameDeriv` | def | [Research/ObliqueProjectorRankLowerBound.lean:263](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L263) | The velocity `L'(θ) = [0, W₂ u⊥(θ)]` of the left frame. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.turningCoframe` | def | [Research/ObliqueProjectorRankLowerBound.lean:268](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L268) | The right frame `R = [Z_f, Z₂ e₁]` of `Y(θ)`; it does not depend on `θ`. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.compressedProj` | def | [Research/ObliqueProjectorRankLowerBound.lean:377](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L377) | The compressed method `Π̂(Ŷ) = Φ* Π(W_f Z_fᵀ + Φ Ŷ) Φ` on `2 × 2` matrices. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.blockLeak` | def | [Research/ObliqueProjectorRankLowerBound.lean:386](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L386) | The leak `ρ(θ) = Π(Y(θ)) N(θ) - Φ Φ* Π(Y(θ)) N(θ)`: the part of `Π(Y(θ)) N(θ)` outside the turning block. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.leakRate` | def | [Research/ObliqueProjectorRankLowerBound.lean:393](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L393) | The rate `s β(r) ρ(θ₀ + s r)` at which the leak enters the data. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.liftData` | def | [Research/ObliqueProjectorRankLowerBound.lean:400](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L400) | The data `A(t) = W_f Z_fᵀ + Φ Â(t) - ∫₀ᵗ s β(r) ρ(θ₀ + s r) dr`, with `Â` the data of `LeanDLRA/Research/ObliqueProjectorLowerBound.lean` for the compressed method. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.liftDeriv` | def | [Research/ObliqueProjectorRankLowerBound.lean:407](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L407) | The velocity `Φ Â'(t) - s β(t) ρ(θ₀ + s t)` of the data. |
+| `LeanDLRA.ObliqueProjectorRankLowerBoundExample.turningObliqueProj` | def | [Research/ObliqueProjectorRankLowerBound.lean:635](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean#L635) | The oblique methods `Π_c(Y) a = P(Y) a - c ⟪Ñ(Y), a⟫ B̃(Y)`, with `P(Y)` the orthogonal tangent projector, `Ñ(Y) = Φ [[0, -Ŷ₁₀], [0, Ŷ₀₀]]` and `B̃(Y) = Φ [[0, Ŷ₀₀], [0, Ŷ₁₀]]` for `Ŷ = Φ* Y`. |
 | `LeanDLRA.AugmentationRank.Examples.pertDir` | def | [Research/PerturbedSylvester.lean:602](../LeanDLRA/Research/PerturbedSylvester.lean#L602) | The direction `E₃₂` of the perturbation. |
 | `LeanDLRA.AugmentationRank.Examples.pertMap` | def | [Research/PerturbedSylvester.lean:606](../LeanDLRA/Research/PerturbedSylvester.lean#L606) | The perturbation `G(Y) = Y₁₁ E₃₂`: Lipschitz with constant `‖E₃₂‖`, not constant, and nonzero at `Y₀ = e₁ e₁ᵀ`. |
 | `LeanDLRA.AugmentationRank.Examples.pertField` | def | [Research/PerturbedSylvester.lean:611](../LeanDLRA/Research/PerturbedSylvester.lean#L611) | The field `F(Y) = E₂₁ Y + Y E₁₂ + Y₁₁ E₃₂`: `sylField` with the perturbation `pertMap`. |
@@ -594,6 +616,8 @@ The core has 264 modules with 632 definitions (0 of them without a docstring) an
 | `LeanDLRA.StiffVelocityVariation.dyadicVelocity` | def | [Research/StiffVelocityVariation.lean:69](../LeanDLRA/Research/StiffVelocityVariation.lean#L69) | The velocity `∑ₖ exp (-(dyadicRate h k) t) eₖ` of `dyadicTrajectory`, with `K` modes. |
 | `LeanDLRA.StiffVelocityVariation.dyadicTrajectory` | def | [Research/StiffVelocityVariation.lean:74](../LeanDLRA/Research/StiffVelocityVariation.lean#L74) | The trajectory `x⋆ - ∑ₖ (dyadicRate h k)⁻¹ exp (-(dyadicRate h k) t) eₖ` with `K` modes. |
 | `LeanDLRA.AugmentationRank.Examples.sylSolution` | def | [Research/SylvesterFlows.lean:220](../LeanDLRA/Research/SylvesterFlows.lean#L220) | The exact solution `A(t) = (1, t, 0)ᵀ (1, t)` of `A' = sylField A`, `A(0) = e₁ e₁ᵀ`. |
+| `LeanDLRA.TurningFrameUpperBoundExample.involuteProj` | def | [Research/TurningFrameUpperBound.lean:160](../LeanDLRA/Research/TurningFrameUpperBound.lean#L160) | The tangent projector `Z ↦ u uᵀ Z + Z e₁ e₁ᵀ - u uᵀ Z e₁ e₁ᵀ` along the involute state `u(t) e₁ᵀ`, with `u uᵀ = rotProj t` and `e₁ e₁ᵀ = rotProj 0`. |
+| `LeanDLRA.TurningFrameUpperBoundExample.involuteProjDeriv` | def | [Research/TurningFrameUpperBound.lean:165](../LeanDLRA/Research/TurningFrameUpperBound.lean#L165) | The derivative of the projector curve. |
 | `LeanDLRA.AugmentationRank.Examples.leakLeft` | def | [Research/TwoSidedLeak.lean:751](../LeanDLRA/Research/TwoSidedLeak.lean#L751) | The left factor `C = E₂₁` on `ℝ²`; it maps `e₁` to `e₂`, so the range of `e₁` leaks. |
 | `LeanDLRA.AugmentationRank.Examples.leakStart` | def | [Research/TwoSidedLeak.lean:754](../LeanDLRA/Research/TwoSidedLeak.lean#L754) | The starting basis `e₁ ∈ ℝ²`. |
 | `LeanDLRA.AugmentationRank.Examples.leakDir` | def | [Research/TwoSidedLeak.lean:757](../LeanDLRA/Research/TwoSidedLeak.lean#L757) | The leak direction `e₂ ∈ ℝ²`. |
