@@ -144,6 +144,8 @@ import LeanDLRA.Randomized.RandomizedBUG
 import LeanDLRA.Research.ADIShiftRank
 import LeanDLRA.Research.AntipodalStateGrowth
 import LeanDLRA.Research.AugmentationRank
+import LeanDLRA.Research.BalancedPairContinuation
+import LeanDLRA.Research.CircleArcChords
 import LeanDLRA.Research.DataDrivenErrorRecursion
 import LeanDLRA.Research.DiscreteTurningLowerBound
 import LeanDLRA.Research.DissipativeInformationBound
@@ -193,6 +195,8 @@ import LeanDLRA.Research.PlainRankOneForcing
 import LeanDLRA.Research.PlainTruncationRank
 import LeanDLRA.Research.RankInformationUpperBound
 import LeanDLRA.Research.RankOneGalerkinBarrier
+import LeanDLRA.Research.RankOneStateGrowth
+import LeanDLRA.Research.RankOneStateMatrix
 import LeanDLRA.Research.RankStatePrice
 import LeanDLRA.Research.SameMinibatchAugmentation
 import LeanDLRA.Research.StackedTruncation

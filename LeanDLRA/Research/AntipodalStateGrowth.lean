@@ -27,8 +27,10 @@ same state, common increments of total length at most `6 √J`, and distance at 
 `min (2 η √J) (1 - 2 η)`. The data are sequences of nodes: the common increment between two
 rounds is one jump, and nothing is said about the points between two nodes. This is the model
 with a state of one parameter of the corresponding statement for `2 × 2` matrices and states of
-rank one (three parameters, data within `η` of the matrices of rank one), which is not
-formalized here.
+rank one (three parameters, data near the matrices of rank one). That statement is
+`RankOneStateGrowth.exists_runs_rankOne_state` in `LeanDLRA/Research/RankOneStateGrowth.lean`,
+with the antipodal coincidence as a hypothesis and with polygonal data that are constrained at
+every point of every segment.
 
 Relation to the library: `LeanDLRA/Research/RankStatePrice.lean` has one family of data on which
 one method, the projected equation of rank one, has the error `ε √(1 + t²)` although the data
