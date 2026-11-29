@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit 112f0fc (2026-11-30). A theorem is quoted from its
+files and were compared with them at commit 466ede9 (2026-11-30). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -2058,7 +2058,7 @@ are for the matrix case.
 Two fields that agree on these matrices are treated alike by every such method, adaptive or not,
 whatever the output is. In [`Research/InformationLowerBound.lean`](../LeanDLRA/Research/InformationLowerBound.lean):
 
-`InformationLowerBound.half_norm_sub_le_max_error` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 62–66](../LeanDLRA/Research/InformationLowerBound.lean#L62-L66):
+`InformationLowerBound.half_norm_sub_le_max_error` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 66–70](../LeanDLRA/Research/InformationLowerBound.lean#L66-L70):
 
 ```lean
 theorem half_norm_sub_le_max_error {X Y V : Type*} [NormedAddCommGroup V] {S : Set (ℝ × X)}
@@ -2074,7 +2074,7 @@ the solutions `A₁`, `A₂` of two fields that agree on `S` differ, the output 
 matrices of rank at most `k`, and the perturbation raises the Lipschitz constant by at most
 `|c| ‖W‖`:
 
-`InformationLowerBound.isLipschitzField_add_distLR_smul` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 92–94](../LeanDLRA/Research/InformationLowerBound.lean#L92-L94):
+`InformationLowerBound.isLipschitzField_add_distLR_smul` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 96–98](../LeanDLRA/Research/InformationLowerBound.lean#L96-L98):
 
 ```lean
 theorem isLipschitzField_add_distLR_smul (hG : IsLipschitzField G L₀) (W : Matrix m n ℝ)
@@ -2087,7 +2087,7 @@ Lipschitz constant. For `2 × 2` matrices, `k = 1`, the constant field `G = e₂
 and the start `a e₁e₁ᵀ`, the solutions of the two fields are `diag(a ± L t²/2, t)` with
 `distLR 1 = t`, and their distance at `T` is `L T² = 2 L ∫₀ᵀ distLR 1 (A(s)) ds`:
 
-`InformationLowerBoundExample.mul_integral_distLR_le_max_error` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 372–378](../LeanDLRA/Research/InformationLowerBound.lean#L372-L378):
+`InformationLowerBoundExample.mul_integral_distLR_le_max_error` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 347–353](../LeanDLRA/Research/InformationLowerBound.lean#L347-L353):
 
 ```lean
 theorem mul_integral_distLR_le_max_error {a L T c : ℝ} (hL : 0 ≤ L) (h0 : 0 ≤ T)
@@ -2105,7 +2105,7 @@ matrices of rank at most one, one of the two `L`-Lipschitz fields has an error o
 information: if `F` is `L`-Lipschitz and equals a constant `B` on the matrices of rank at most
 `k`, the output `A(0) + T B` has the error
 
-`InformationLowerBound.norm_sub_affine_le_integral_distLR` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 151–155](../LeanDLRA/Research/InformationLowerBound.lean#L151-L155):
+`InformationLowerBound.norm_sub_affine_le_integral_distLR` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 155–159](../LeanDLRA/Research/InformationLowerBound.lean#L155-L159):
 
 ```lean
 theorem norm_sub_affine_le_integral_distLR {F : ℝ → Matrix m n ℝ → Matrix m n ℝ}
@@ -2120,7 +2120,7 @@ and for the two fields of the pair above this output has the error exactly
 `InformationLowerBoundExample.norm_pairSol_sub_central` gives `|c| T²/2`. The bound does not apply
 to every field: a linear field is determined by its values on the matrices of rank at most one,
 
-`InformationLowerBound.linearMap_ext_of_rank_le_one` in [`LeanDLRA/Research/InformationLowerBound.lean`, lines 207–208](../LeanDLRA/Research/InformationLowerBound.lean#L207-L208):
+`linearMap_ext_of_rank_le_one` in [`LeanDLRA/Matrix/LowRankDistance.lean`, lines 230–231](../LeanDLRA/Matrix/LowRankDistance.lean#L230-L231):
 
 ```lean
 theorem linearMap_ext_of_rank_le_one {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -2140,10 +2140,10 @@ orthonormal columns embed the diagonal construction of size `k + 1`: with `W = u
 `B = u_{k+1} v_{k+1}ᵀ` the fields are `F_c(t, Z) = B + c distLR k Z · W` and the solutions are
 `A_c(t) = U diag(a + c t²/2, a, …, a, t) Vᵀ`, as long as `T + |c| T²/2 ≤ a`. The distance of
 `U diag(d) Vᵀ` from the matrices of rank at most `r` is at least `min |dᵢ|`
-(`InformationLowerBoundGeneral.le_distLR_mul_diagonal_mul_transpose`), which gives
+(`le_distLR_mul_diagonal_mul_transpose`), which gives
 `distLR k (A_c(t)) = t`.
 
-`InformationLowerBoundGeneral.exists_lowRank_information_pair` in [`LeanDLRA/Research/InformationLowerBoundGeneral.lean`, lines 358–372](../LeanDLRA/Research/InformationLowerBoundGeneral.lean#L358-L372):
+`InformationLowerBoundGeneral.exists_lowRank_information_pair` in [`LeanDLRA/Research/InformationLowerBoundGeneral.lean`, lines 299–313](../LeanDLRA/Research/InformationLowerBoundGeneral.lean#L299-L313):
 
 ```lean
 theorem exists_lowRank_information_pair {m n : Type*} [Fintype m] [Fintype n] {k : ℕ}
@@ -2179,7 +2179,7 @@ Lipschitz with the constant `μ + L`, and agree on the matrices of rank at most 
 are `A_±(t) = A₀ ± z(t) W + y(t) B` with `y(t) = (1 - e^{-μ t})/μ` and
 `z(t) = L (1 - e^{-μ t} - μ t e^{-μ t})/μ²`. For `1/μ + L/μ² ≤ a`:
 
-`InformationLowerBoundGeneralExample.mul_integral_exp_distLR_le_max_error` in [`LeanDLRA/Research/InformationLowerBoundGeneral.lean`, lines 623–631](../LeanDLRA/Research/InformationLowerBoundGeneral.lean#L623-L631):
+`InformationLowerBoundGeneralExample.mul_integral_exp_distLR_le_max_error` in [`LeanDLRA/Research/InformationLowerBoundGeneral.lean`, lines 564–572](../LeanDLRA/Research/InformationLowerBoundGeneral.lean#L564-L572):
 
 ```lean
 theorem mul_integral_exp_distLR_le_max_error (hk : 1 ≤ k) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
@@ -2195,7 +2195,7 @@ theorem mul_integral_exp_distLR_le_max_error (hk : 1 ≤ k) (hU : Uᵀ * U = 1) 
 
 and the term of the lower bound is at most `L / μ` times the distance at the final time:
 
-`InformationLowerBoundGeneralExample.mul_integral_exp_distLR_dissSol_le` in [`LeanDLRA/Research/InformationLowerBoundGeneral.lean`, lines 644–647](../LeanDLRA/Research/InformationLowerBoundGeneral.lean#L644-L647):
+`InformationLowerBoundGeneralExample.mul_integral_exp_distLR_dissSol_le` in [`LeanDLRA/Research/InformationLowerBoundGeneral.lean`, lines 585–588](../LeanDLRA/Research/InformationLowerBoundGeneral.lean#L585-L588):
 
 ```lean
 theorem mul_integral_exp_distLR_dissSol_le (hk : 1 ≤ k) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
@@ -2239,7 +2239,7 @@ Neither a singular value of `A` or `Z` nor a gap enters. With the lower bound ab
 of the information on matrices of rank at most `k` is determined up to the factor `e^{2LT}`. A best
 approximation of rank at most `r` of the result has the error
 
-`RankInformationUpperBound.norm_sub_le_distLR_add_two_mul` in [`LeanDLRA/Research/RankInformationUpperBound.lean`, lines 101–102](../LeanDLRA/Research/RankInformationUpperBound.lean#L101-L102):
+`norm_sub_le_distLR_add_two_mul` in [`LeanDLRA/Matrix/LowRankDistance.lean`, lines 205–206](../LeanDLRA/Matrix/LowRankDistance.lean#L205-L206):
 
 ```lean
 theorem norm_sub_le_distLR_add_two_mul {r : ℕ} {A Z X : Matrix m n ℝ}
@@ -2251,7 +2251,7 @@ low-rank cost. The example of the file is the rotating projector `X(t) = u(t) u(
 [`DLRA/QuasiOptimalitySpeedSharp.lean`](../LeanDLRA/DLRA/QuasiOptimalitySpeedSharp.lean) with the data `A(t) = X(t) + ε (1 - X(0))` and
 the field `F(t, Z) = Ẋ(t)` (Lipschitz constant `0`):
 
-`RankInformationUpperBoundExample.dlra_error_eq_at_rank_one` in [`LeanDLRA/Research/RankInformationUpperBound.lean`, lines 187–193](../LeanDLRA/Research/RankInformationUpperBound.lean#L187-L193):
+`RankInformationUpperBoundExample.dlra_error_eq_at_rank_one` in [`LeanDLRA/Research/RankInformationUpperBound.lean`, lines 176–182](../LeanDLRA/Research/RankInformationUpperBound.lean#L176-L182):
 
 ```lean
 theorem dlra_error_eq_at_rank_one {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1) :
@@ -2458,7 +2458,7 @@ methods on common data, because the data of the lower bound depend on the method
 
 A state of rank `k ≥ r` whose result is truncated to rank `r` (buffer modes) has the error
 `distLR r (A t)` plus twice the error of the state of rank `k`
-(`RankInformationUpperBound.norm_sub_le_distLR_add_two_mul`). With the quasi-optimality bound of
+(`norm_sub_le_distLR_add_two_mul`). With the quasi-optimality bound of
 section 3.7 for the rank `k`:
 
 `RankStatePrice.norm_sub_le_distLR_add_two_mul_of_isDLRASolution` in [`LeanDLRA/Research/RankStatePrice.lean`, lines 47–59](../LeanDLRA/Research/RankStatePrice.lean#L47-L59):
@@ -2587,7 +2587,7 @@ statement has the form of the recompression lemma of Bachmayr and Dahmen
 [`Research/LoewnerRank.lean`](../LeanDLRA/Research/LoewnerRank.lean), for symmetric positive semidefinite matrices
 `0 ⪯ Y ⪯ X` the `ε`-rank is monotone:
 
-`LoewnerRank.epsRank_le_epsRank_of_posSemidef` in [`LeanDLRA/Research/LoewnerRank.lean`, lines 149–150](../LeanDLRA/Research/LoewnerRank.lean#L149-L150):
+`LoewnerRank.epsRank_le_epsRank_of_posSemidef` in [`LeanDLRA/Research/LoewnerRank.lean`, lines 122–123](../LeanDLRA/Research/LoewnerRank.lean#L122-L123):
 
 ```lean
 theorem epsRank_le_epsRank_of_posSemidef {X Y : Matrix n n ℝ} (hY : Y.PosSemidef)
@@ -2604,7 +2604,7 @@ step of the differential Lyapunov equation `A' = -PA - AP + F` with `P ⪰ 0`,
 truncated eigenvalue decomposition at the tolerance rank) stays below the untruncated run `X_j`
 and has at most its `θ`-rank:
 
-`LoewnerRank.rank_le_epsRank_of_truncated_lyapunov_run` in [`LeanDLRA/Research/LoewnerRank.lean`, lines 261–271](../LeanDLRA/Research/LoewnerRank.lean#L261-L271):
+`LoewnerRank.rank_le_epsRank_of_truncated_lyapunov_run` in [`LeanDLRA/Research/LoewnerRank.lean`, lines 234–244](../LeanDLRA/Research/LoewnerRank.lean#L234-L244):
 
 ```lean
 theorem rank_le_epsRank_of_truncated_lyapunov_run {P F : Matrix n n ℝ} {h θ : ℝ}
@@ -2623,7 +2623,7 @@ theorem rank_le_epsRank_of_truncated_lyapunov_run {P F : Matrix n n ℝ} {h θ :
 for every step size and every tolerance. In contrast to the recompression lemma above, the
 tolerance need not exceed the accumulated error. The error obeys, with `P - c 1 ⪰ 0`:
 
-`LoewnerRank.norm_sub_le_of_truncated_lyapunov_run` in [`LeanDLRA/Research/LoewnerRank.lean`, lines 308–315](../LeanDLRA/Research/LoewnerRank.lean#L308-L315):
+`LoewnerRank.norm_sub_le_of_truncated_lyapunov_run` in [`LeanDLRA/Research/LoewnerRank.lean`, lines 281–288](../LeanDLRA/Research/LoewnerRank.lean#L281-L288):
 
 ```lean
 theorem norm_sub_le_of_truncated_lyapunov_run [DecidableEq n] {P F : Matrix n n ℝ} {h c θ : ℝ}
@@ -2652,14 +2652,14 @@ stacked factor `W = [L; R]` along: its off-diagonal block is `Y`
 the whole (`StackedTruncation.rank_toBlocks₁₂_le`). Stacked-factor truncation replaces the step
 `Ŵ = [L̂; R̂]` by `W = Ŵ Z` with `Z Zᵀ ⪯ 1`, for instance the orthogonal projector onto leading
 eigenvectors of the Gram matrix `ŴᵀŴ = L̂ᵀL̂ + R̂ᵀR̂`
-(`StackedTruncation.posSemidef_one_sub_mul_transpose`). It only removes a positive semidefinite
+(`posSemidef_one_sub_mul_transpose`). It only removes a positive semidefinite
 part of `Ŵ Ŵᵀ` (`StackedTruncation.posSemidef_mul_transpose_sub_mul_transpose`); the truncated
 singular value decomposition of `L̂ R̂ᵀ` is in general not of this form. In
 [`Research/StackedTruncation.lean`](../LeanDLRA/Research/StackedTruncation.lean) the computed iterates therefore stay below the
 untruncated lifted run in the Loewner order, and the argument of the previous paragraph applies to
 the lifted run:
 
-`StackedTruncation.rank_le_epsRank_of_stacked_sylvester_run` in [`LeanDLRA/Research/StackedTruncation.lean`, lines 186–200](../LeanDLRA/Research/StackedTruncation.lean#L186-L200):
+`StackedTruncation.rank_le_epsRank_of_stacked_sylvester_run` in [`LeanDLRA/Research/StackedTruncation.lean`, lines 174–188](../LeanDLRA/Research/StackedTruncation.lean#L174-L188):
 
 ```lean
 theorem rank_le_epsRank_of_stacked_sylvester_run (hP : P.PosSemidef) (hQ : Q.PosSemidef)
@@ -2685,7 +2685,7 @@ iterates have `rank (L_j R_jᵀ) ≤ rank_θ(X_j)` for every step size and every
 through the lifted run (the factor `√2` is the norm of the off-diagonal block of a symmetric
 matrix, `StackedTruncation.two_mul_norm_toBlocks₁₂_sq_le`):
 
-`StackedTruncation.norm_sub_le_of_stacked_sylvester_run` in [`LeanDLRA/Research/StackedTruncation.lean`, lines 230–245](../LeanDLRA/Research/StackedTruncation.lean#L230-L245):
+`StackedTruncation.norm_sub_le_of_stacked_sylvester_run` in [`LeanDLRA/Research/StackedTruncation.lean`, lines 214–229](../LeanDLRA/Research/StackedTruncation.lean#L214-L229):
 
 ```lean
 theorem norm_sub_le_of_stacked_sylvester_run [DecidableEq m] [DecidableEq n] {c : ℝ}
@@ -2997,7 +2997,7 @@ general not a stacked-factor truncation. In [`Research/StackedTruncation.lean`](
 scalar problems (`1 × 1` matrices, `P = Q = 1/2`) with a sign change, no fixed fraction `c θ`
 of the tolerance works:
 
-`StackedTruncation.exists_plain_rank_gt_epsRank` in [`LeanDLRA/Research/StackedTruncation.lean`, lines 353–361](../LeanDLRA/Research/StackedTruncation.lean#L353-L361):
+`StackedTruncation.exists_plain_rank_gt_epsRank` in [`LeanDLRA/Research/StackedTruncation.lean`, lines 337–345](../LeanDLRA/Research/StackedTruncation.lean#L337-L345):
 
 ```lean
 theorem exists_plain_rank_gt_epsRank {c : ℝ} (hc : 0 < c) :
@@ -3019,7 +3019,7 @@ For these, with `a = 1` in the following statements (`P = Q = 1/2`, `θ = 1`), t
 refuted for `2 × 2` matrices at every step size, with a factor `κ` in front. In
 [`Research/PlainTruncationRank.lean`](../LeanDLRA/Research/PlainTruncationRank.lean):
 
-`PlainTruncationRank.exists_plain_rank_gt_epsRank_mul_step_fraction` in [`LeanDLRA/Research/PlainTruncationRank.lean`, lines 400–408](../LeanDLRA/Research/PlainTruncationRank.lean#L400-L408):
+`PlainTruncationRank.exists_plain_rank_gt_epsRank_mul_step_fraction` in [`LeanDLRA/Research/PlainTruncationRank.lean`, lines 391–399](../LeanDLRA/Research/PlainTruncationRank.lean#L391-L399):
 
 ```lean
 theorem exists_plain_rank_gt_epsRank_mul_step_fraction {h : ℝ} (hh : 0 < h) :
@@ -3043,7 +3043,7 @@ exceeds `θ`, and both modes are released in the third step. This family lies on
 and the `example` after it is an instance with `h = 1/4`, `κ = 99/100` and no ties. At a single
 step size no fraction at all works:
 
-`PlainTruncationRank.exists_plain_rank_gt_rank` in [`LeanDLRA/Research/PlainTruncationRank.lean`, lines 491–501](../LeanDLRA/Research/PlainTruncationRank.lean#L491-L501):
+`PlainTruncationRank.exists_plain_rank_gt_rank` in [`LeanDLRA/Research/PlainTruncationRank.lean`, lines 482–492](../LeanDLRA/Research/PlainTruncationRank.lean#L482-L492):
 
 ```lean
 theorem exists_plain_rank_gt_rank :
@@ -3074,7 +3074,7 @@ and the untruncated run on the side of its forcing (for instance `X₀ = Y₀ = 
 of `Ŷ_j` is dominated by the entry of `X_j`, all low-rank distances of `Ŷ_j` are at most those of
 `X_j`, and the rank is bounded with the full tolerance:
 
-`PlainTruncationRank.abs_le_abs_of_decoupled_run` in [`LeanDLRA/Research/PlainTruncationRank.lean`, lines 646–651](../LeanDLRA/Research/PlainTruncationRank.lean#L646-L651):
+`PlainTruncationRank.abs_le_abs_of_decoupled_run` in [`LeanDLRA/Research/PlainTruncationRank.lean`, lines 637–642](../LeanDLRA/Research/PlainTruncationRank.lean#L637-L642):
 
 ```lean
 theorem abs_le_abs_of_decoupled_run (hh : 0 ≤ h) (hpq : ∀ i, 0 ≤ p i + q i)
@@ -3085,7 +3085,7 @@ theorem abs_le_abs_of_decoupled_run (hh : 0 ≤ h) (hpq : ∀ i, 0 ≤ p i + q i
     ∀ j < N, ∀ i, |yh (j + 1) i| ≤ |x (j + 1) i|
 ```
 
-`PlainTruncationRank.rank_le_epsRank_of_decoupled_run` in [`LeanDLRA/Research/PlainTruncationRank.lean`, lines 737–748](../LeanDLRA/Research/PlainTruncationRank.lean#L737-L748):
+`PlainTruncationRank.rank_le_epsRank_of_decoupled_run` in [`LeanDLRA/Research/PlainTruncationRank.lean`, lines 728–739](../LeanDLRA/Research/PlainTruncationRank.lean#L728-L739):
 
 ```lean
 theorem rank_le_epsRank_of_decoupled_run {p q f : n → ℝ} {h θ : ℝ} {N : ℕ}
@@ -3119,7 +3119,7 @@ column space in `col Y₀ + col F`. If `Q = β 1`, the step is a left multiplica
 truncation keeps the kernel, because `V_rᵀ x` is annihilated by the diagonal of the squared singular
 values:
 
-`PlainCommutingRank.ker_mulVecLin_le_ker_truncation` in [`LeanDLRA/Research/PlainCommutingRank.lean`, lines 87–88](../LeanDLRA/Research/PlainCommutingRank.lean#L87-L88):
+`PlainCommutingRank.ker_mulVecLin_le_ker_truncation` in [`LeanDLRA/Research/PlainCommutingRank.lean`, lines 65–66](../LeanDLRA/Research/PlainCommutingRank.lean#L65-L66):
 
 ```lean
 theorem ker_mulVecLin_le_ker_truncation (A : Matrix m n ℝ) (r : ℕ) :
@@ -3129,7 +3129,7 @@ theorem ker_mulVecLin_le_ker_truncation (A : Matrix m n ℝ) (r : ℕ) :
 So `ker Y₀ ∩ ker F` stays in the kernel of every iterate, and in both cases the rank is bounded by
 the data ranks:
 
-`PlainCommutingRank.rank_le_rank_add_rank_of_plain_run_of_scalar_side` in [`LeanDLRA/Research/PlainCommutingRank.lean`, lines 242–248](../LeanDLRA/Research/PlainCommutingRank.lean#L242-L248):
+`PlainCommutingRank.rank_le_rank_add_rank_of_plain_run_of_scalar_side` in [`LeanDLRA/Research/PlainCommutingRank.lean`, lines 189–195](../LeanDLRA/Research/PlainCommutingRank.lean#L189-L195):
 
 ```lean
 theorem rank_le_rank_add_rank_of_plain_run_of_scalar_side {h θ : ℝ} {P : Matrix m m ℝ}
@@ -3150,7 +3150,7 @@ For decoupled modes (`P`, `Q`, `F` diagonal; the truncation keeps or removes dia
 on the side of its forcing is dominated by the untruncated run, and each mode of `S` costs at most
 one rank, with the full tolerance:
 
-`PlainCommutingRank.rank_le_epsRank_add_card_of_decoupled_run` in [`LeanDLRA/Research/PlainCommutingRank.lean`, lines 318–330](../LeanDLRA/Research/PlainCommutingRank.lean#L318-L330):
+`PlainCommutingRank.rank_le_epsRank_add_card_of_decoupled_run` in [`LeanDLRA/Research/PlainCommutingRank.lean`, lines 236–248](../LeanDLRA/Research/PlainCommutingRank.lean#L236-L248):
 
 ```lean
 theorem rank_le_epsRank_add_card_of_decoupled_run {p q f : n → ℝ} {h θ : ℝ} {N : ℕ}
@@ -3168,7 +3168,7 @@ theorem rank_le_epsRank_add_card_of_decoupled_run {p q f : n → ℝ} {h θ : �
       ≤ epsRank θ (diagonal (x (j + 1)) : Matrix n n ℝ) + S.card
 ```
 
-`PlainCommutingRank.rank_le_epsRank_add_min_of_decoupled_run` in [`LeanDLRA/Research/PlainCommutingRank.lean`, lines 340–352](../LeanDLRA/Research/PlainCommutingRank.lean#L340-L352):
+`PlainCommutingRank.rank_le_epsRank_add_min_of_decoupled_run` in [`LeanDLRA/Research/PlainCommutingRank.lean`, lines 258–270](../LeanDLRA/Research/PlainCommutingRank.lean#L258-L270):
 
 ```lean
 theorem rank_le_epsRank_add_min_of_decoupled_run {p q f : n → ℝ} {h θ : ℝ} {N : ℕ}
@@ -5861,7 +5861,7 @@ theorem distLR_flow_le_exp_of_tube (hε : FactoredNormalBoundOn F r (tubeSet A a
     distLR r (Φ t₁) ≤ (t₁ - t₀) * ε * Real.exp (L * (t₁ - t₀))
 ```
 
-`distLR_flow_le_exp` in [`LeanDLRA/Matrix/LowRankDistance.lean`, lines 1478–1482](../LeanDLRA/Matrix/LowRankDistance.lean#L1478-L1482):
+`distLR_flow_le_exp` in [`LeanDLRA/Matrix/LowRankDistance.lean`, lines 1694–1698](../LeanDLRA/Matrix/LowRankDistance.lean#L1694-L1698):
 
 ```lean
 theorem distLR_flow_le_exp (hF : IsLipschitzField F L) (hL : 0 ≤ L) (hB : IsBoundedField F B)
@@ -6379,7 +6379,7 @@ def IsOneSidedLipschitzField (F : ℝ → E → E) (ℓ : ℝ) : Prop :=
 
 ### 7.1 The implicit BUG integrator
 
-`IsImplicitBUGStep` in [`LeanDLRA/Stiff/ImplicitBUG.lean`, lines 351–365](../LeanDLRA/Stiff/ImplicitBUG.lean#L351-L365):
+`IsImplicitBUGStep` in [`LeanDLRA/Stiff/Defs.lean`, lines 190–204](../LeanDLRA/Stiff/Defs.lean#L190-L204):
 
 ```lean
 structure IsImplicitBUGStep (F : ℝ → E → E) (ε τ ϑ : ℝ) (P₀ Q₀ P₁ Q₁ : E →L[ℝ] E)
@@ -6405,7 +6405,7 @@ capture their results up to a tolerance `τ` (`kcap`, `lcap`), bounds `ε` for t
 components at these results, an implicit Galerkin step (`sstep`) and a truncation with tolerance
 `ϑ` (`trunc`).
 
-`implicitBUG_wellPosed` in [`LeanDLRA/Stiff/ImplicitSolvability.lean`, lines 1571–1578](../LeanDLRA/Stiff/ImplicitSolvability.lean#L1571-L1578):
+`implicitBUG_wellPosed` in [`LeanDLRA/Stiff/ImplicitSolvability.lean`, lines 1552–1559](../LeanDLRA/Stiff/ImplicitSolvability.lean#L1552-L1559):
 
 ```lean
 theorem implicitBUG_wellPosed [CompleteSpace E] {F : ℝ → E → E} {ℓ L h : ℝ}
@@ -6425,7 +6425,7 @@ hypothesis `hF0` (`⟪F t y, y⟫ ≤ ℓ * ‖y‖²`) the solution `YS` of the
 `(1 - h * ℓ) * ‖YS‖ ≤ ‖Y₀‖`. The condition on the step size involves `ℓ` and not `L`; for
 `ℓ ≤ 0` every step size is allowed. The space has to be complete.
 
-`implicitBUG_global_error_le` in [`LeanDLRA/Stiff/ImplicitBUG.lean`, lines 1184–1195](../LeanDLRA/Stiff/ImplicitBUG.lean#L1184-L1195):
+`implicitBUG_global_error_le` in [`LeanDLRA/Stiff/ImplicitBUG.lean`, lines 1132–1143](../LeanDLRA/Stiff/ImplicitBUG.lean#L1132-L1143):
 
 ```lean
 theorem implicitBUG_global_error_le (hF : IsLipschitzField F L) (hL : 0 ≤ L)
@@ -6462,7 +6462,7 @@ theorems cite no theorem of a paper.
 
 **The step on matrices, and runs.**
 
-`MatrixImplicitBUG.IsStep` in [`LeanDLRA/Stiff/Defs.lean`, lines 64–94](../LeanDLRA/Stiff/Defs.lean#L64-L94):
+`MatrixImplicitBUG.IsStep` in [`LeanDLRA/Stiff/Defs.lean`, lines 81–111](../LeanDLRA/Stiff/Defs.lean#L81-L111):
 
 ```lean
 structure IsStep (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (t₀ t₁ : ℝ) (U₀ : Matrix m (Fin r) ℝ)
@@ -6498,7 +6498,7 @@ structure IsStep (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (t₀ t₁ : �
     F t₁ (U₁ * S * V₁ᵀ)) * V₁)^[j] (U₁ᵀ * U₀ * S₀ * (V₀ᵀ * V₁))) atTop (𝓝 S₁)
 ```
 
-`MatrixImplicitBUG.stepRel` in [`LeanDLRA/Stiff/Defs.lean`, lines 100–105](../LeanDLRA/Stiff/Defs.lean#L100-L105):
+`MatrixImplicitBUG.stepRel` in [`LeanDLRA/Stiff/Defs.lean`, lines 117–122](../LeanDLRA/Stiff/Defs.lean#L117-L122):
 
 ```lean
 def stepRel (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (r : ℕ) : StepRel (Matrix m n ℝ) :=
@@ -6697,7 +6697,7 @@ def consTrunc (C : E →L[ℝ] E) (T : E → E) (Y : E) : E := C Y + T (Y - C Y)
 
 ### 7.3 One step for a field with a stiff linear part: coupling numbers
 
-`IsRankAdaptiveBUGStep.stiff_local_error` in [`LeanDLRA/Stiff/CouplingLocalError.lean`, lines 425–439](../LeanDLRA/Stiff/CouplingLocalError.lean#L425-L439):
+`IsRankAdaptiveBUGStep.stiff_local_error` in [`LeanDLRA/Stiff/CouplingLocalError.lean`, lines 410–424](../LeanDLRA/Stiff/CouplingLocalError.lean#L410-L424):
 
 ```lean
 theorem IsRankAdaptiveBUGStep.stiff_local_error {F G : ℝ → E → E} {𝓛 P₀ Q₀ P₁ Q₁ : E →L[ℝ] E}
@@ -6717,7 +6717,7 @@ theorem IsRankAdaptiveBUGStep.stiff_local_error {F G : ℝ → E → E} {𝓛 P�
       + 2 * stiffCapture ℓ LG κ B₁ B₂ ε h + ϑ
 ```
 
-`stiffCaptureConst` in [`LeanDLRA/Stiff/CouplingLocalError.lean`, lines 144–145](../LeanDLRA/Stiff/CouplingLocalError.lean#L144-L145):
+`stiffCaptureConst` in [`LeanDLRA/Stiff/Defs.lean`, lines 150–151](../LeanDLRA/Stiff/Defs.lean#L150-L151):
 
 ```lean
 noncomputable def stiffCaptureConst (ℓ LG κ B₁ B₂ h : ℝ) : ℝ :=
@@ -8196,7 +8196,7 @@ hypothesis of the theorems, as in section 3.7, and so is the tube condition `‖
 
 ### 8.2 Tucker tensors
 
-`Tensor.tuckerTangentProj_eq_starProjection` in [`LeanDLRA/Tensor/Tucker/Tangent.lean`, lines 360–364](../LeanDLRA/Tensor/Tucker/Tangent.lean#L360-L364):
+`Tensor.tuckerTangentProj_eq_starProjection` in [`LeanDLRA/Tensor/Tucker/Tangent.lean`, lines 311–315](../LeanDLRA/Tensor/Tucker/Tangent.lean#L311-L315):
 
 ```lean
 theorem tuckerTangentProj_eq_starProjection (hPC : IsOrthProj PC) {s : Fin d → Type*}
@@ -8276,7 +8276,7 @@ bound for a field that is Lipschitz and bounded only on a tube around the soluti
 ([`LeanDLRA/Integrators/TuckerBUGCore.lean`](../LeanDLRA/Integrators/TuckerBUGCore.lean)); it
 also has the older form, with given steps and given exact solutions.
 
-`TuckerBUG.stepRel` in [`LeanDLRA/Tensor/Tucker/BUGStep.lean`, lines 253–262](../LeanDLRA/Tensor/Tucker/BUGStep.lean#L253-L262):
+`TuckerBUG.stepRel` in [`LeanDLRA/Tensor/Tucker/Defs.lean`, lines 70–79](../LeanDLRA/Tensor/Tucker/Defs.lean#L70-L79):
 
 ```lean
 def stepRel (F : ℝ → Tensor ι → Tensor ι) (r : Fin d → ℕ) : StepRel (Tensor ι) :=
@@ -8601,7 +8601,7 @@ instance of its predicate of the projector level
 `DimTree.BasisFrame.IsBUGStep.isTTNBUGStep`, `DimTree.BasisFrame.IsAugBUGStep.isAugTTNBUGStep`,
 `DimTree.BasisFrame.IsParBUGStep.isParTTNBUGStep`), so the four error bounds hold for tensors.
 
-`DimTree.projectorSplitting_global_error` in [`LeanDLRA/Tensor/TTN/ProjectorSplitting.lean`, lines 207–216](../LeanDLRA/Tensor/TTN/ProjectorSplitting.lean#L207-L216):
+`DimTree.projectorSplitting_global_error` in [`LeanDLRA/Tensor/TTN/ProjectorSplitting.lean`, lines 178–187](../LeanDLRA/Tensor/TTN/ProjectorSplitting.lean#L178-L187):
 
 ```lean
 theorem projectorSplitting_global_error.{v} (τ : DimTree κ) {L B T : ℝ} (hL : 0 ≤ L)
@@ -8678,7 +8678,7 @@ Source: the docstring of the first theorem calls it the analogue for the BUG int
 docstring of the second names [CerutiLubichSulz2023] for the integrator and cites no theorem of
 a paper for the bound.
 
-`DimTree.BasisFrame.bug_global_error` in [`LeanDLRA/Tensor/TTN/BUG.lean`, lines 117–127](../LeanDLRA/Tensor/TTN/BUG.lean#L117-L127):
+`DimTree.BasisFrame.bug_global_error` in [`LeanDLRA/Tensor/TTN/BUG.lean`, lines 87–97](../LeanDLRA/Tensor/TTN/BUG.lean#L87-L97):
 
 ```lean
 theorem bug_global_error {τ : DimTree κ} (hv : τ.IsValid) {F : ℝ → Tensor ι → Tensor ι}
@@ -8694,7 +8694,7 @@ theorem bug_global_error {τ : DimTree κ} (hv : τ.IsValid) {F : ℝ → Tensor
         Real.exp (L * T) * (δ + T * (3 * τ.nodeCount * (ε + 6 * L * B * h)))
 ```
 
-`DimTree.BasisFrame.augBUG_global_error` in [`LeanDLRA/Tensor/TTN/RankAdaptiveBUG.lean`, lines 147–157](../LeanDLRA/Tensor/TTN/RankAdaptiveBUG.lean#L147-L157):
+`DimTree.BasisFrame.augBUG_global_error` in [`LeanDLRA/Tensor/TTN/RankAdaptiveBUG.lean`, lines 112–122](../LeanDLRA/Tensor/TTN/RankAdaptiveBUG.lean#L112-L122):
 
 ```lean
 theorem augBUG_global_error {τ : DimTree κ} (hv : τ.IsValid) {F : ℝ → Tensor ι → Tensor ι}
@@ -8717,7 +8717,7 @@ the tree. The number of nodes is `τ.nodeCount`, and the condition on the step s
 `‖Y₁ - YS t₁‖ ≤ ϑ` of the step predicate; the core has no truncation of a tree tensor network
 that is proved to satisfy it (section "TODO" of the two module docstrings).
 
-`DimTree.BasisFrame.parBUG_global_error` in [`LeanDLRA/Tensor/TTN/ParallelBUG.lean`, lines 226–238](../LeanDLRA/Tensor/TTN/ParallelBUG.lean#L226-L238):
+`DimTree.BasisFrame.parBUG_global_error` in [`LeanDLRA/Tensor/TTN/ParallelBUG.lean`, lines 155–167](../LeanDLRA/Tensor/TTN/ParallelBUG.lean#L155-L167):
 
 ```lean
 theorem parBUG_global_error {τ : DimTree κ} (hv : τ.IsValid) {F : ℝ → Tensor ι → Tensor ι}
@@ -8759,7 +8759,7 @@ factor by `√(s - 1)` for the fixed-rank BUG integrator, on the projector level
 satisfy the commutation predicate `TTNFrame.IsCoRangeCommuting`
 ([`Tensor/TTN/Defs.lean`](../LeanDLRA/Tensor/TTN/Defs.lean)):
 
-`TTNFrame.IsCoRangeCommuting` in [`LeanDLRA/Tensor/TTN/Defs.lean`, lines 25–28](../LeanDLRA/Tensor/TTN/Defs.lean#L25-L28):
+`TTNFrame.IsCoRangeCommuting` in [`LeanDLRA/Tensor/TTN/Defs.lean`, lines 51–54](../LeanDLRA/Tensor/TTN/Defs.lean#L51-L54):
 
 ```lean
 def TTNFrame.IsCoRangeCommuting : TTNFrame E → Prop
@@ -9414,7 +9414,7 @@ def riccatiField (A : Matrix (Fin d) (Fin d) ℝ) (ρ : ℝ) (Qn : Matrix (Fin d
   fun _ P => A * P + P * Aᵀ - ρ • (P * P) + Qn
 ```
 
-`KalmanBucy.dlrKalmanBucy_covariance_error_uniform` in [`LeanDLRA/Stochastic/KalmanBucy.lean`, lines 227–234](../LeanDLRA/Stochastic/KalmanBucy.lean#L227-L234):
+`KalmanBucy.dlrKalmanBucy_covariance_error_uniform` in [`LeanDLRA/Stochastic/KalmanBucy.lean`, lines 216–223](../LeanDLRA/Stochastic/KalmanBucy.lean#L216-L223):
 
 ```lean
 theorem dlrKalmanBucy_covariance_error_uniform {A Qn : Matrix (Fin d) (Fin d) ℝ} {ρ μ η a b : ℝ}
@@ -9450,7 +9450,7 @@ noncomputable def analysisCov (C : Matrix (Fin p) (Fin d) ℝ) (R : Matrix (Fin 
   Pi - Pi * Cᵀ * (innovCov C R Pi)⁻¹ * C * Pi
 ```
 
-`KalmanBucy.analysisCov_mono` in [`LeanDLRA/Stochastic/KalmanBucy.lean`, lines 495–497](../LeanDLRA/Stochastic/KalmanBucy.lean#L495-L497):
+`KalmanBucy.analysisCov_mono` in [`LeanDLRA/Stochastic/KalmanBucy.lean`, lines 484–486](../LeanDLRA/Stochastic/KalmanBucy.lean#L484-L486):
 
 ```lean
 theorem analysisCov_mono {C : Matrix (Fin p) (Fin d) ℝ} {R : Matrix (Fin p) (Fin p) ℝ}

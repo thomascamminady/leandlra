@@ -48,9 +48,10 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Matrix/Frobenius`](../../LeanDLRA/Matrix/Frobenius.lean) | The Frobenius inner product on real matrices | 20 |  |
 | [`Matrix/GaugeODE`](../../LeanDLRA/Matrix/GaugeODE.lean) | Gauge-fixed factor ODEs of dynamical low-rank approximation | 46 | [1301.1058](https://arxiv.org/abs/1301.1058) |
 | [`Matrix/Interpolation`](../../LeanDLRA/Matrix/Interpolation.lean) | Oblique (interpolatory / sketched) projectors in dynamical low-rank approximation | 100 |  |
-| [`Matrix/LowRankDistance`](../../LeanDLRA/Matrix/LowRankDistance.lean) | Distance to the low-rank set | 93 |  |
+| [`Matrix/LowRankDistance`](../../LeanDLRA/Matrix/LowRankDistance.lean) | Distance to the low-rank set | 103 |  |
 | [`Matrix/LowRankDistanceFlow`](../../LeanDLRA/Matrix/LowRankDistanceFlow.lean) | Growth of the distance to the matrices of rank at most `r` along the exact flow | 1 |  |
 | [`Matrix/Orthonormal`](../../LeanDLRA/Matrix/Orthonormal.lean) | Orthonormal bases capturing a column space ("QR / orth" step) | 26 | [1301.1058](https://arxiv.org/abs/1301.1058), [2010.02022](https://arxiv.org/abs/2010.02022), [2104.05247](https://arxiv.org/abs/2104.05247), [2304.05660](https://arxiv.org/abs/2304.05660) |
+| [`Matrix/PosSemidef`](../../LeanDLRA/Matrix/PosSemidef.lean) | Positive semidefinite and Gram matrices | 8 |  |
 | [`Matrix/Projectors`](../../LeanDLRA/Matrix/Projectors.lean) | Left, right and tangent-space projectors on matrices | 36 |  |
 
 ## Classical matrix analysis
@@ -198,7 +199,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 |---|---|---:|---|
 | [`Stiff/CompanionEnclosure`](../../LeanDLRA/Stiff/CompanionEnclosure.lean) | Two-sided error enclosure by a certified companion | 6 |  |
 | [`Stiff/CouplingLocalError`](../../LeanDLRA/Stiff/CouplingLocalError.lean) | Stiff problems: a local error bound for the rank-adaptive BUG step with coupling numbers | 60 |  |
-| [`Stiff/Defs`](../../LeanDLRA/Stiff/Defs.lean) | Implicit low-rank integrators: definitions | 0 | [2610.18419](https://arxiv.org/abs/2610.18419) |
+| [`Stiff/Defs`](../../LeanDLRA/Stiff/Defs.lean) | Implicit low-rank integrators: definitions | 0 | [2311.15143](https://arxiv.org/abs/2311.15143), [2503.04932](https://arxiv.org/abs/2503.04932), [2610.18419](https://arxiv.org/abs/2610.18419) |
 | [`Stiff/DualWeightedResidual`](../../LeanDLRA/Stiff/DualWeightedResidual.lean) | Dual-weighted residual identities for low-rank implicit Euler steps | 35 | [1901.05343](https://arxiv.org/abs/1901.05343), [2206.09374](https://arxiv.org/abs/2206.09374), [2609.18246](https://arxiv.org/abs/2609.18246) |
 | [`Stiff/ImplicitBUG`](../../LeanDLRA/Stiff/ImplicitBUG.lean) | Implicit BUG integrators: implicit K-step capture, robust first order, B-convergence | 51 | [2010.02022](https://arxiv.org/abs/2010.02022), [2311.15143](https://arxiv.org/abs/2311.15143), [2402.05347](https://arxiv.org/abs/2402.05347), [2410.07465](https://arxiv.org/abs/2410.07465), [2412.09400](https://arxiv.org/abs/2412.09400), [2503.04932](https://arxiv.org/abs/2503.04932), [2609.02721](https://arxiv.org/abs/2609.02721), [2610.18419](https://arxiv.org/abs/2610.18419) |
 | [`Stiff/ImplicitBUGRun`](../../LeanDLRA/Stiff/ImplicitBUGRun.lean) | Runs of the fixed-rank BUG integrator with backward Euler substeps | 3 |  |
@@ -222,6 +223,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Tensor/Steps`](../../LeanDLRA/Tensor/Steps.lean) | Step predicates of the Tucker and tree tensor network integrators | 0 |  |
 | [`Tensor/TT/AugmentedBUG`](../../LeanDLRA/Tensor/TT/AugmentedBUG.lean) | The augmented BUG integrator for tensor trains (MPS-BUG) | 18 |  |
 | [`Tensor/TT/Basic`](../../LeanDLRA/Tensor/TT/Basic.lean) | Tensor trains: interfaces, orthonormality and interface projectors | 27 |  |
+| [`Tensor/TT/Defs`](../../LeanDLRA/Tensor/TT/Defs.lean) | Definitions: tensor-train integrators | 0 |  |
 | [`Tensor/TT/NormalSecondOrder`](../../LeanDLRA/Tensor/TT/NormalSecondOrder.lean) | The normal component of a nearby vector for the tensor-train tangent projector | 3 |  |
 | [`Tensor/TT/NormalSecondOrderTrain`](../../LeanDLRA/Tensor/TT/NormalSecondOrderTrain.lean) | The normal component of a nearby tensor train, with a constant independent of the order | 28 | [2110.03975](https://arxiv.org/abs/2110.03975) |
 | [`Tensor/TT/ObliqueProjector`](../../LeanDLRA/Tensor/TT/ObliqueProjector.lean) | Oblique TT tangent projectors and the TT tangent space | 42 |  |
@@ -241,16 +243,17 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Tensor/TTN/BUGSqrtNodes`](../../LeanDLRA/Tensor/TTN/BUGSqrtNodes.lean) | The TTN BUG error bound with the square root of the number of nodes | 15 |  |
 | [`Tensor/TTN/Basic`](../../LeanDLRA/Tensor/TTN/Basic.lean) | Tree tensor networks: subtree projectors and nested orthonormal bases | 16 |  |
 | [`Tensor/TTN/BasisOrthonormality`](../../LeanDLRA/Tensor/TTN/BasisOrthonormality.lean) | Results of arXiv 2002.11392: Time integration of tree tensor networks (part b) | 1 | [2002.11392](https://arxiv.org/abs/2002.11392) |
-| [`Tensor/TTN/Defs`](../../LeanDLRA/Tensor/TTN/Defs.lean) | Tree tensor network frames: further definitions | 0 |  |
+| [`Tensor/TTN/Defs`](../../LeanDLRA/Tensor/TTN/Defs.lean) | Definitions: tree tensor networks | 0 | [2002.11392](https://arxiv.org/abs/2002.11392) |
 | [`Tensor/TTN/Integrators`](../../LeanDLRA/Tensor/TTN/Integrators.lean) | Tree tensor network integrators on concrete tree tensor networks | 6 |  |
 | [`Tensor/TTN/ParallelBUG`](../../LeanDLRA/Tensor/TTN/ParallelBUG.lean) | Basis frames and the parallel BUG integrator on concrete tree tensor networks | 9 |  |
 | [`Tensor/TTN/ProjectorSplitting`](../../LeanDLRA/Tensor/TTN/ProjectorSplitting.lean) | The recursive TTN projector-splitting integrator on concrete tree tensor networks | 6 |  |
-| [`Tensor/TTN/ProjectorSplittingExactness`](../../LeanDLRA/Tensor/TTN/ProjectorSplittingExactness.lean) | Exactness of the recursive TTN projector-splitting integrator | 2 | [2002.11392](https://arxiv.org/abs/2002.11392) |
+| [`Tensor/TTN/ProjectorSplittingExactness`](../../LeanDLRA/Tensor/TTN/ProjectorSplittingExactness.lean) | Exactness of the recursive TTN projector-splitting integrator | 2 |  |
 | [`Tensor/TTN/Prolongation`](../../LeanDLRA/Tensor/TTN/Prolongation.lean) | Prolongation and restriction for tree tensor network subproblems | 11 |  |
 | [`Tensor/TTN/RankAdaptiveBUG`](../../LeanDLRA/Tensor/TTN/RankAdaptiveBUG.lean) | The rank-adaptive BUG integrator on concrete tree tensor networks | 7 |  |
 | [`Tensor/Tucker/BUGRun`](../../LeanDLRA/Tensor/Tucker/BUGRun.lean) | Runs of the Tucker BUG integrator: existence and error bound | 7 |  |
 | [`Tensor/Tucker/BUGStep`](../../LeanDLRA/Tensor/Tucker/BUGStep.lean) | The Tucker BUG step as a step relation | 13 |  |
 | [`Tensor/Tucker/Basic`](../../LeanDLRA/Tensor/Tucker/Basic.lean) | Tucker tensors: mode projectors, mode-wise interpolation and the Tucker integrators | 12 | [2104.05247](https://arxiv.org/abs/2104.05247), [2402.18721](https://arxiv.org/abs/2402.18721) |
+| [`Tensor/Tucker/Defs`](../../LeanDLRA/Tensor/Tucker/Defs.lean) | Definitions: Tucker tensors | 0 |  |
 | [`Tensor/Tucker/NormalSecondOrder`](../../LeanDLRA/Tensor/Tucker/NormalSecondOrder.lean) | The normal component of a nearby Tucker tensor, with a constant independent of the order | 18 |  |
 | [`Tensor/Tucker/ProjectorLipschitz`](../../LeanDLRA/Tensor/Tucker/ProjectorLipschitz.lean) | A Lipschitz bound of the tangent projector of the Tucker manifold | 17 |  |
 | [`Tensor/Tucker/ProjectorLipschitzRankOne`](../../LeanDLRA/Tensor/Tucker/ProjectorLipschitzRankOne.lean) | The Lipschitz constant of the tangent projector for tensors of rank one | 37 | [2307.04224](https://arxiv.org/abs/2307.04224) |
@@ -281,7 +284,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | Module | Content | Theorems | Sources |
 |---|---|---:|---|
 | [`Stochastic/GramianLowerBound`](../../LeanDLRA/Stochastic/GramianLowerBound.lean) | Results of arXiv 2601.21428: Gramian bound for one projector-splitting step | 6 | [2601.21428](https://arxiv.org/abs/2601.21428) |
-| [`Stochastic/KalmanBucy`](../../LeanDLRA/Stochastic/KalmanBucy.lean) | Dynamical low-rank Kalman–Bucy filters | 42 |  |
+| [`Stochastic/KalmanBucy`](../../LeanDLRA/Stochastic/KalmanBucy.lean) | Dynamical low-rank Kalman–Bucy filters | 40 |  |
 | [`Stochastic/MeanSquare`](../../LeanDLRA/Stochastic/MeanSquare.lean) | Abstract `L²(Ω)` cores of stochastic DLRA | 30 | [1803.00499](https://arxiv.org/abs/1803.00499), [2501.06125](https://arxiv.org/abs/2501.06125), [2601.21428](https://arxiv.org/abs/2601.21428), [2606.27888](https://arxiv.org/abs/2606.27888), [2607.27432](https://arxiv.org/abs/2607.27432), [2609.20292](https://arxiv.org/abs/2609.20292) |
 
 ## Filtering
@@ -347,23 +350,23 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/ImplicitBUGWeightedRows`](../../LeanDLRA/Research/ImplicitBUGWeightedRows.lean) | The implicit BUG integrator with a stiff row operator: a weighted Lyapunov functional | 14 | [2610.18419](https://arxiv.org/abs/2610.18419) |
 | [`Research/ImplicitMidpointBUGStiff`](../../LeanDLRA/Research/ImplicitMidpointBUGStiff.lean) | Implicit midpoint Galerkin steps for a stiff row operator: run bounds with the factor one | 12 |  |
 | [`Research/InformationExponentialPair`](../../LeanDLRA/Research/InformationExponentialPair.lean) | A pair of fields with the same low-rank information and an exponentially weighted error | 18 |  |
-| [`Research/InformationLowerBound`](../../LeanDLRA/Research/InformationLowerBound.lean) | A lower bound for methods that evaluate the field on low-rank matrices only | 25 |  |
-| [`Research/InformationLowerBoundGeneral`](../../LeanDLRA/Research/InformationLowerBoundGeneral.lean) | The two-field lower bound for low-rank information in every dimension and rank | 53 |  |
+| [`Research/InformationLowerBound`](../../LeanDLRA/Research/InformationLowerBound.lean) | A lower bound for methods that evaluate the field on low-rank matrices only | 24 |  |
+| [`Research/InformationLowerBoundGeneral`](../../LeanDLRA/Research/InformationLowerBoundGeneral.lean) | The two-field lower bound for low-rank information in every dimension and rank | 49 |  |
 | [`Research/InformationPairBound`](../../LeanDLRA/Research/InformationPairBound.lean) | Upper bounds with the rate `L` for fields known on low-rank matrices | 7 |  |
 | [`Research/IntegratorErrorOrder`](../../LeanDLRA/Research/IntegratorErrorOrder.lean) | An error partial order of KSL, BUG, augmented BUG and parallel BUG | 53 |  |
-| [`Research/LoewnerRank`](../../LeanDLRA/Research/LoewnerRank.lean) | Ranks of truncated backward Euler runs through the Loewner order | 12 | [1304.7796](https://arxiv.org/abs/1304.7796) |
+| [`Research/LoewnerRank`](../../LeanDLRA/Research/LoewnerRank.lean) | Ranks of truncated backward Euler runs through the Loewner order | 9 | [1304.7796](https://arxiv.org/abs/1304.7796) |
 | [`Research/ObliqueProjectorLowerBound`](../../LeanDLRA/Research/ObliqueProjectorLowerBound.lean) | Oblique tangent projectors on `2 × 2` rank-one states: error `2π k ε` at normal component `ε` | 50 |  |
 | [`Research/ObliqueProjectorRankLowerBound`](../../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean) | Oblique tangent projectors of rank `r` on `m × n` matrices: error `2π k ε` at normal component `ε` | 52 |  |
 | [`Research/ParallelKernelErrorBound`](../../LeanDLRA/Research/ParallelKernelErrorBound.lean) | Oblique tangent projectors with a kernel that does not turn: the error does not accumulate | 24 |  |
 | [`Research/PerturbedSylvester`](../../LeanDLRA/Research/PerturbedSylvester.lean) | The rank-adaptive BUG step for a Sylvester field with a Lipschitz perturbation | 40 |  |
-| [`Research/PlainCommutingRank`](../../LeanDLRA/Research/PlainCommutingRank.lean) | Ranks of the truncated backward Euler run in two commuting classes | 18 |  |
+| [`Research/PlainCommutingRank`](../../LeanDLRA/Research/PlainCommutingRank.lean) | Ranks of the truncated backward Euler run in two commuting classes | 13 |  |
 | [`Research/PlainRankOneForcing`](../../LeanDLRA/Research/PlainRankOneForcing.lean) | Rank-one forcing of the plain truncated backward Euler scheme in `2 × 2` | 15 |  |
-| [`Research/PlainTruncationRank`](../../LeanDLRA/Research/PlainTruncationRank.lean) | Ranks of the truncated backward Euler run against the untruncated run | 21 |  |
-| [`Research/RankInformationUpperBound`](../../LeanDLRA/Research/RankInformationUpperBound.lean) | An upper bound for a method that evaluates the field on low-rank matrices only | 10 |  |
+| [`Research/PlainTruncationRank`](../../LeanDLRA/Research/PlainTruncationRank.lean) | Ranks of the truncated backward Euler run against the untruncated run | 20 |  |
+| [`Research/RankInformationUpperBound`](../../LeanDLRA/Research/RankInformationUpperBound.lean) | An upper bound for a method that evaluates the field on low-rank matrices only | 9 |  |
 | [`Research/RankOneGalerkinBarrier`](../../LeanDLRA/Research/RankOneGalerkinBarrier.lean) | No Galerkin step in a fixed rank-one space is of second order | 13 | [2104.05247](https://arxiv.org/abs/2104.05247), [2402.08607](https://arxiv.org/abs/2402.08607) |
 | [`Research/RankStatePrice`](../../LeanDLRA/Research/RankStatePrice.lean) | The loss of a state of rank `r` along a turning frame, and buffer modes | 13 |  |
 | [`Research/SameMinibatchAugmentation`](../../LeanDLRA/Research/SameMinibatchAugmentation.lean) | Stochastic descent of DLRT: same-minibatch augmentation (draft) | 76 | [2410.18720](https://arxiv.org/abs/2410.18720) |
-| [`Research/StackedTruncation`](../../LeanDLRA/Research/StackedTruncation.lean) | Ranks of a rectangular low-rank backward Euler scheme with stacked-factor truncation | 13 |  |
+| [`Research/StackedTruncation`](../../LeanDLRA/Research/StackedTruncation.lean) | Ranks of a rectangular low-rank backward Euler scheme with stacked-factor truncation | 12 |  |
 | [`Research/StationaryDomination`](../../LeanDLRA/Research/StationaryDomination.lean) | Domination of backward Euler runs by a stationary solution, and ranks free of the step count | 54 | [1407.6208](https://arxiv.org/abs/1407.6208) |
 | [`Research/StiffEnergyGalerkin`](../../LeanDLRA/Research/StiffEnergyGalerkin.lean) | Stiff problems: an energy bound for the Galerkin step without coupling numbers | 10 |  |
 | [`Research/StiffGlobalCycle`](../../LeanDLRA/Research/StiffGlobalCycle.lean) | No stiffness-uniform global bound for the rank-adaptive BUG integrator when the forcing may | 35 |  |
