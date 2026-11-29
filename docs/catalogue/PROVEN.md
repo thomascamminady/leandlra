@@ -357,6 +357,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/ParallelKernelErrorBound`](../../LeanDLRA/Research/ParallelKernelErrorBound.lean) | Oblique tangent projectors with a kernel that does not turn: the error does not accumulate | 24 |  |
 | [`Research/PerturbedSylvester`](../../LeanDLRA/Research/PerturbedSylvester.lean) | The rank-adaptive BUG step for a Sylvester field with a Lipschitz perturbation | 40 |  |
 | [`Research/PlainCommutingRank`](../../LeanDLRA/Research/PlainCommutingRank.lean) | Ranks of the truncated backward Euler run in two commuting classes | 18 |  |
+| [`Research/PlainRankOneForcing`](../../LeanDLRA/Research/PlainRankOneForcing.lean) | Rank-one forcing of the plain truncated backward Euler scheme in `2 × 2` | 15 |  |
 | [`Research/PlainTruncationRank`](../../LeanDLRA/Research/PlainTruncationRank.lean) | Ranks of the truncated backward Euler run against the untruncated run | 21 |  |
 | [`Research/RankInformationUpperBound`](../../LeanDLRA/Research/RankInformationUpperBound.lean) | An upper bound for a method that evaluates the field on low-rank matrices only | 10 |  |
 | [`Research/RankOneGalerkinBarrier`](../../LeanDLRA/Research/RankOneGalerkinBarrier.lean) | No Galerkin step in a fixed rank-one space is of second order | 13 | [2104.05247](https://arxiv.org/abs/2104.05247), [2402.08607](https://arxiv.org/abs/2402.08607) |

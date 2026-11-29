@@ -10,7 +10,7 @@ definitions relate to each other is the subject of [CONCEPTS.md](CONCEPTS.md). F
 structures, instances and notations are not listed; they are in the file of their
 structure or type.
 
-The core has 280 modules with 695 definitions (0 of them without a docstring) and 87 private definitions, which are helpers of one file and are not listed.
+The core has 281 modules with 699 definitions (0 of them without a docstring) and 88 private definitions, which are helpers of one file and are not listed.
 
 ## Numbers by folder
 
@@ -33,7 +33,7 @@ The core has 280 modules with 695 definitions (0 of them without a docstring) an
 | `LinearAlgebra/SVD` | 1 | 6 | 0 |
 | `Matrix` | 3 | 16 | 0 |
 | `Randomized` | 3 | 18 | 0 |
-| `Research` | 31 | 240 | 0 |
+| `Research` | 32 | 244 | 0 |
 | `Stability` | 2 | 13 | 0 |
 | `Stiff` | 4 | 27 | 0 |
 | `Stochastic` | 1 | 2 | 0 |
@@ -533,6 +533,10 @@ The core has 280 modules with 695 definitions (0 of them without a docstring) an
 | `LeanDLRA.AugmentationRank.Examples.pertMap` | def | [Research/PerturbedSylvester.lean:606](../LeanDLRA/Research/PerturbedSylvester.lean#L606) | The perturbation `G(Y) = Y₁₁ E₃₂`: Lipschitz with constant `‖E₃₂‖`, not constant, and nonzero at `Y₀ = e₁ e₁ᵀ`. |
 | `LeanDLRA.AugmentationRank.Examples.pertField` | def | [Research/PerturbedSylvester.lean:611](../LeanDLRA/Research/PerturbedSylvester.lean#L611) | The field `F(Y) = E₂₁ Y + Y E₁₂ + Y₁₁ E₃₂`: `sylField` with the perturbation `pertMap`. |
 | `LeanDLRA.AugmentationRank.Examples.pertSolution` | def | [Research/PerturbedSylvester.lean:625](../LeanDLRA/Research/PerturbedSylvester.lean#L625) | The exact solution `A(t) = [[1, t], [t, t²], [0, t]]` of `A' = pertField A`, `A(0) = e₁ e₁ᵀ`. |
+| `LeanDLRA.PlainRankOneForcingExample.exStep` | def | [Research/PlainRankOneForcing.lean:711](../LeanDLRA/Research/PlainRankOneForcing.lean#L711) | The backward Euler step of the example: `P = Q = diag(0, 1)`, `h = 1`, `F = g gᵀ` with `g = (3, 1)`, solved entrywise. |
+| `LeanDLRA.PlainRankOneForcingExample.exX` | def | [Research/PlainRankOneForcing.lean:715](../LeanDLRA/Research/PlainRankOneForcing.lean#L715) | The untruncated run of the example. |
+| `LeanDLRA.PlainRankOneForcingExample.exY` | def | [Research/PlainRankOneForcing.lean:720](../LeanDLRA/Research/PlainRankOneForcing.lean#L720) | The truncated run of the example at the tolerance `θ = 1/10`. |
+| `LeanDLRA.PlainRankOneForcingExample.exYh` | def | [Research/PlainRankOneForcing.lean:725](../LeanDLRA/Research/PlainRankOneForcing.lean#L725) | The untruncated steps of the truncated run of the example. |
 | `LeanDLRA.RankInformationUpperBoundExample.hiddenData` | def | [Research/RankInformationUpperBound.lean:137](../LeanDLRA/Research/RankInformationUpperBound.lean#L137) | The data `A t = X t + ε (1 - X 0)`: the rotating projector and a constant part. |
 | `LeanDLRA.AugmentationRank.Examples.rotStart` | def | [Research/RankOneGalerkinBarrier.lean:51](../LeanDLRA/Research/RankOneGalerkinBarrier.lean#L51) | The starting value `Y₀ = e₁ e₁ᵀ`. |
 | `LeanDLRA.AugmentationRank.Examples.rotVelocity` | def | [Research/RankOneGalerkinBarrier.lean:54](../LeanDLRA/Research/RankOneGalerkinBarrier.lean#L54) | The matrix `W Y₀ = e₂ e₁ᵀ`. |
