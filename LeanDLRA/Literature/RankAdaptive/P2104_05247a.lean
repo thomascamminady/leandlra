@@ -188,11 +188,11 @@ example : ∃ (A : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (Sf : ℝ → Matrix (Fin
       (∀ t x, f t x = M) → ODESolution f (fun t => M + (t - 0) • M) 0 1 := fun f hf => by
     have : f = fun _ _ => M := funext₂ hf
     subst this
-    exact Symmetry.odeSolution_affine M M 0 1
+    exact MatrixBUG.odeSolution_affine M M 0 1
   have hA : IsDerivRHS (fun _ _ => M) A 0 1 := by
     subst hAdef
-    exact ⟨(Symmetry.odeSolution_affine M M 0 1).cont,
-      fun t ht _ => (Symmetry.odeSolution_affine M M 0 1).deriv t ht⟩
+    exact ⟨(MatrixBUG.odeSolution_affine M M 0 1).cont,
+      fun t ht _ => (MatrixBUG.odeSolution_affine M M 0 1).deriv t ht⟩
   have hA1 : A 1 = (2 : ℝ) • M := by rw [hAdef]; simp [two_smul]
   have hA0 : A 0 = M := by rw [hAdef]; simp
   have hMM : M * M = M := by rw [hM]; simp
@@ -230,7 +230,7 @@ example : ∃ (A : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (Sf : ℝ → Matrix (Fin
     have hr : 0 < (A 1).rank := by
       rw [Matrix.rank_of_det_ne_zero (by rw [hA1, hM]; simp)]
       simp
-    rw [rank_eq_finrank_range] at hr
+    rw [SVD.rank_eq_finrank_range] at hr
     simpa using (LinearMap.singularValues_pos_iff_lt_finrank_range
       (T := Matrix.toEuclideanLin (A 1)) (n := 0)).2 hr
 
@@ -390,7 +390,7 @@ example : (Matrix.toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ)).singularValue
   have h1 : T.singularValues 1 = 0 :=
     T.singularValues_of_finrank_le (by simp)
   have hr : 0 < (1 : Matrix (Fin 1) (Fin 1) ℝ).rank := by simp
-  rw [rank_eq_finrank_range] at hr
+  rw [SVD.rank_eq_finrank_range] at hr
   have h0 : 0 < T.singularValues 0 :=
     (LinearMap.singularValues_pos_iff_lt_finrank_range (T := T) (n := 0)).2 hr
   simpa [h1] using h0

@@ -261,5 +261,7 @@
   "LeanDLRA.PlainTruncationRank.norm_mul_diagonal_le": "LeanDLRA.norm_mul_diagonal_le",
   "LeanDLRA.PlainTruncationRank.distLR_mul_diagonal_le": "LeanDLRA.distLR_mul_diagonal_le",
   "LeanDLRA.PlainTruncationRank.distLR_diagonal_le_of_abs_le": "LeanDLRA.distLR_diagonal_le_of_abs_le",
-  "LeanDLRA.PlainTruncationRank.epsRank_diagonal_le_of_abs_le": "LeanDLRA.epsRank_diagonal_le_of_abs_le"
+  "LeanDLRA.PlainTruncationRank.epsRank_diagonal_le_of_abs_le": "LeanDLRA.epsRank_diagonal_le_of_abs_le",
+  "LeanDLRA.EckartYoung.rank_eq_finrank_range": "LeanDLRA.SVD.rank_eq_finrank_range",
+  "LeanDLRA.WeylSingular.norm_toEuclideanLin_of_transpose_mul_eq_one": "LeanDLRA.SVD.norm_toEuclideanLin_of_transpose_mul_eq_one"
 }

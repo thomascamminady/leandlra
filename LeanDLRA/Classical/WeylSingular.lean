@@ -251,16 +251,6 @@ theorem sq_singularValues_mul_sq_norm_le (A : Matrix m n ℝ) {K : ℕ} {y : Euc
   · rw [hy i hi]
     simp
 
-/-- A matrix with orthonormal columns is an isometry. -/
-theorem norm_toEuclideanLin_of_transpose_mul_eq_one {k : Type*} [Fintype k] [DecidableEq k]
-    {U : Matrix m k ℝ} (hU : Uᵀ * U = 1) (x : EuclideanSpace ℝ k) :
-    ‖toEuclideanLin U x‖ = ‖x‖ := by
-  have h : ‖toEuclideanLin U x‖ ^ 2 = ‖x‖ ^ 2 := by
-    rw [sq_norm_toEuclideanLin_eq_inner, ← LinearMap.comp_apply,
-      ← toEuclideanLin_transpose_mul_self, hU, toLpLin_one, LinearMap.id_apply,
-      real_inner_self_eq_norm_sq]
-  exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp h
-
 /-- **Lower bound for the core factor.**  Let `X = U S Vᵀ` with `Uᵀ U = 1`, `Vᵀ V = 1` and a
 square core `S` of size `k`.  If `0 < ρ ≤ σ_{k-1}(X)`, then `ρ ‖w‖ ≤ ‖S w‖` for all `w`.  This
 is exactly the hypothesis `hS` of `LeanDLRA.Curvature.koch_lubich_tangentProj`. -/
@@ -278,7 +268,7 @@ theorem mul_norm_le_norm_toEuclideanLin_core {k : Type*} [Fintype k] [DecidableE
   have hrankX : K ≤ X.rank := by
     have hpos : 0 < (toEuclideanLin X).singularValues (K - 1) := hρ.trans_le hσ
     have := (LinearMap.singularValues_pos_iff_lt_finrank_range (T := toEuclideanLin X)).mp hpos
-    rw [rank_eq_finrank_range]
+    rw [SVD.rank_eq_finrank_range]
     omega
   have hXS : X.rank ≤ S.rank :=
     hX ▸ (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
@@ -294,7 +284,7 @@ theorem mul_norm_le_norm_toEuclideanLin_core {k : Type*} [Fintype k] [DecidableE
     have hσi : (toEuclideanLin X).singularValues i = 0 := by
       refine (LinearMap.singularValues_eq_zero_iff_le_finrank_range
         (T := toEuclideanLin X)).mpr ?_
-      rw [← rank_eq_finrank_range]
+      rw [← SVD.rank_eq_finrank_range]
       omega
     have hXe : toEuclideanLin X (rightSingularVectors X i) = 0 := by
       have h := sq_norm_toEuclideanLin_rightSingularVectors X i
@@ -314,8 +304,8 @@ theorem mul_norm_le_norm_toEuclideanLin_core {k : Type*} [Fintype k] [DecidableE
   have hXV : toEuclideanLin X (toEuclideanLin V w) = toEuclideanLin U (toEuclideanLin S w) := by
     rw [hX, ← LinearMap.comp_apply, ← LinearMap.comp_apply, ← toLpLin_mul_same,
       ← toLpLin_mul_same, Matrix.mul_assoc (U * S), hV, Matrix.mul_one]
-  rw [hXV, norm_toEuclideanLin_of_transpose_mul_eq_one hU,
-    norm_toEuclideanLin_of_transpose_mul_eq_one hV, ← mul_pow] at hlow
+  rw [hXV, SVD.norm_toEuclideanLin_of_transpose_mul_eq_one hU,
+    SVD.norm_toEuclideanLin_of_transpose_mul_eq_one hV, ← mul_pow] at hlow
   have h2 := (pow_le_pow_iff_left₀ (mul_nonneg ((toEuclideanLin X).singularValues_nonneg _)
     (norm_nonneg w)) (norm_nonneg _) two_ne_zero).mp hlow
   exact (mul_le_mul_of_nonneg_right hσ (norm_nonneg w)).trans h2

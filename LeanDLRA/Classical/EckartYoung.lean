@@ -1,5 +1,6 @@
 import LeanDLRA.Matrix.Interpolation
 import LeanDLRA.LinearAlgebra.SVD.Defs
+import LeanDLRA.Classical.SVD
 
 /-!
 # The Eckart–Young–Mirsky theorem for real matrices
@@ -143,18 +144,10 @@ theorem sum_Ico_le_sum_mul {d r : ℕ} {μ : ℕ → ℝ} (hμ : Antitone μ) (h
   nlinarith [mul_nonneg (hμ0 r) (show (0 : ℝ) ≤ ∑ i, c i - (d - r) by linarith)]
 
 omit [Fintype m] in
-/-- The rank of a matrix is the dimension of the range of `toEuclideanLin`. -/
-lemma rank_eq_finrank_range [Finite m] (B : Matrix m n ℝ) :
-    B.rank = finrank ℝ (LinearMap.range (toEuclideanLin B)) := by
-  cases nonempty_fintype m
-  exact B.rank_eq_finrank_range_toLin (EuclideanSpace.basisFun m ℝ).toBasis
-    (EuclideanSpace.basisFun n ℝ).toBasis
-
-omit [Fintype m] in
 /-- Rank–nullity for `toEuclideanLin`. -/
 lemma finrank_ker_add_rank [Finite m] (B : Matrix m n ℝ) :
     finrank ℝ (LinearMap.ker (toEuclideanLin B)) + B.rank = Fintype.card n := by
-  rw [rank_eq_finrank_range, add_comm, LinearMap.finrank_range_add_finrank_ker,
+  rw [SVD.rank_eq_finrank_range, add_comm, LinearMap.finrank_range_add_finrank_ker,
     finrank_euclideanSpace]
 
 omit [Fintype m] in

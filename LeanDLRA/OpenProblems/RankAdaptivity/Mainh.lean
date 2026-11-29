@@ -101,7 +101,7 @@ theorem hardThreshold_exact [DecidableEq n] {r : ℕ} (hr : 0 < r) (A : Matrix m
   set T := toEuclideanLin A with hTdef
   have hzero : ∀ i, A.rank ≤ i → T.singularValues i = 0 := fun i hi =>
     (T.singularValues_eq_zero_iff_le_finrank_range).2 (by
-      rw [hTdef, ← rank_eq_finrank_range A]; exact hi)
+      rw [hTdef, ← SVD.rank_eq_finrank_range A]; exact hi)
   have hpos : r - 1 < A.rank := by
     by_contra hcon
     have h0 := hzero (r - 1) (by omega)

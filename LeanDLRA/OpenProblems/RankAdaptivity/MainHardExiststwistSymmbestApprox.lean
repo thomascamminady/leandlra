@@ -405,7 +405,7 @@ theorem exists_twistSymm_bestApprox [DecidableEq n] {σ : ℝ} (hσ : σ = 1 ∨
     · simp only [hkS, hlS, ite_false, inner_zero_left, inner_zero_right, mul_zero]
   have hrank : T.rank ≤ r := by
     classical
-    rw [EckartYoung.rank_eq_finrank_range, hT]
+    rw [SVD.rank_eq_finrank_range, hT]
     have hle : LinearMap.range t ≤
         Submodule.span ℝ ((S.image fun i => A (b i) : Finset _) : Set (EuclideanSpace ℝ n)) := by
       rintro _ ⟨x, rfl⟩

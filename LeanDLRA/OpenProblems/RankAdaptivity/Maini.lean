@@ -58,7 +58,7 @@ theorem singularValue_one_le_of_expansion [DecidableEq n] {g g₀ g₁ : Matrix 
     (hg₀ : g₀.rank ≤ 1) {ε C : ℝ} (hε : 0 ≤ ε) (hrem : ‖g - g₀ - ε • g₁‖ ≤ C * ε ^ 2) :
     (toEuclideanLin g).singularValues 1 ≤ ε * ‖g₁‖ + C * ε ^ 2 := by
   have hr : (toEuclideanLin g₀).singularValues 1 = 0 := by
-    rw [LinearMap.singularValues_eq_zero_iff_le_finrank_range, ← rank_eq_finrank_range]
+    rw [LinearMap.singularValues_eq_zero_iff_le_finrank_range, ← SVD.rank_eq_finrank_range]
     exact hg₀
   have hE := singularValues_add_le_add_specNorm g₀ (g - g₀) 1
   have hg : g₀ + (g - g₀) = g := by abel

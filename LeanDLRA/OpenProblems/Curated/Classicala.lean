@@ -432,7 +432,7 @@ theorem eq_truncation_of_gap (A : Matrix m n ℝ) (r : ℕ)
     have hyi : ‖y i‖ ^ 2 = 1 := by simp only [hc] at hci; linarith
     have hWy : toEuclideanLin W (y i) = e i := by
       have h1 : ‖e i - toEuclideanLin W (y i)‖ ^ 2 = 0 := by
-        rw [norm_sub_sq_real, ← hadj, WeylSingular.norm_toEuclideanLin_of_transpose_mul_eq_one hW,
+        rw [norm_sub_sq_real, ← hadj, SVD.norm_toEuclideanLin_of_transpose_mul_eq_one hW,
           e.norm_eq_one, real_inner_self_eq_norm_sq, hyi]
         ring
       have h2 := norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h1)
@@ -459,7 +459,7 @@ theorem sum_singularValues_le_sum_sub (A : Matrix m n ℝ) {r : ℕ} {B : Matrix
   have hBr : (toEuclideanLin B).singularValues r = 0 := by
     refine (LinearMap.singularValues_eq_zero_iff_le_finrank_range
       (T := toEuclideanLin B)).mpr ?_
-    rw [← rank_eq_finrank_range]
+    rw [← SVD.rank_eq_finrank_range]
     exact hB
   refine Finset.sum_le_sum fun i _ => ?_
   have h := WeylSingular.singularValues_add_le (A - B) B i r

@@ -38,10 +38,11 @@ bounded for each state. The universal approximation step (33) is not in Mathlib,
 rank-`r` feature matrix `G_r` (the paper's `Ŵ_j = β Σ_r V_rᵀ` has the same row space).
 
 Core definitions used: `LeanDLRA.EckartYoung.truncation`, `rank_truncation_le`,
-`norm_sub_truncation`, `rank_eq_finrank_range` and the Frobenius norm `LeanDLRA.Frobenius`. Local
-addition: `stackG` (the stacked matrix of (13)). From the sibling module `P2610_06885a`:
-`norm_toEuclideanLin_le_frob` and the max-min bound `abs_iSup_iInf_sub_le` of Prop. 1 (this
-module needs the version of `P2610_06885a` that contains it).
+`norm_sub_truncation`, `LeanDLRA.SVD.rank_eq_finrank_range` and the Frobenius norm
+`LeanDLRA.Frobenius`. Local addition: `stackG` (the stacked matrix of (13)). From the sibling
+module `P2610_06885a`: `norm_toEuclideanLin_le_frob` and the max-min bound
+`abs_iSup_iInf_sub_le` of Prop. 1 (this module needs the version of `P2610_06885a` that
+contains it).
 -/
 
 open scoped RealInnerProductSpace LeanDLRA.Frobenius
@@ -64,7 +65,7 @@ theorem norm_sub_truncation_eq_tail {m n : Type*} [Fintype m] [Fintype n] [Decid
     by_contra h
     exact hni (Finset.mem_Ico.mpr ⟨(Finset.mem_Ico.mp hi).1, not_le.mp h⟩)
   have h0 : (toEuclideanLin G).singularValues i = 0 := by
-    rw [LinearMap.singularValues_eq_zero_iff_le_finrank_range, ← rank_eq_finrank_range]
+    rw [LinearMap.singularValues_eq_zero_iff_le_finrank_range, ← SVD.rank_eq_finrank_range]
     omega
   simp [h0]
 
