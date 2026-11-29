@@ -309,6 +309,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 | Module | Content | Theorems | Sources |
 |---|---|---:|---|
+| [`Research/ADIShiftRank`](../../LeanDLRA/Research/ADIShiftRank.lean) | Ranks of Lyapunov solutions from repeated geometric ADI shifts | 38 |  |
 | [`Research/AugmentationRank`](../../LeanDLRA/Research/AugmentationRank.lean) | Galerkin steps that contain a predictor: a two-column K-step basis, Sylvester fields | 48 |  |
 | [`Research/DataDrivenErrorRecursion`](../../LeanDLRA/Research/DataDrivenErrorRecursion.lean) | Pythagorean error recursion for data-driven BUG and KSL | 32 | [1507.07953](https://arxiv.org/abs/1507.07953) |
 | [`Research/DynamicRecompression`](../../LeanDLRA/Research/DynamicRecompression.lean) | Tolerance truncation in time stepping: rank freeze and dynamic recompression | 10 | [1304.7796](https://arxiv.org/abs/1304.7796) |

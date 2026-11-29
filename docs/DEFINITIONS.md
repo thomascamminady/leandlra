@@ -10,7 +10,7 @@ definitions relate to each other is the subject of [CONCEPTS.md](CONCEPTS.md). F
 structures, instances and notations are not listed; they are in the file of their
 structure or type.
 
-The core has 268 modules with 656 definitions (0 of them without a docstring) and 87 private definitions, which are helpers of one file and are not listed.
+The core has 269 modules with 663 definitions (0 of them without a docstring) and 87 private definitions, which are helpers of one file and are not listed.
 
 ## Numbers by folder
 
@@ -33,7 +33,7 @@ The core has 268 modules with 656 definitions (0 of them without a docstring) an
 | `LinearAlgebra/SVD` | 1 | 6 | 0 |
 | `Matrix` | 3 | 16 | 0 |
 | `Randomized` | 3 | 18 | 0 |
-| `Research` | 23 | 201 | 0 |
+| `Research` | 24 | 208 | 0 |
 | `Stability` | 2 | 13 | 0 |
 | `Stiff` | 4 | 27 | 0 |
 | `Stochastic` | 1 | 2 | 0 |
@@ -421,6 +421,13 @@ The core has 268 modules with 656 definitions (0 of them without a docstring) an
 
 | Name | Kind | File and line | First sentence of the docstring |
 |---|---|---|---|
+| `LeanDLRA.ADIShiftRankExample.colT` | def | [Research/ADIShiftRank.lean:657](../LeanDLRA/Research/ADIShiftRank.lean#L657) | The weights `t = (1, 2)`, one per column of the start factor. |
+| `LeanDLRA.ADIShiftRankExample.colX₁` | def | [Research/ADIShiftRank.lean:660](../LeanDLRA/Research/ADIShiftRank.lean#L660) | The first backward Euler iterate from the identity with step size `1`. |
+| `LeanDLRA.ADIShiftRankExample.colX` | def | [Research/ADIShiftRank.lean:663](../LeanDLRA/Research/ADIShiftRank.lean#L663) | The untruncated run `1`, `colX₁`. |
+| `LeanDLRA.ADIShiftRankExample.colY` | def | [Research/ADIShiftRank.lean:666](../LeanDLRA/Research/ADIShiftRank.lean#L666) | The truncated run `1`, `(1/4) 𝟙𝟙ᵀ`. |
+| `LeanDLRA.ADIShiftRankExample.tallP` | def | [Research/ADIShiftRank.lean:774](../LeanDLRA/Research/ADIShiftRank.lean#L774) | `diag(1, 2, 2, 2)`, with `1 ≤ P ≤ 2` in dimension four. |
+| `LeanDLRA.ADIShiftRankExample.tallW` | def | [Research/ADIShiftRank.lean:777](../LeanDLRA/Research/ADIShiftRank.lean#L777) | The first unit vector of `ℝ⁴` as a factor with one column. |
+| `LeanDLRA.ADIShiftRankExample.tallX` | def | [Research/ADIShiftRank.lean:781](../LeanDLRA/Research/ADIShiftRank.lean#L781) | The backward Euler run `w wᵀ`, `(2/3) w wᵀ` for `P = diag(1, 2, 2, 2)`, forcing `w wᵀ` and step size `1`. |
 | `LeanDLRA.AugmentationRank.Examples.rowField` | def | [Research/AugmentationRank.lean:153](../LeanDLRA/Research/AugmentationRank.lean#L153) | The polynomial field `F(Y) = (E₂₁ + Y₁₂ E₃₁) Y + Y E₁₂` on `3 × 2` matrices (entries of the unit matrices counted from one). |
 | `LeanDLRA.AugmentationRank.Examples.rowFieldLeft` | def | [Research/AugmentationRank.lean:157](../LeanDLRA/Research/AugmentationRank.lean#L157) | The left factor `𝒜(Y) = E₂₁ + a E₃₁` of `rowField`, with `a = Y₁₂`. |
 | `LeanDLRA.AugmentationRank.Examples.rowFieldRight` | def | [Research/AugmentationRank.lean:161](../LeanDLRA/Research/AugmentationRank.lean#L161) | The right factor `ℬ = E₁₂` of `rowField`. |
