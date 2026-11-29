@@ -315,6 +315,8 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/ADIShiftRank`](../../LeanDLRA/Research/ADIShiftRank.lean) | Ranks of Lyapunov solutions from repeated geometric ADI shifts | 38 |  |
 | [`Research/AntipodalStateGrowth`](../../LeanDLRA/Research/AntipodalStateGrowth.lean) | Two data with one state: growth of their distance by antipodal increments | 9 |  |
 | [`Research/AugmentationRank`](../../LeanDLRA/Research/AugmentationRank.lean) | Galerkin steps that contain a predictor: a two-column K-step basis, Sylvester fields | 48 |  |
+| [`Research/BalancedPairContinuation`](../../LeanDLRA/Research/BalancedPairContinuation.lean) | The common continuation of two data near the matrices of rank one, in the coordinates `z, w` | 29 |  |
+| [`Research/CircleArcChords`](../../LeanDLRA/Research/CircleArcChords.lean) | Turning a complex number to a prescribed real part, and the chords of the arc | 9 |  |
 | [`Research/DataDrivenErrorRecursion`](../../LeanDLRA/Research/DataDrivenErrorRecursion.lean) | Pythagorean error recursion for data-driven BUG and KSL | 32 | [1507.07953](https://arxiv.org/abs/1507.07953) |
 | [`Research/DiscreteTurningLowerBound`](../../LeanDLRA/Research/DiscreteTurningLowerBound.lean) | One-step integrators on a turning frame: error `ε N h` after `N` steps of angle `h` | 33 |  |
 | [`Research/DissipativeInformationBound`](../../LeanDLRA/Research/DissipativeInformationBound.lean) | Upper bounds with the one-sided rate for fields known on low-rank matrices | 40 | [1902.09788](https://arxiv.org/abs/1902.09788), [2403.19234](https://arxiv.org/abs/2403.19234) |
@@ -364,6 +366,8 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/PlainTruncationRank`](../../LeanDLRA/Research/PlainTruncationRank.lean) | Ranks of the truncated backward Euler run against the untruncated run | 20 |  |
 | [`Research/RankInformationUpperBound`](../../LeanDLRA/Research/RankInformationUpperBound.lean) | An upper bound for a method that evaluates the field on low-rank matrices only | 9 |  |
 | [`Research/RankOneGalerkinBarrier`](../../LeanDLRA/Research/RankOneGalerkinBarrier.lean) | No Galerkin step in a fixed rank-one space is of second order | 13 | [2104.05247](https://arxiv.org/abs/2104.05247), [2402.08607](https://arxiv.org/abs/2402.08607) |
+| [`Research/RankOneStateGrowth`](../../LeanDLRA/Research/RankOneStateGrowth.lean) | Methods whose state map has an antipodal collision: two data near rank one with one state | 6 |  |
+| [`Research/RankOneStateMatrix`](../../LeanDLRA/Research/RankOneStateMatrix.lean) | Antipodal collisions of the state map on `2 × 2` matrices: two data with the same state | 8 |  |
 | [`Research/RankStatePrice`](../../LeanDLRA/Research/RankStatePrice.lean) | The loss of a state of rank `r` along a turning frame, and buffer modes | 13 |  |
 | [`Research/SameMinibatchAugmentation`](../../LeanDLRA/Research/SameMinibatchAugmentation.lean) | Stochastic descent of DLRT: same-minibatch augmentation (draft) | 76 | [2410.18720](https://arxiv.org/abs/2410.18720) |
 | [`Research/StackedTruncation`](../../LeanDLRA/Research/StackedTruncation.lean) | Ranks of a rectangular low-rank backward Euler scheme with stacked-factor truncation | 12 |  |

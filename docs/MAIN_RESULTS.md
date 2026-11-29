@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit 4814d14 (2026-11-30). A theorem is quoted from its
+files and were compared with them at commit 4988ad7 (2026-11-30). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -2880,7 +2880,7 @@ continuous on the sphere of radius `η` in `ℝ⁴`. By the Borsuk–Ulam theore
 In [`Research/AntipodalStateGrowth.lean`](../LeanDLRA/Research/AntipodalStateGrowth.lean), for any real inner product space, one of
 the two signs increases the distance of two data by the parallelogram identity:
 
-`AntipodalStateGrowth.norm_sq_add_le_norm_add_sq_or_sub` in [`LeanDLRA/Research/AntipodalStateGrowth.lean`, lines 58–60](../LeanDLRA/Research/AntipodalStateGrowth.lean#L58-L60):
+`AntipodalStateGrowth.norm_sq_add_le_norm_add_sq_or_sub` in [`LeanDLRA/Research/AntipodalStateGrowth.lean`, lines 60–62](../LeanDLRA/Research/AntipodalStateGrowth.lean#L60-L62):
 
 ```lean
 theorem norm_sq_add_le_norm_add_sq_or_sub (D ζ : E) :
@@ -2895,7 +2895,7 @@ same increment so that the states stay equal and a hypothesis on the data stays 
 `AntipodalStateGrowth.exists_runs_common_state`; the continuation is a hypothesis there. The
 Borsuk–Ulam theorem in dimension one is the intermediate value theorem:
 
-`AntipodalStateGrowth.exists_norm_eq_and_eq_neg` in [`LeanDLRA/Research/AntipodalStateGrowth.lean`, lines 167–168](../LeanDLRA/Research/AntipodalStateGrowth.lean#L167-L168):
+`AntipodalStateGrowth.exists_norm_eq_and_eq_neg` in [`LeanDLRA/Research/AntipodalStateGrowth.lean`, lines 169–170](../LeanDLRA/Research/AntipodalStateGrowth.lean#L169-L170):
 
 ```lean
 theorem exists_norm_eq_and_eq_neg {f : ℂ → ℝ} (hf : Continuous f) {η : ℝ} (hη : 0 ≤ η) :
@@ -2905,7 +2905,7 @@ theorem exists_norm_eq_and_eq_neg {f : ℂ → ℝ} (hf : Continuous f) {η : �
 and with it a plane model has no hypothesis except continuity (the unit circle for the rank-one
 matrices, a real number for the state, `η` for `ε`, data given by nodes in `ℂ`):
 
-`AntipodalStateGrowth.exists_runs_near_circle` in [`LeanDLRA/Research/AntipodalStateGrowth.lean`, lines 436–446](../LeanDLRA/Research/AntipodalStateGrowth.lean#L436-L446):
+`AntipodalStateGrowth.exists_runs_near_circle` in [`LeanDLRA/Research/AntipodalStateGrowth.lean`, lines 438–448](../LeanDLRA/Research/AntipodalStateGrowth.lean#L438-L448):
 
 ```lean
 theorem exists_runs_near_circle (Φ : ℝ → ℂ → ℝ) (hΦ : ∀ Y, Continuous (Φ Y)) {η : ℝ}
