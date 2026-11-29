@@ -246,7 +246,18 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   @file(LeanDLRA/Research/ObliqueProjectorLowerBound.lean) and
   @file(LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean) (the upper bound of the
   projected equation along a turning tangent space in
-  @file(LeanDLRA/Research/TurningFrameUpperBound.lean)); the rank of a tolerance
+  @file(LeanDLRA/Research/TurningFrameUpperBound.lean), and for Lipschitz fields with the
+  projector derivative derived in @file(LeanDLRA/Research/TurningFrameConstantRank.lean),
+  @file(LeanDLRA/Research/TurningFrameFactored.lean) and
+  @file(LeanDLRA/Research/TurningFrameGrowth.lean)); an oblique projector whose discarded part
+  stays in one subspace in @file(LeanDLRA/Research/ParallelKernelErrorBound.lean); collisions of
+  a continuous state in @file(LeanDLRA/Research/AntipodalStateGrowth.lean) and discrete one-step
+  methods in @file(LeanDLRA/Research/DiscreteTurningLowerBound.lean); the weight of the
+  information bound and a method within a factor two in
+  @file(LeanDLRA/Research/InformationExponentialPair.lean),
+  @file(LeanDLRA/Research/InformationPairBound.lean) and
+  @file(LeanDLRA/Research/TruncatedEvaluationGrowth.lean); one-sided Lipschitz fields in
+  @file(LeanDLRA/Research/DissipativeInformationBound.lean); the rank of a tolerance
   truncation in time stepping in @file(LeanDLRA/Research/DynamicRecompression.lean) and, for
   Lyapunov and Sylvester equations, in @file(LeanDLRA/Research/LoewnerRank.lean),
   @file(LeanDLRA/Research/StackedTruncation.lean) (stacked-factor truncation),
@@ -256,7 +267,8 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   counts), @file(LeanDLRA/Research/PlainTruncationRank.lean) (the plain truncation: where a
   comparison with the untruncated run fails and where it holds) and
   @file(LeanDLRA/Research/PlainCommutingRank.lean) (two classes with ranks bounded by the data
-  ranks) ([Main results, section
+  ranks) and @file(LeanDLRA/Research/PlainRankOneForcing.lean) (rank-one forcing in `2 × 2`)
+  ([Main results, section
   3.9](MAIN_RESULTS.md#39-optimality-of-low-rank-time-integration)). The factor `√(s - 1)` in the
   error bound of the BUG integrator on tree tensor networks is in
   @file(LeanDLRA/Tensor/TTN/BUGSqrtNodes.lean).
@@ -267,7 +279,10 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   Implicit midpoint Galerkin steps for `M Z - Z CᵀC` have run bounds with the factor one ([section
   7.8](MAIN_RESULTS.md#78-implicit-midpoint-galerkin-steps-for-a-stiff-row-operator)); a companion
   run with a certified bound encloses the error of a run from both sides ([section
-  7.9](MAIN_RESULTS.md#79-a-certified-companion-encloses-the-error-of-a-run)).
+  7.9](MAIN_RESULTS.md#79-a-certified-companion-encloses-the-error-of-a-run)); an extrapolated
+  backward Euler step has a contraction, a run bound and an a posteriori local error in
+  @file(LeanDLRA/Research/ExtrapolatedEulerBUGStiff.lean) ([section
+  7.10](MAIN_RESULTS.md#710-an-extrapolated-backward-euler-step)).
   the descent thresholds of federated rounds are in section 10.1 of the same page.
 * **By paper:** [PROVEN.md](catalogue/PROVEN.md) lists every module with the papers it cites.
 * **By shape:** names say what a theorem bounds or states (`norm_sub_le`, `exists_run`, an ending iff);
