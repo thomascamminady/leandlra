@@ -646,7 +646,7 @@ theorem tucker_symm_exact_abstract {F : ℝ → E → E} {A : ℝ → E} {t₀ t
     intro i
     obtain ⟨c, hc, hτA⟩ := hsym i
     rw [hP, hτA, map_smul, map_smul, hP0, hτA, smul_smul, hc, one_smul]
-  refine Exactness.galerkin_exact ht hA hy h0 rfl (Exactness.list_prod_apply_eq_self ?_)
+  refine Exactness.galerkin_exact ht hA hy h0 rfl (listProd_apply_eq_self ?_)
   intro T' hT'
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hT'
   exact hPi i

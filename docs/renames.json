@@ -270,5 +270,8 @@
   "LeanDLRA.Symmetry.odeSolution_affine": "LeanDLRA.MatrixBUG.odeSolution_affine",
   "LeanDLRA.Symmetry.lipschitzField_comp_clm": "LeanDLRA.MatrixBUG.isLipschitzField_conj",
   "LeanDLRA.Symmetry.lipschitzField_max_zero": "LeanDLRA.InexactSubsteps.isLipschitzField_max_zero",
-  "LeanDLRA.MatrixParallelBUG.exists_compl_capture": "LeanDLRA.exists_orthonormal_capture_compl_fin"
+  "LeanDLRA.MatrixParallelBUG.exists_compl_capture": "LeanDLRA.exists_orthonormal_capture_compl_fin",
+  "LeanDLRA.IsBUGStep.local_error_of_tucker": "LeanDLRA.IsBUGStep.local_error",
+  "LeanDLRA.Exactness.list_prod_apply_eq_self": "LeanDLRA.listProd_apply_eq_self",
+  "LeanDLRA.norm_sub_apply_le_of_absorbs": "LeanDLRA.norm_sub_apply_le_of_le"
 }

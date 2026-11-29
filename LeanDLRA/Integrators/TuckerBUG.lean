@@ -76,8 +76,9 @@ error bound directly under the Tucker normal-component assumption.
 
 For `d = 2` (matrices, `Mat₁(Y) = Y`, `Mat₂(Y) = Yᵀ`) the mode projectors are the left and the
 right projector, `Q₀ = ![Q₀, P₀]`, `P₁ = ![P₁, Q₁]`, and the Tucker BUG integrator *is* the matrix
-BUG integrator: `IsBUGStep.toTucker`, `IsBUGStep.local_error_of_tucker`, `tuckerC₁_two`,
-`tuckerC₂_two` recover `bug_local_error` of `Integrators/BUG.lean` with the same constants.
+BUG integrator: `IsBUGStep.toTucker`, `tuckerC₁_two`, `tuckerC₂_two` and an `example` that
+derives the matrix bound `IsBUGStep.local_error` from the Tucker bound recover
+`bug_local_error` of `Integrators/BUG.lean` with the same constants.
 
 ## Main results
 
@@ -812,8 +813,9 @@ theorem IsBUGStep.toTucker {P₀ Q₀ P₁ Q₁ : E →L[ℝ] E} {Y₀ : E} {YK 
   sStart := by rw [modeProd_two]; exact hs.sStart
 
 /-- The two-mode Tucker local error bound is exactly the matrix BUG local error bound
-`bug_local_error` ([CerutiLubich2022, Lemma 4]): the case `d = 2` of `tucker_local_error`. -/
-theorem IsBUGStep.local_error_of_tucker {P₀ Q₀ P₁ Q₁ : E →L[ℝ] E} {Y₀ : E} {YK YL YS : ℝ → E}
+`IsBUGStep.local_error` (`bug_local_error`, [CerutiLubich2022, Lemma 4]): the case `d = 2` of
+`IsTuckerBUGStep.local_error`, through `IsBUGStep.toTucker`, has the same constants. -/
+example {P₀ Q₀ P₁ Q₁ : E →L[ℝ] E} {Y₀ : E} {YK YL YS : ℝ → E}
     (hs : IsBUGStep F ε P₀ Q₀ P₁ Q₁ t₀ t₁ Y₀ YK YL YS) (hF : IsLipschitzField F L) (hL : 0 ≤ L)
     (hB : IsBoundedField F B) (ht₁ : t₁ = t₀ + h) (hh : 0 ≤ h) (hA : ODESolution F A t₀ t₁)
     (hA₀ : A t₀ = Y₀) :

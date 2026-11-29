@@ -4,6 +4,7 @@ import LeanDLRA.Foundations.Gronwall
 import LeanDLRA.Stability.Energy
 import LeanDLRA.Stability.Conservation
 import LeanDLRA.Integrators.Exactness
+import LeanDLRA.HighOrder.Defs
 
 /-!
 # Galerkin–Runge–Kutta BUG: exactness, stage span, robust order `p`, relaxed exactness, SSP/RK4
@@ -95,16 +96,6 @@ namespace LeanDLRA.RungeKuttaBUG
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A (Galerkin) **Runge–Kutta step** in relational form: tableau `(a, b, c)` with `s` stages,
-stage projectors `R i`, final projector `Rf`, stages `Y i = R i (y + h ∑ⱼ aᵢⱼ F(t + cⱼ h, Y j))`
-and result `y₁ = Rf (y + h ∑ᵢ bᵢ F(t + cᵢ h, Y i))`. With `R i = 1`, `Rf = 1` this is the full
-Runge–Kutta step (explicit when `a` is strictly lower triangular). -/
-def IsGalerkinRKStep {s : ℕ} (F : ℝ → E → E) (a : Fin s → Fin s → ℝ) (b c : Fin s → ℝ)
-    (R : Fin s → E →L[ℝ] E) (Rf : E →L[ℝ] E) (t h : ℝ) (y : E) (Y : Fin s → E) (y₁ : E) :
-    Prop :=
-  (∀ i, Y i = R i (y + h • ∑ j, a i j • F (t + c j * h) (Y j))) ∧
-    y₁ = Rf (y + h • ∑ i, b i • F (t + c i * h) (Y i))
-
 /-- A projector fixing `y` and the directions `v j` with nonzero weight maps the combination
 `y + h ∑ wⱼ vⱼ` to itself. -/
 lemma proj_comb_eq {s : ℕ} {R : E →L[ℝ] E} {y : E} (hy : R y = y) {w : Fin s → ℝ}
@@ -173,37 +164,6 @@ lemma norm_proj_comb_sub_le {s : ℕ} {R : E →L[ℝ] E} {y : E} (hy : R y = y)
       abel
     rw [hsplit]
     exact (norm_sub_le _ _).trans (add_le_add le_rfl (hu j hw))
-
-/-- One step of the **Runge–Kutta BUG integrator** (Nobile–Riffaud, [NobileRiffaud2025],
-Algorithm 2) in abstract form: Galerkin Runge–Kutta stages on augmented bases (projectors
-`R i`, `Rf` fixing `y` and capturing the stage derivatives with nonzero weight up to `ε`), each
-stage and the result computed up to a truncation error `h γ`. -/
-structure IsRKBUGStep {s : ℕ} (F : ℝ → E → E) (a : Fin s → Fin s → ℝ) (b c : Fin s → ℝ)
-    (ε γ : ℝ) (R : Fin s → E →L[ℝ] E) (Rf : E →L[ℝ] E) (t h : ℝ) (y : E) (Y : Fin s → E)
-    (y₁ : E) : Prop where
-  projR : ∀ i, IsOrthProj (R i)
-  projRf : IsOrthProj Rf
-  fixR : ∀ i, R i y = y
-  fixRf : Rf y = y
-  normalR : ∀ i j, a i j ≠ 0 → ‖(1 - R i) (F (t + c j * h) (Y j))‖ ≤ ε
-  normalRf : ∀ i, b i ≠ 0 → ‖(1 - Rf) (F (t + c i * h) (Y i))‖ ≤ ε
-  /-- Stage truncation (`γ = 0`: no internal truncation). -/
-  stage : ∀ i, ‖Y i - R i (y + h • ∑ j, a i j • F (t + c j * h) (Y j))‖ ≤ h * γ
-  /-- Final truncation. -/
-  final : ‖y₁ - Rf (y + h • ∑ i, b i • F (t + c i * h) (Y i))‖ ≤ h * γ
-
-/-- Total absolute weight `∑ᵢⱼ |aᵢⱼ| + ∑ᵢ |bᵢ|` of a tableau. -/
-def tabWeight {s : ℕ} (a : Fin s → Fin s → ℝ) (b : Fin s → ℝ) : ℝ :=
-  ∑ i, ∑ j, |a i j| + ∑ i, |b i|
-
-/-- Stage amplification factor `κ = 1 + H⁺ L⁺ M` of an explicit tableau. -/
-def tabKappa {s : ℕ} (a : Fin s → Fin s → ℝ) (b : Fin s → ℝ) (L H : ℝ) : ℝ :=
-  1 + max H 0 * max L 0 * tabWeight a b
-
-/-- The explicit constant of `IsRKBUGStep.norm_sub_rk_le`:
-`(1 + H⁺ L⁺ M κ^s) (M + 1)`; it depends only on the tableau, `L` and `H`. -/
-def rkConst {s : ℕ} (a : Fin s → Fin s → ℝ) (b : Fin s → ℝ) (L H : ℝ) : ℝ :=
-  (1 + max H 0 * max L 0 * tabWeight a b * tabKappa a b L H ^ s) * (tabWeight a b + 1)
 
 lemma tabWeight_nonneg {s : ℕ} (a : Fin s → Fin s → ℝ) (b : Fin s → ℝ) : 0 ≤ tabWeight a b :=
   add_nonneg (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _)
@@ -351,10 +311,6 @@ theorem IsRKBUGStep.sub_rk_le {s : ℕ} (a : Fin s → Fin s → ℝ) (b c : Fin
       IsGalerkinRKStep F a b c (fun _ => 1) 1 t h y Z z₁ →
       ‖y₁ - z₁‖ ≤ C * h * (ε + γ) :=
   ⟨rkConst a b L H, fun hF hh hH hε hS hZ => hS.norm_sub_rk_le ha hF hh hH hε hZ⟩
-
-/-- The explicit constant of `rkBUG_global_error_le`: `e^{L T} (1 + T⁺ (rkConst + 1))`. -/
-noncomputable def rkGlobalConst {s : ℕ} (a : Fin s → Fin s → ℝ) (b : Fin s → ℝ) (L T H : ℝ) : ℝ :=
-  Real.exp (L * T) * (1 + max T 0 * (rkConst a b L H + 1))
 
 /-- **Robust order `p` of the RK-BUG integrator, explicit constant** ([NobileRiffaud2025, Thm. 2];
 reduces OP-HO-21 (i) to the truncation hypothesis: the bound `h γ ≲ h (ε + h^p)` on the stage and
@@ -637,19 +593,6 @@ theorem shuOsher_perturb_le {s : ℕ} {u v : ℕ → E} {α : ℕ → ℕ → �
   exact fun i hi => key i i le_rfl hi
 
 /-! ### Classical RK4 for linear Galerkin substeps (OP-SB-06) -/
-
-/-- One step of the classical **RK4 method** for the linear ODE `x' = B x`:
-`k₁ = Bx`, `k₂ = B(x + h/2 k₁)`, `k₃ = B(x + h/2 k₂)`, `k₄ = B(x + h k₃)`,
-`x₁ = x + h/6 (k₁ + 2k₂ + 2k₃ + k₄)`. -/
-noncomputable def rk4Lin (B : E →L[ℝ] E) (h : ℝ) (x : E) : E :=
-  let k₁ := B x
-  let k₂ := B (x + (h / 2) • k₁)
-  let k₃ := B (x + (h / 2) • k₂)
-  let k₄ := B (x + h • k₃)
-  x + (h / 6) • (k₁ + (2 : ℝ) • k₂ + (2 : ℝ) • k₃ + k₄)
-
-/-- The forward-Euler map `G x = x + h B x` of the linear ODE. -/
-def eulerLin (B : E →L[ℝ] E) (h : ℝ) (x : E) : E := x + h • B x
 
 /-- **Absolutely monotonic representation of RK4** (OP-SB-06): the RK4 step is the convex
 combination `R(hB) = 3/8 + 1/3 G + 1/4 G² + 0 G³ + 1/24 G⁴` of powers of the forward-Euler map
@@ -1009,15 +952,6 @@ theorem sspLowRank_norm_le {s : ℕ} {F : E → E} {τ₀ τ : ℝ} (hτ : 0 ≤
                 (ih k (by have : k.val < i.val := hki; omega))) hpos.le
         _ = ‖u 0‖ := by rw [← Finset.sum_mul, hsum i hi0, one_mul]
   exact fun i => key (s + 1) i i.isLt
-
-/-- An explicit Runge–Kutta step in **Shu–Osher form** with Galerkin projections: stages
-`u₀ = y`, `uᵢ = Rᵢ (∑ₖ αᵢₖ uₖ + h βᵢₖ F(t + cₖ h, uₖ))` (`Rᵢ = 1`: the full method).  The
-low-storage SSPRK BUG of [HauckKuschSchotthofer2026] (Sec. 8.2) is of this form with `Rᵢ` the
-projectors onto the augmented bases. -/
-def IsShuOsherStep {s : ℕ} (F : ℝ → E → E) (α β : Fin (s + 1) → Fin (s + 1) → ℝ)
-    (c : Fin (s + 1) → ℝ) (R : Fin (s + 1) → E →L[ℝ] E) (t h : ℝ) (y : E)
-    (u : Fin (s + 1) → E) : Prop :=
-  u 0 = y ∧ ∀ i, i ≠ 0 → u i = R i (∑ k, (α i k • u k + (h * β i k) • F (t + c k * h) (u k)))
 
 /-- **Galerkin Shu–Osher exactness** (OP-HO-15 (a), Shu–Osher form; [YeYang2025],
 [HauckKuschSchotthofer2026] Remark 1). If every stage projector fixes the full-method stages `vₖ`

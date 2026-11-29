@@ -369,7 +369,7 @@ theorem local_error_le' (hs : IsTuckerBUGStep F ε Q₀ P₁ t₀ t₁ Y₀ YK Y
 end IsTuckerBUGStep
 
 /-- **Matrix case `d = 2`**: the matrix BUG local error bound with `√2` in place of `2`
-(compare `IsBUGStep.local_error_of_tucker` and [CerutiLubich2022, Lemma 4]). -/
+(compare `IsBUGStep.local_error` and [CerutiLubich2022, Lemma 4]). -/
 theorem IsBUGStep.local_error_sqrt_two {P₀ Q₀ P₁ Q₁ : E →L[ℝ] E} {Y₀ : E} {YK YL YS : ℝ → E}
     (hs : IsBUGStep F ε P₀ Q₀ P₁ Q₁ t₀ t₁ Y₀ YK YL YS) (hF : IsLipschitzField F L) (hL : 0 ≤ L)
     (hB : IsBoundedField F B) (ht₁ : t₁ = t₀ + h) (hh : 0 ≤ h) (hA : ODESolution F A t₀ t₁)

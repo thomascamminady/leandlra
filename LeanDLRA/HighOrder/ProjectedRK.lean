@@ -1,4 +1,5 @@
 import LeanDLRA.HighOrder.RungeKuttaBUG
+import LeanDLRA.HighOrder.Defs
 
 /-!
 # Projected Runge–Kutta methods: stage analysis and local error
@@ -35,6 +36,8 @@ The stage orders and the order are hypotheses: the library has no order theory o
 methods. The step size is at most `1` (the paper's `h ≤ h₀`).
 
 ## Main definitions
+
+In `LeanDLRA.HighOrder.Defs`:
 
 * `ProjectedRK.stageGrowth a b L κ = 1 + L κ + L (1 + κ) α`, `α = tabWeight a b`.
 * `ProjectedRK.localErrorConst a b L κ = (1 + κ) (α γ^s + 2)`, `γ = stageGrowth a b L κ`.
@@ -76,17 +79,6 @@ open LeanDLRA.RungeKuttaBUG
 section Constants
 
 variable {s : ℕ}
-
-/-- The growth factor `γ = 1 + L κ + L (1 + κ) α` of the stage errors of a projected
-Runge–Kutta step, `α = tabWeight a b` (a bound for the row sums `∑_l |a_{jl}|` and for
-`∑_j |b_j|`), `κ` the quasi-optimality constant of the retraction. -/
-noncomputable def stageGrowth (a : Fin s → Fin s → ℝ) (b : Fin s → ℝ) (L κ : ℝ) : ℝ :=
-  1 + L * κ + L * (1 + κ) * tabWeight a b
-
-/-- The constant `(1 + κ) (α γ^s + 2)` of the local error of a projected Runge–Kutta step
-(`ProjectedRK.norm_sub_le_of_stages`), `α = tabWeight a b`, `γ = stageGrowth a b L κ`. -/
-noncomputable def localErrorConst (a : Fin s → Fin s → ℝ) (b : Fin s → ℝ) (L κ : ℝ) : ℝ :=
-  (1 + κ) * (tabWeight a b * stageGrowth a b L κ ^ s + 2)
 
 /-- `γ ≥ 1`. -/
 theorem one_le_stageGrowth (a : Fin s → Fin s → ℝ) (b : Fin s → ℝ) {L κ : ℝ} (hL : 0 ≤ L)

@@ -1,5 +1,6 @@
 import LeanDLRA.Integrators.RankAdaptiveBUG
 import LeanDLRA.Integrators.TuckerBUG
+import LeanDLRA.HighOrder.Defs
 
 /-!
 # Midpoint and trapezoidal BUG: interior capture and quadrature defects
@@ -893,37 +894,6 @@ end Sharp
 /-! ### The bundled midpoint BUG step -/
 
 section Step
-
-/-- One step of the **midpoint BUG integrator** (Ceruti–Einkemmer–Kusch–Lubich, arXiv
-2402.08607, Algorithm 1) from `(t₀, Y₀)` to `t₀ + h`: a first-order BUG half step (`half`,
-`IsBUGStep` on `[t₀, t₀ + h/2]`, result `Yh = YH (t₀ + h/2)`), an augmented Galerkin projector `R`
-(bases `[U₀, U_{1/2}, F(Yh) V_{1/2}]` and `[V₀, V_{1/2}, F(Yh)ᵀ U_{1/2}]`) that fixes `Y₀` and
-captures the tangent part of `F(t₀ + h/2, Yh)` up to `ε₂` (the doubly normal component at the
-rank-`2r` point `Yh`), the Galerkin S-step on the full step started at `Y₀`, and a truncation
-to the tolerance `ϑ`. -/
-structure IsMidpointBUGStep (F : ℝ → E → E) (ε ε₂ ϑ : ℝ) (P₀ Q₀ Ph Qh R : E →L[ℝ] E)
-    (t₀ h : ℝ) (Y₀ : E) (YK YL YH YS : ℝ → E) (Y₁ : E) : Prop where
-  /-- First-order (fixed-rank or augmented) BUG half step producing the midpoint predictor. -/
-  half : IsBUGStep F ε P₀ Q₀ Ph Qh t₀ (t₀ + h / 2) Y₀ YK YL YH
-  projR : IsOrthProj R
-  /-- The enlarged bases contain the old ones, so the Galerkin space contains `Y₀`. -/
-  fix : R Y₀ = Y₀
-  /-- The enlarged bases capture the tangent part of `F` at the midpoint predictor. -/
-  normal : ‖(1 - R) (F (t₀ + h / 2) (YH (t₀ + h / 2)))‖ ≤ ε₂
-  /-- Galerkin S-step on `[t₀, t₀ + h]`, started at `Y₀`. -/
-  sSol : ODESolution (fun t x => R (F t x)) YS t₀ (t₀ + h)
-  sStart : YS t₀ = Y₀
-  /-- Truncation of `Ŷ₁ = YS (t₀ + h)` to the tolerance `ϑ`. -/
-  trunc : ‖Y₁ - YS (t₀ + h)‖ ≤ ϑ
-
-/-- The robust constant of the midpoint BUG local error (`h ≤ H`), with `L, Lₜ, B, M₃, H` already
-made nonnegative: `C = a + b + c` for the coefficients of `h³`, `h² ε` and `h ε₂`. -/
-noncomputable def midpointBUGConst (L Lₜ B M₃ H : ℝ) : ℝ :=
-  let K := Real.exp (L * H)
-  let c₁ := bugC₁ L H
-  let c₂ := bugC₂ L B H
-  (L * K * (L * B + Lₜ) / 2 + L ^ 2 * K * c₂ * H / 4 + L * c₂ / 4 + M₃ / 24)
-    + (L ^ 2 * K * c₁ * H / 2 + L * c₁ / 2) + (L * K * H + 1)
 
 /-- The scalar estimate behind `IsMidpointBUGStep.local_error_le`. -/
 theorem midpoint_bound_le {L Lₜ B M₃ H h ε ε₂ : ℝ} (hL : 0 ≤ L) (hLt : 0 ≤ Lₜ) (hB : 0 ≤ B)

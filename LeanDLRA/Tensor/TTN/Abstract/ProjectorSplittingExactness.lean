@@ -36,7 +36,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 private theorem modePrefix_apply_eq_self {d k : ℕ} {P : Fin d → E →L[ℝ] E} {x : E}
     (h : ∀ j : Fin d, (j : ℕ) < k → P j x = x) : modePrefix P k x = x :=
-  Exactness.list_prod_apply_eq_self fun T hT => by
+  listProd_apply_eq_self fun T hT => by
     obtain ⟨j, hj, rfl⟩ := mem_take_ofFn hT
     exact h j hj
 

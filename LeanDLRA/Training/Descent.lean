@@ -72,10 +72,10 @@ completeness assumption; `HasGradientAt` versions of the headline results are pr
   `loss_truncated_geoLoRAStep_le` (Thm 1, deterministic) and `frequently_geoLoRA_tangentGrad_sq_lt`
   (Thm 2, deterministic, without the step size restriction).
 * **Stabilized DLRT** ([XuEtAl2026b]): augmenting by a compensation buffer can only reduce the
-  projection residual (`norm_sub_apply_le_of_absorbs`, Thm 3.3 with `γ = 1`) and keeps the descent
-  guarantee (`loss_truncated_projGradStep_le_of_absorbs`), but subspace inclusion gives no uniform
-  contraction factor `γ < 1` (`not_exists_contraction_of_absorbs`, a negative result on Step 1 of
-  the proof of Thm 3.3).
+  projection residual (`norm_sub_apply_le_of_le` of `Stability/Conservation.lean`, Thm 3.3 with
+  `γ = 1`) and keeps the descent guarantee (`loss_truncated_projGradStep_le_of_absorbs`), but
+  subspace inclusion gives no uniform contraction factor `γ < 1`
+  (`not_exists_contraction_of_absorbs`, a negative result on Step 1 of the proof of Thm 3.3).
 * **Conditioning** ([SavostianovaEtAl2023] §4, [SchotthoferYangSchnake2025] Def. 1):
   `norm_sub_bestMultiple_le` (the scale `α_S² = ‖S‖²/r` is the best constant approximation of
   `SᵀS`), the orthogonality relation `inner_sub_bestMultiple_eq_zero`, the conditioning tolerance
@@ -674,16 +674,11 @@ section Stabilized
 
 variable {P Q : E →L[ℝ] E}
 
-/-- **Augmentation by a compensation buffer can only reduce the projection residual**
-(Stabilized DLRT, [XuEtAl2026b], proof of Thm 3.3, Step 1, with `γ = 1`): if the augmented
-projector `Q` (`Û Ûᵀ`, bases enlarged by the buffer) absorbs the projector `P` (`Ũ Ũᵀ`), then
-`‖(1 - Q) x‖ ≤ ‖(1 - P) x‖`. -/
-lemma norm_sub_apply_le_of_absorbs (hQ : IsOrthProj Q) (h : ∀ x, Q (P x) = P x) (x : E) :
-    ‖x - Q x‖ ≤ ‖x - P x‖ :=
-  hQ.norm_sub_le_of_mem_range x (P x) (h x)
-
-/-- Equality case of `norm_sub_apply_le_of_absorbs`: unless the augmented projector is the
-identity, some vector has the same nonzero residual for both projectors. -/
+/-- **Equality case of buffer augmentation** (Stabilized DLRT, [XuEtAl2026b], proof of Thm 3.3,
+Step 1): if the augmented projector `Q` (`Û Ûᵀ`, bases enlarged by the buffer) absorbs the
+projector `P` (`Ũ Ũᵀ`) and `Q ≠ 1`, some vector has the same nonzero residual for both projectors.
+The inequality `‖(1 - Q) x‖ ≤ ‖(1 - P) x‖` itself is `norm_sub_apply_le_of_le` of
+`Stability/Conservation.lean`. -/
 theorem exists_norm_sub_apply_eq_of_absorbs (hP : IsOrthProj P) (hQ : IsOrthProj Q)
     (h : ∀ x, Q (P x) = P x) (hQ1 : ∃ y, Q y ≠ y) :
     ∃ x, ‖x - Q x‖ = ‖x - P x‖ ∧ 0 < ‖x - P x‖ := by
@@ -700,7 +695,7 @@ theorem exists_norm_sub_apply_eq_of_absorbs (hP : IsOrthProj P) (hQ : IsOrthProj
 proof of Thm 3.3 in [XuEtAl2026b], which asserts some `γ ∈ (0, 1)` with
 `‖(I - ÛÛᵀ) A₁‖ ≤ γ ‖(I - ŨŨᵀ) A₁‖`): for buffer-augmented projectors `Q ⊇ P` with `Q ≠ 1` there is
 a vector `x` for which no `γ < 1` satisfies `‖(1 - Q) x‖ ≤ γ ‖(1 - P) x‖`.  Only `γ = 1`
-(`norm_sub_apply_le_of_absorbs`) follows from the inclusion. -/
+(`norm_sub_apply_le_of_le`) follows from the inclusion. -/
 theorem not_exists_contraction_of_absorbs (hP : IsOrthProj P) (hQ : IsOrthProj Q)
     (h : ∀ x, Q (P x) = P x) (hQ1 : ∃ y, Q y ≠ y) :
     ∃ x, ¬ ∃ γ < 1, ‖x - Q x‖ ≤ γ * ‖x - P x‖ := by

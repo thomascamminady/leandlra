@@ -2,6 +2,7 @@ import LeanDLRA.Foundations.ODE
 import LeanDLRA.Integrators.BUG
 import LeanDLRA.Integrators.ParallelBUG
 import LeanDLRA.Integrators.ProjectorSplitting
+import LeanDLRA.Integrators.TuckerBUG
 import LeanDLRA.Matrix.Orthonormal
 import LeanDLRA.LinearAlgebra.Frobenius.Defs
 import LeanDLRA.Analysis.Defs
@@ -882,16 +883,6 @@ theorem ksl_exact_iff_abstract {F : ℝ → E → E} {A : ℝ → E} {t₀ t₁ 
     (hQ₀ : Q₀ (A t₀) = A t₀) : YL t₁ = A t₁ ↔ P₁ (A t₁) = A t₁ := by
   rw [ksl_eq_abstract ht hA hYK hYS hYL hK0 hS0 hL0 hQ₀]
 
-/-- A product of maps each fixing `x` fixes `x`. -/
-theorem list_prod_apply_eq_self {l : List (E →L[ℝ] E)} {x : E} (h : ∀ T ∈ l, T x = x) :
-    l.prod x = x := by
-  induction l with
-  | nil => rfl
-  | cons T l ih =>
-    have hmul : ∀ y, (T * l.prod) y = T (l.prod y) := fun _ => rfl
-    rw [List.prod_cons, hmul,
-      ih (fun T' hT' => h T' (List.mem_cons_of_mem T hT')), h T List.mem_cons_self]
-
 /-- **Tucker core-step exactness from mode-wise capture** (the Galerkin part of Ceruti–Lubich,
 [CerutiLubich2022, Thm. 6], for `d` abstract mode projectors).  For each mode `i < d` the
 mode-`i` K-step is the full-space trajectory `YKᵢ' = Qᵢ F(t, YKᵢ)`,
@@ -919,7 +910,7 @@ theorem tucker_exact_abstract {F : ℝ → E → E} {A : ℝ → E} {t₀ t₁ :
     (h0 : y t₀ = (List.ofFn P).prod (A t₀)) : y t₁ = A t₁ := by
   have hP1 : ∀ i, P i (A t₁) = A t₁ := fun i =>
     capture_abstract ht hA (hYK i) (hK0 i) (hQ i) (hcap i) (hP𝓛 i) (hrec i)
-  refine galerkin_exact ht hA hy h0 rfl (list_prod_apply_eq_self ?_)
+  refine galerkin_exact ht hA hy h0 rfl (listProd_apply_eq_self ?_)
   intro T' hT'
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hT'
   exact hP1 i
