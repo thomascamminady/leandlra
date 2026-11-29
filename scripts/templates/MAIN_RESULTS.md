@@ -1169,14 +1169,84 @@ radian of turning, as the projected equation does on the family of
 
 What is not shown: only `2 × 2` matrices, rank one and `L = 0`, in continuous time; the reduction
 of one-step maps `Y₊ = Φ(Y, ΔA)` that are `C¹` in `ΔA` to this form; a version with discrete
-steps; the uniqueness of the solution of the method (`Y` is shown to be a solution); general
-sizes and ranks; a bound in terms of the best-approximation error for a general `Π` (that link is
-to leading order in `ε` and on paper only); and the upper bound for the projected equation in this
-class. Literature: oblique (interpolatory) projectors as methods are published, with an upper
-bound in the normal component of the field and constants `C_{m,r} C_{n,r}`
-[CarrelEtAl2025, Thm. 10]; no published lower bound for a class of low-rank methods was found in
-the sources read, and continuity is imposed as in width theory, where without it maps without
-stability are allowed.
+steps; the uniqueness of the solution of the method (`Y` is shown to be a solution); general sizes
+and ranks (the next paragraph treats `m × n` and rank `r`, for `r + 1 ≤ min(m, n)`); a bound in
+terms of the best-approximation error for a general `Π` (that link is to leading order in `ε` and
+on paper only); and the upper bound for the projected equation in this class (the orthogonal
+member is treated two paragraphs below, under hypotheses on the projector). Literature: oblique
+(interpolatory) projectors as methods are published, with an upper bound in the normal component
+of the field and constants `C_{m,r} C_{n,r}` [CarrelEtAl2025, Thm. 10]; no published lower bound
+for a class of low-rank methods was found in the sources read, and continuity is imposed as in
+width theory, where without it maps without stability are allowed.
+
+**Oblique tangent projectors on states of rank `r`.** The same class of methods is treated for
+`m × n` matrices and states of rank `r = κ + 1` in
+@file(LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean), for `r + 1 ≤ min(m, n)` (the frames
+below have `κ + 2` orthonormal columns; `ObliqueProjectorRankLowerBound.exists_frames`). Let
+`W = [W_f, W₂]` and `Z = [Z_f, Z₂]` have orthonormal columns, `κ` columns in `W_f`, `Z_f` and two in
+`W₂`, `Z₂`. The states `Y(θ) = W_f Z_fᵀ + W₂ u(θ) e₁ᵀ Z₂ᵀ` have rank `κ + 1`: `κ` modes stay
+fixed, and the left singular direction `W₂ u(θ)` turns in the plane spanned by a dominant and a
+neglected direction. `N(θ) = W₂ u⊥(θ) e₂ᵀ Z₂ᵀ` is a unit normal and `B(θ) = W₂ u(θ) e₂ᵀ Z₂ᵀ` a
+unit tangent at `Y(θ)`. The hypotheses on `Π` are those above, along this circle only: the identity
+on the tangent space, range in it, and the continuity of `θ ↦ Π(Y(θ)) N(θ)`. Such a method
+compresses to a method of the file above on `2 × 2` matrices, and its data lift:
+
+@stmt LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean exists_data_two_pi_mul_le_norm_sub_of_frames ObliqueProjectorRankLowerBound.exists_data_two_pi_mul_le_norm_sub_of_frames
+
+For every method of the class and every `ε ≥ 0`, `k : ℕ`, there are data (with a start angle `θ₀`
+and `s = ±1` that depend on the method) with the initial error `s ε N`, the normal component
+`⟪N(Y), A - Y⟫ ≡ s ε`, and the error at least `2π k ε` at parameter length `2π k`. The conjunct
+`A' - Π(Y) A' = a (N - Π(Y) N)` says that the part of the velocity of the data that the method
+discards is a multiple of `N - Π(Y) N`, the kernel direction of `Π(Y)` along `N`; the statement
+needs it. Without
+it, when `m` or `n` exceeds `r + 1`, data with a growing component along a second normal direction
+would meet the other conjuncts for every start angle, and the bound would say nothing about the
+method. With it the data are determined by `θ₀` and `s` (the uniqueness is argued on paper, not a
+Lean statement). As in the `2 × 2` case, `ε` is the component of the error along the one normal
+`N`, not the distance of `A` from the matrices of rank at most `r`, and not the full normal part of
+the error; the last conjunct bounds `distLR (κ + 1) (A t) ≤ ε` only in the subclass in which
+`Π(Y(θ)) N(θ)` is a multiple of `B(θ)` for every `θ` (the family
+`ObliqueProjectorRankLowerBoundExample.turningObliqueProj`). The `example` is `4 × 3` matrices,
+rank two, the member with constant `1 / 2` of that family, `ε = 1/10` and one turn.
+
+What is not shown: the parameter length `2π k` is the turning of the tangent space by an identity
+for the frame speed that is on paper; Lean has the frame facts `Lᵀ L' = 0` and `‖L'‖ = 1` for
+`Y = L Rᵀ` and no definition of the turning. Continuous time, `L = 0`, one circle of states per
+pair of frames, and the solution `Y` is shown to be a solution (uniqueness is not formalised). For
+`r = min(m, n)` there is no statement. For a general `Π`, a bound of the data in terms of the
+best-approximation error is on paper and in numerics only: for `n = r + 1` and small `ε` the data
+stay within `(1 + η) ε` of the matrices of rank `r` (single runs for two methods), while for
+`n ≥ r + 2` the full normal part exceeds `ε` in the runs and nothing is claimed; `m = r + 1 < n`
+would need the transposed family (a remark on paper). The data depend on the method, so the
+statement is not a comparison of two methods on common data. The statement is an embedding of the
+`2 × 2` statement with `r - 1` frozen modes and a compression of the method, and the remark on the
+literature above applies to it unchanged.
+
+**The error of the projected equation along a turning tangent space.** For a field without
+dependence on the state, `F(t, Z) = Ȧ(t)`, the error `D = A - Y` of a solution of `Ẏ = P(Y) Ȧ`
+satisfies `Ḋ = (1 - P(Y)) Ȧ`, hence `P(Y) Ḋ = 0`, and `P Ṗ P = 0` because `P² = P`. The tangential
+part `P D` therefore changes only because the projector turns. In
+@file(LeanDLRA/Research/TurningFrameUpperBound.lean), with the inner-product Grönwall inequality
+at rate zero:
+
+@stmt LeanDLRA/Research/TurningFrameUpperBound.lean norm_sub_le_of_isDLRASolution TurningFrameUpperBound.norm_sub_le_of_isDLRASolution
+
+The error is at most the normal part of `A` at the end, plus the tangential part of the error at
+the start, plus the integral of the frame speed `ω` times the normal part `‖A - P(Y) A‖`
+(`g` is any continuous majorant of that product). There is no exponential factor and no normal
+velocity. Only the differential equation of `Y` is used; the rank `r` in `IsDLRASolution` plays no
+role. The derivative `P'` of `t ↦ tangentProjAt (Y t)` and the bound `ω` for
+`‖P P' (1 - P)‖` are hypotheses: they are not derived from the derivative of `Y`, and the formula
+`ω = (‖P_U⊥ U̇‖₂² + ‖P_V⊥ V̇‖₂²)^{1/2}` for `Y = U S Vᵀ` is not proved. The abstract form
+`TurningFrameUpperBound.norm_apply_le_add_integral` is for a curve of orthogonal projectors and a
+curve `D` with `P Ḋ = 0`. The one instance is the family of
+@file(LeanDLRA/Research/RankStatePrice.lean) (`2 × 2`, rank one), where `ω = 1`, the normal part is
+`ε` at all times, and the bound reads `ε (1 + T)` against the exact error `ε √(1 + T²)`.
+
+What is not shown: Lipschitz fields (`L > 0`); an instance of rank `r ≥ 2`, which would need the
+derivative of the tangent projector along `turningState`; the frame speed identity. The bound of
+the projected equation and the lower bound of the previous paragraphs are not a comparison of two
+methods on common data, because the data of the lower bound depend on the method.
 
 A state of rank `k ≥ r` whose result is truncated to rank `r` (buffer modes) has the error
 `distLR r (A t)` plus twice the error of the state of rank `k`
@@ -1339,17 +1409,66 @@ rank bound and the error bound:
 What is not shown: a bound for `rank_θ(S)` itself, through the approximation of `1 / x` by
 exponential sums [DahmenDeVoreGrasedyckSuli2014, Lemma 5] (for the singular value decay of
 Lyapunov solutions see also Stillfjord, arXiv 1804.02197, Thm. 3), is a citation and not in the
-core: the files prove that `S` exists, is unique and dominates every run, and that its right-hand
-side has rank at most `2 r₀ + r_f`. The truncation rule is a hypothesis, as above. Inexact solves
-of the resolvent, time dependent forcing, semilinear terms and tensors are not treated, and the
-examples of the file are runs with one step. Literature: the ingredients are classical, namely the
-positivity of the inverse of the Lyapunov operator and of the backward Euler resolvent, the
-comparison with a stationary supersolution, the embedding of a Sylvester equation as a block of a
-Lyapunov equation, and the approximability of the inverse of the Lyapunov operator by exponential
-sums for a right-hand side of low rank. The composition, a bound of the rank of the computed
-iterates of a truncated backward Euler scheme by `rank_θ(S)` for every step size, tolerance and
-number of steps, was not found in the sources read; the monotone-iteration literature for Lyapunov
-and Riccati equations was not read. No claim of novelty is made.
+core (the next paragraph reduces it to one scalar bound): the files prove that `S` exists, is
+unique and dominates every run, and that its right-hand side has rank at most `2 r₀ + r_f`. The
+truncation rule is a hypothesis, as above. Inexact solves of the resolvent, time dependent
+forcing, semilinear terms and tensors are not treated, and the examples of the file are runs with
+one step. Literature: the ingredients are classical, namely the positivity of the inverse of the
+Lyapunov operator and of the backward Euler resolvent, the comparison with a stationary
+supersolution, the embedding of a Sylvester equation as a block of a Lyapunov equation, and the
+approximability of the inverse of the Lyapunov operator by exponential sums for a right-hand side
+of low rank. The composition, a bound of the rank of the computed iterates of a truncated backward
+Euler scheme by `rank_θ(S)` for every step size, tolerance and number of steps, was not found in
+the sources read; the monotone-iteration literature for Lyapunov and Riccati equations was not
+read. No claim of novelty is made.
+
+**Ranks of Lyapunov solutions from one scalar bound.** The previous paragraph leaves `rank_θ(S)`
+to a citation. In @file(LeanDLRA/Research/ExponentialSumRank.lean) let `P` be symmetric with
+`c ≤ P ≤ Λ`, `c > 0`, and `P Z + Z P = G`. In an orthonormal eigenbasis of `P` with eigenvalues
+`λ_i` the equation reads `(λ_i + λ_j) Z_ij = G_ij`, so the solution operator is the entrywise
+multiplication with `1 / (λ_i + λ_j)`. If a separable kernel `K(x, y) = ∑_{l < k} a_l(x) b_l(y)`
+approximates `1 / (x + y)` on `[c, Λ]²`, then `Z_k = ∑_l a_l(P) G b_l(P)` has rank at most
+`k rank G` (`ExponentialSumRank.exists_rank_le_norm_sub_le_of_kernel`). For the exponential sum
+`s(x) = ∑_l ω_l e^{-γ_l x}` the kernel is `s(x + y)`, and the only hypothesis is the scalar bound
+`|1 / x - s(x)| ≤ δ` on `[2c, 2Λ]`:
+
+@stmt LeanDLRA/Research/ExponentialSumRank.lean epsRank_le_of_expSum ExponentialSumRank.epsRank_le_of_expSum
+
+With the stationary majorant of the previous paragraph, the ranks of the truncated runs depend on
+the scalar approximation only:
+
+@stmt LeanDLRA/Research/ExponentialSumRank.lean rank_le_mul_of_truncated_lyapunov_run_of_expSum ExponentialSumRank.rank_le_mul_of_truncated_lyapunov_run_of_expSum
+
+The hypotheses on the run are those of
+`StationaryDomination.rank_le_epsRank_of_truncated_lyapunov_run_of_stationary` with `F = Wf Wfᵀ`,
+and `W₀`, `Wf` have `r₀` and `r_f` columns. The same bound holds for the stacked-factor scheme of
+a Sylvester equation through the shifted lift
+(`ExponentialSumRank.rank_le_mul_of_stacked_sylvester_run_of_expSum`). The exponential sum is a
+hypothesis: sums with `δ = C e^{-π √k}` on `[1, ∞)` exist [DahmenDeVoreGrasedyckSuli2014, Lemma
+5], which attributes the bound to Braess and Hackbusch; that scalar statement is cited and not
+proved, so `k = O(ln²(1 / θ))` is not a statement of the core. A rational function of `x + y` is
+not separable: for `s(x) = 1 / x` the error vanishes, and the Cauchy matrix
+`Z = [[1/2, 1/3], [1/3, 1/4]]` (`P = diag(1, 2)`, `G = 𝟙 𝟙ᵀ`) has rank two against `rank G = 1`
+(`ExponentialSumRankExample.not_exists_rank_le_of_rational`). The kernel of the alternating
+direction implicit iteration with shifts `p_0, …, p_{k-1} ≥ 0`, namely `(1 - r(x) r(y)) / (x + y)`
+with `r(x) = ∏_j (x - p_j) / (x + p_j)`, is separable with `k` terms
+(`ExponentialSumRank.mul_sum_adi_kernel`), and the scalar bound `|r| ≤ η` on `[c, Λ]` gives
+`‖Z - Z_k‖ ≤ η² ‖Z‖` with `rank Z_k ≤ k rank G`
+(`ExponentialSumRank.exists_rank_le_norm_sub_le_of_adi`).
+
+What is not shown: the scalar bounds (exponential sums, shifts of the alternating direction
+implicit iteration) are hypotheses. The statements are for exact solves of the resolvent; inexact
+solves with residuals, the error part and the work count are not treated. The approximant `Z_k` is
+an existential, not identified with `∑_l ω_l e^{-γ_l P} G e^{-γ_l P}` or with the iterate of the
+alternating direction implicit iteration. Only the Lyapunov operator `X ↦ P X + X P` with one
+symmetric `P` is covered (it covers the lifted Sylvester problem), in the Frobenius norm. The run
+statements use one `t` in `t W₀ W₀ᵀ + t⁻¹ (P W₀)(P W₀)ᵀ`; a version with one `t` per column and an
+explicit `k` are not in the core. The examples are `2 × 2` (and `1 × 1` blocks), and the
+exponential-sum examples use `γ = 0`, a constant sum, because inequalities with `Real.exp` at
+other exponents were not verified. The reduction to a kernel is the classical argument for
+Sylvester and Lyapunov solutions (Grasedyck 2004; Penzl 2000 and Beckermann and Townsend 2019 for
+the alternating direction implicit iteration; none of them read for this page), and no claim of
+novelty is made.
 
 **The plain truncation does not obey a fixed fraction of the tolerance.** Let `Ŷ_{j+1}` be the
 backward Euler step of `A' = -(P A + A Q) + F` from `Y_j`, let `Y_{j+1} = T_θ(Ŷ_{j+1})` be the
@@ -1409,17 +1528,67 @@ truncation removes diagonal entries is assumed (`hy`, `hrank`): on ties the trun
 value decomposition of a diagonal matrix need not be diagonal, and the family for every `h` above
 starts on the other side of zero.
 
-What is not shown: the comparison for non-commuting data with `X₀ = Y₀ = 0` is open (no violation
-was found in numerical chains, and the domination of the tails was found numerically to fail for
-such data, so the proof above does not extend); for decoupled modes without the sign condition,
+**Two classes in which the excess is bounded by the data ranks.** The comparison above fails for
+every fraction of the tolerance, and the question is whether an additive constant that depends only
+on the ranks of `Y₀` and `F` repairs it: `rank Y_j ≤ rank_δ(X_j) + C`. This is not decided. In
+@file(LeanDLRA/Research/PlainCommutingRank.lean) it is answered in two classes, for the scheme
+with `Y_{j+1} = T_{k_j}(Ŷ_{j+1})` and `T_r(A) = A V_r V_rᵀ` the truncation of the library.
+
+If `P = α 1`, the step is the right multiplication of `Y_j + h F` by the inverse of
+`(1 + h α) 1 + h Q`, and the truncation is a right multiplication too, so every iterate has its
+column space in `col Y₀ + col F`. If `Q = β 1`, the step is a left multiplication, and the
+truncation keeps the kernel, because `V_rᵀ x` is annihilated by the diagonal of the squared singular
+values:
+
+@stmt LeanDLRA/Research/PlainCommutingRank.lean ker_mulVecLin_le_ker_truncation PlainCommutingRank.ker_mulVecLin_le_ker_truncation
+
+So `ker Y₀ ∩ ker F` stays in the kernel of every iterate, and in both cases the rank is bounded by
+the data ranks:
+
+@stmt LeanDLRA/Research/PlainCommutingRank.lean rank_le_rank_add_rank_of_plain_run_of_scalar_side PlainCommutingRank.rank_le_rank_add_rank_of_plain_run_of_scalar_side
+
+This holds for every step size, every number of steps, every truncation rank, every size, and every
+norm of the operator on the other side. The excess over `rank_δ(X_j)` is therefore at most
+`rank Y₀ + rank F` for every `δ`.
+
+For decoupled modes (`P`, `Q`, `F` diagonal; the truncation keeps or removes diagonal entries, as in
+`PlainTruncationRank.rank_le_epsRank_of_decoupled_run`), every mode outside a set `S` that starts
+on the side of its forcing is dominated by the untruncated run, and each mode of `S` costs at most
+one rank, with the full tolerance:
+
+@stmt LeanDLRA/Research/PlainCommutingRank.lean rank_le_epsRank_add_card_of_decoupled_run PlainCommutingRank.rank_le_epsRank_add_card_of_decoupled_run
+
+@stmt LeanDLRA/Research/PlainCommutingRank.lean rank_le_epsRank_add_min_of_decoupled_run PlainCommutingRank.rank_le_epsRank_add_min_of_decoupled_run
+
+With `Y₀ = X₀` the modes that start on the wrong side are those with `f_i x_{0,i} < 0`, at most
+`min (rank F) (rank X₀)` of them. One mode suffices for an excess of one: the scalar instance of
+the examples (rate `1 / 9`, start `-9 / 4`, forcing `5 / 4`) has `rank Y₂ = 1` and
+`rank_1(X₂) = 0`, and both bounds are attained. That the truncation keeps or removes diagonal
+entries is assumed (`hy`, `hrank`); on ties the truncated singular value decomposition of a
+diagonal matrix need not do so, and ties in a common basis are not covered.
+
+What is not shown: for non-commuting data with `X₀ = Y₀ = 0` the comparison with the untruncated
+run is not true in general, by numerics (not in the core). With `2 × 2` matrices, `rank F = 2`,
+`h = θ = 1` and `‖F‖ = 425` there is a run with `rank Y₇ = 2` in which `X₇` has rank at most one
+after a relative change of `1.6 · 10⁻⁹` of one entry of `F` (determinant zero in rational
+arithmetic), so that `rank Y₇ > rank_δ(X₇)` for every `δ ≥ 0`; a `3 × 3` instance with
+`rank F = 2` shows it at the tolerance `θ`. These are floating-point instances replayed at 60 to
+80 digits, not interval arithmetic. The excess found is one in every such instance; for rank-one
+forcing no violation was found, and that case is open. Whether an additive constant in the ranks
+of `Y₀` and `F` suffices for general data is not decided: searches over data of moderate size
+found no excess above `rank Y₀ + rank F`, but they missed the instances above and are weak
+evidence. On paper, the excess at the tolerance `c θ` is at most the `((1 - c) θ)`-rank of the
+propagated accumulated error, by the subadditivity of tolerance ranks; this is not a run statement
+in the core, which has no subadditivity lemma. For decoupled modes without the sign condition,
 cascades with more modes refute smaller fractions than the family above (numerics and one exact
 instance, not in the core), and whether the comparison holds there with some constant `c ≤ 1/√2`
-times `θ h a/(1 + h a)` is open; the comparison for vectors (one of the two dimensions equal to
-one) and at steps one and two of every problem, which rests on the Lipschitz argument for the
-tails (`epsRank_le_sub`), is not a run statement in the core; and for `h a > 1` the Lipschitz
-argument gives a positive fraction of the tolerance for every problem, which is not stated in the
-core either. The stacked-factor rule above is the variant of the scheme for which a rank bound is
-in the core.
+times `θ h a/(1 + h a)` is open (the paragraph above bounds the excess at the full tolerance by
+the number of modes that start on the wrong side); the comparison for vectors (one of the two
+dimensions equal to one) and at steps one and two of every problem, which rests on the Lipschitz
+argument for the tails (`epsRank_le_sub`), is not a run statement in the core; and for `h a > 1`
+the Lipschitz argument gives a positive fraction of the tolerance for every problem, which is not
+stated in the core either. The stacked-factor rule above is the variant of the scheme for which a
+rank bound is in the core.
 
 **Energy of a run of the implicit BUG integrator.** For `F(Z) = -BᵀB Z - Z CᵀC` the S-step of the
 BUG integrator with backward Euler substeps satisfies an energy identity
