@@ -6,7 +6,7 @@ read the first two sections of [Getting started](GETTING_STARTED.md); the pages 
 core proves are [Main results](MAIN_RESULTS.md) and [Definitions](DEFINITIONS.md).
 
 Every block of code on this page is copied from a file of the repository; the line above the
-block links to the lines. The blocks were compared with the files at commit f748a06 (2026-11-30).
+block links to the lines. The blocks were compared with the files at commit 75989e3 (2026-11-30).
 
 ## Contents
 
@@ -326,7 +326,8 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   [`Research/StackedTruncation.lean`](../LeanDLRA/Research/StackedTruncation.lean) (stacked-factor truncation),
   [`Research/StationaryDomination.lean`](../LeanDLRA/Research/StationaryDomination.lean) (ranks that do not depend on the number of
   steps), [`Research/ExponentialSumRank.lean`](../LeanDLRA/Research/ExponentialSumRank.lean) (their bound from one scalar
-  hypothesis), [`Research/PlainTruncationRank.lean`](../LeanDLRA/Research/PlainTruncationRank.lean) (the plain truncation: where a
+  hypothesis), [`Research/ADIShiftRank.lean`](../LeanDLRA/Research/ADIShiftRank.lean) (the same with explicit shift
+  counts), [`Research/PlainTruncationRank.lean`](../LeanDLRA/Research/PlainTruncationRank.lean) (the plain truncation: where a
   comparison with the untruncated run fails and where it holds) and
   [`Research/PlainCommutingRank.lean`](../LeanDLRA/Research/PlainCommutingRank.lean) (two classes with ranks bounded by the data
   ranks) ([Main results, section
