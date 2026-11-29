@@ -6,7 +6,7 @@ read the first two sections of [Getting started](GETTING_STARTED.md); the pages 
 core proves are [Main results](MAIN_RESULTS.md) and [Definitions](DEFINITIONS.md).
 
 Every block of code on this page is copied from a file of the repository; the line above the
-block links to the lines. The blocks were compared with the files at commit 9046811 (2026-11-29).
+block links to the lines. The blocks were compared with the files at commit c2f376f (2026-11-29).
 
 ## Contents
 
@@ -316,13 +316,20 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   [`Research/RankInformationUpperBound.lean`](../LeanDLRA/Research/RankInformationUpperBound.lean) (a full state with the same information);
   what a state of rank `r` costs along a turning tangent space in
   [`Research/RankStatePrice.lean`](../LeanDLRA/Research/RankStatePrice.lean) and, for oblique tangent projectors on `2 × 2`
-  matrices, in [`Research/ObliqueProjectorLowerBound.lean`](../LeanDLRA/Research/ObliqueProjectorLowerBound.lean); the rank of a tolerance
+  matrices and on `m × n` matrices of rank `r`, in
+  [`Research/ObliqueProjectorLowerBound.lean`](../LeanDLRA/Research/ObliqueProjectorLowerBound.lean) and
+  [`Research/ObliqueProjectorRankLowerBound.lean`](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean) (the upper bound of the
+  projected equation along a turning tangent space in
+  [`Research/TurningFrameUpperBound.lean`](../LeanDLRA/Research/TurningFrameUpperBound.lean)); the rank of a tolerance
   truncation in time stepping in [`Research/DynamicRecompression.lean`](../LeanDLRA/Research/DynamicRecompression.lean) and, for
   Lyapunov and Sylvester equations, in [`Research/LoewnerRank.lean`](../LeanDLRA/Research/LoewnerRank.lean),
   [`Research/StackedTruncation.lean`](../LeanDLRA/Research/StackedTruncation.lean) (stacked-factor truncation),
   [`Research/StationaryDomination.lean`](../LeanDLRA/Research/StationaryDomination.lean) (ranks that do not depend on the number of
-  steps) and [`Research/PlainTruncationRank.lean`](../LeanDLRA/Research/PlainTruncationRank.lean) (the plain truncation: where a
-  comparison with the untruncated run fails and where it holds) ([Main results, section
+  steps), [`Research/ExponentialSumRank.lean`](../LeanDLRA/Research/ExponentialSumRank.lean) (their bound from one scalar
+  hypothesis), [`Research/PlainTruncationRank.lean`](../LeanDLRA/Research/PlainTruncationRank.lean) (the plain truncation: where a
+  comparison with the untruncated run fails and where it holds) and
+  [`Research/PlainCommutingRank.lean`](../LeanDLRA/Research/PlainCommutingRank.lean) (two classes with ranks bounded by the data
+  ranks) ([Main results, section
   3.9](MAIN_RESULTS.md#39-optimality-of-low-rank-time-integration)). The factor `√(s - 1)` in the
   error bound of the BUG integrator on tree tensor networks is in
   [`Tensor/TTN/BUGSqrtNodes.lean`](../LeanDLRA/Tensor/TTN/BUGSqrtNodes.lean).
