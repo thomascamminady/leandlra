@@ -1,4 +1,5 @@
 import LeanDLRA.Tensor.TTN.ProjectorSplitting
+import LeanDLRA.Tensor.TTN.Defs
 
 /-!
 # Prolongation and restriction for tree tensor network subproblems
@@ -10,7 +11,7 @@ on the reduced space `V_{τᵢ} = ℝ^{r} ⊗ ⨂_{k ∈ τᵢ} ℝ^{n_k}` (an e
 
   `π(Y) = Tenᵢ((V⁰ Mat₀(Y))ᵀ)`,   `π†(Z) = Ten₀((Matᵢ(Z) V⁰)ᵀ)`,
 
-where `V⁰` has orthonormal columns and rows indexed by the modes outside `τᵢ`. This file defines
+where `V⁰` has orthonormal columns and rows indexed by the modes outside `τᵢ`. This file treats
 them for a subtree `τ` of a tree whose root has rank one, i.e. for maps between the reduced space
 `EuclideanSpace ℝ (s × ∏_{k ∈ τ} ι k)` and the full tensor space `Tensor ι`
 (`(π Y)(x) = ∑ₐ V⁰(x_{∉τ}, a) Y(a, x_τ)`), and proves Lemma 4.1 of [CerutiLubichWalach2021] for
@@ -23,6 +24,8 @@ composing such maps; their composite prolongations are again of this form with a
 `W = (V⁰ ⊗ 1) Ṽ`.
 
 ## Main definitions
+
+In `LeanDLRA.Tensor.TTN.Defs`:
 
 * `DimTree.prolong τ V`, `DimTree.restrict τ V`.
 
@@ -44,32 +47,6 @@ namespace DimTree
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ] {ι : κ → Type*} [∀ k, Fintype (ι k)]
   {s : Type*} [Fintype s]
-
-/-- The **prolongation** `π(Y) = Tenᵢ((V Mat₀(Y))ᵀ)` ([CerutiLubichWalach2021], (4.6)) from the
-reduced space of the subtree `τ` (root index `a : s`, then the modes of `τ`) to the full tensor
-space: `(π Y)(x) = ∑ₐ V(x_{∉τ}, a) Y(a, x_τ)`. -/
-noncomputable def prolong (τ : DimTree κ) (V : Matrix (∀ k : {k // k ∉ τ.modes}, ι k) s ℝ) :
-    EuclideanSpace ℝ (s × ∀ k : {k // k ∈ τ.modes}, ι k) →L[ℝ] Tensor ι :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun Y => WithLp.toLp 2 fun x =>
-        ∑ a, V (Subtype.restrict (· ∉ τ.modes) x) a * Y (a, Subtype.restrict (· ∈ τ.modes) x)
-      map_add' := fun Y Z => by
-        ext x; simp [mul_add, Finset.sum_add_distrib]
-      map_smul' := fun c Y => by
-        ext x; simp [Finset.mul_sum, mul_left_comm] }
-
-/-- The **restriction** `π†(Z) = Ten₀((Matᵢ(Z) V)ᵀ)` ([CerutiLubichWalach2021], (4.7)) from the full
-tensor space to the reduced space of the subtree `τ`:
-`(π† Z)(a, y) = ∑_z V(z, a) Z(y, z)`, where `(y, z)` is the multi-index with `τ`-part `y`. -/
-noncomputable def restrict (τ : DimTree κ) (V : Matrix (∀ k : {k // k ∉ τ.modes}, ι k) s ℝ) :
-    Tensor ι →L[ℝ] EuclideanSpace ℝ (s × ∀ k : {k // k ∈ τ.modes}, ι k) :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun Z => WithLp.toLp 2 fun ay =>
-        ∑ z, V z ay.1 * Z (Tensor.merge (· ∈ τ.modes) ay.2 z)
-      map_add' := fun Y Z => by
-        ext x; simp [mul_add, Finset.sum_add_distrib]
-      map_smul' := fun c Y => by
-        ext x; simp [Finset.mul_sum, mul_left_comm] }
 
 /-- The entries of the prolongation. -/
 @[simp] lemma prolong_apply (τ : DimTree κ) (V : Matrix (∀ k : {k // k ∉ τ.modes}, ι k) s ℝ)

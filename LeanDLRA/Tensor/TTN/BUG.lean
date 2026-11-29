@@ -1,5 +1,6 @@
 import LeanDLRA.Tensor.TTN.ParallelBUG
 import LeanDLRA.Tensor.TTN.Abstract.BUG
+import LeanDLRA.Tensor.TTN.Defs
 
 /-!
 # The fixed-rank BUG integrator on concrete tree tensor networks
@@ -22,6 +23,8 @@ tree tensor networks (`BasisFrame.bug_global_error`), with constants depending o
 `T` and the number of nodes of the tree.
 
 ## Main definitions
+
+In `LeanDLRA.Tensor.TTN.Defs`:
 
 * `DimTree.BasisFrame.IsBUGStep`: one step of the fixed-rank TTN BUG integrator on concrete tree
   tensor networks.
@@ -49,39 +52,6 @@ namespace DimTree
 variable {κ : Type u} [DecidableEq κ] [Fintype κ] {ι : κ → Type v} [∀ k, Fintype (ι k)]
 
 namespace BasisFrame
-
-/-- One step of the **fixed-rank TTN BUG integrator** (the rank-adaptive TTN integrator of
-Ceruti–Lubich–Sulz, SINUM 2023, without augmentation and truncation) on concrete tree tensor
-networks with basis frame `f`, for the field `G` on the full tensor space and doubly-normal bound
-`ε`, from `(t₀, Y₀)` to `(t₁, Y₁)`:
-
-* at a **leaf** the exact flow of `G`;
-* at an **inner node** the old bases `U i` and co-range bases `V i` have orthonormal columns and
-  their projectors `P₀ i`, `Q₀ i` fix `Y₀`; there are new bases `U¹ᵢ` with orthonormal columns and
-  the rank `r i` of the old bases (projectors `P₁ i`), subtree results `K i` computed by the same
-  integrator on the children for the `K`-step fields `Q₀ i G` from `Y₀`, captured by the new
-  bases (`P₁ i (K i) = K i`) with doubly-normal component `(1 - P₁ i) (1 - Q₀ i) G(t, K i)` at
-  most `ε` on `[t₀, t₁]`; and `Y₁` is the value at `t₁` of the Galerkin step
-  `YS' = (∏ P₁ i) G(t, YS)` in the new bases from `YS t₀ = (∏ P₁ i) Y₀`. -/
-def IsBUGStep : {τ : DimTree κ} → BasisFrame ι τ → (ℝ → Tensor ι → Tensor ι) → ℝ → ℝ → ℝ →
-    Tensor ι → Tensor ι → Prop
-  | _, .leaf _, G, _, t₀, t₁, Y₀, Y₁ =>
-      ∃ y : ℝ → Tensor ι, ODESolution G y t₀ t₁ ∧ y t₀ = Y₀ ∧ y t₁ = Y₁
-  | _, .node (m := m) (cs := cs) r _ U V fs, G, ε, t₀, t₁, Y₀, Y₁ =>
-      (∀ i, (U i)ᵀ * U i = 1) ∧ (∀ i, (V i)ᵀ * V i = 1) ∧
-      (∀ i, (cs i).subtreeProj (U i) Y₀ = Y₀) ∧
-      (∀ i, Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ) Y₀ = Y₀) ∧
-      ∃ (U₁ : ∀ i, Matrix (∀ k : {k // k ∈ (cs i).modes}, ι k) (Fin (r i)) ℝ)
-        (K : Fin m → Tensor ι) (YS : ℝ → Tensor ι),
-        (∀ i, (U₁ i)ᵀ * U₁ i = 1) ∧
-        (∀ i, IsBUGStep (fs i)
-          (fun t x => Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ) (G t x)) ε t₀ t₁ Y₀
-          (K i)) ∧
-        (∀ i, (cs i).subtreeProj (U₁ i) (K i) = K i) ∧
-        (∀ i, ∀ t ∈ Icc t₀ t₁, ‖(1 - (cs i).subtreeProj (U₁ i))
-          ((1 - Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ)) (G t (K i)))‖ ≤ ε) ∧
-        ODESolution (fun t x => modeProd (fun i => (cs i).subtreeProj (U₁ i)) (G t x)) YS t₀ t₁ ∧
-        YS t₀ = modeProd (fun i => (cs i).subtreeProj (U₁ i)) Y₀ ∧ YS t₁ = Y₁
 
 /-- **Concrete TTN BUG steps are abstract steps.** On a valid dimension tree, every concrete TTN
 BUG step with basis frame `f` is an `IsTTNBUGStep` with the abstract frame `f.toTTNFrame`: the

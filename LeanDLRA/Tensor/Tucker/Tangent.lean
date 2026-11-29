@@ -1,5 +1,6 @@
 import LeanDLRA.Tensor.Tucker.Basic
 import LeanDLRA.Tensor.Steps
+import LeanDLRA.Tensor.Tucker.Defs
 
 /-!
 # The tangent space of constrained Tucker manifolds and its orthogonal projector
@@ -21,6 +22,8 @@ columns lie in `Vᵏ` (`W_k = Mat_{≠k}(X) B_k`) and for which `W_k W_kᵀ` fix
 Remark 4.3 (non-orthonormal `Uₖ`) and the curvature bounds (Props. 4.7–4.11) are not formalized.
 
 ## Main definitions
+
+In `LeanDLRA.Tensor.Tucker.Defs`:
 
 * `tuckerCLM U`: the multilinear product `C ↦ C ×ₖ Uₖ` as a continuous linear map.
 * `compEquiv μ`, `coRangeCoeff`: the column index of the co-range unfolding `unfold (· ≠ μ)` and
@@ -129,17 +132,6 @@ theorem modeAct_sub (k : Fin d) (A B : Matrix (ι k) (ι k) ℝ) :
   ext1 X; ext x
   simp [modeAct_apply, sub_mul, Finset.sum_sub_distrib]
 
-/-- The multi-indices of the complement of the complement of mode `μ` are the indices of mode
-`μ` (the column index set of the co-range unfolding `unfold (· ≠ μ)`). -/
-def compEquiv (μ : Fin d) : (∀ j : {j : Fin d // ¬ j ≠ μ}, ι j) ≃ ι μ where
-  toFun z := z ⟨μ, not_not.2 rfl⟩
-  invFun c j := cast (congrArg ι (not_not.1 j.2).symm) c
-  left_inv z := by
-    funext ⟨j, hj⟩
-    obtain rfl := not_not.1 hj
-    rfl
-  right_inv _ := rfl
-
 omit [∀ k, Fintype (ι k)] in
 /-- The part of `x` on the complement of the modes `≠ μ` is `x μ`. -/
 lemma restrict_not_ne (μ : Fin d) (x : ∀ j, ι j) :
@@ -185,46 +177,11 @@ section Tangent
 
 variable {d : ℕ} {ι r : Fin d → Type*} [∀ k, Fintype (ι k)] [∀ k, Fintype (r k)]
 
-/-- The multilinear product `C ↦ C ×ₖ Uₖ` as a continuous linear map. -/
-noncomputable def tuckerCLM (U : ∀ k, Matrix (ι k) (r k) ℝ) : Tensor r →L[ℝ] Tensor ι :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun C => tucker C U
-      map_add' := fun C D => by
-        ext x; simp [tucker_apply, mul_add, Finset.sum_add_distrib]
-      map_smul' := fun c C => by
-        ext x; simp [tucker_apply, Finset.mul_sum, mul_left_comm] }
-
 /-- `tuckerCLM U C = C ×ₖ Uₖ`. -/
 @[simp] lemma tuckerCLM_apply (U : ∀ k, Matrix (ι k) (r k) ℝ) (C : Tensor r) :
     tuckerCLM U C = tucker C U := rfl
 
 variable (U : ∀ k, Matrix (ι k) (r k) ℝ) (C : Tensor r) (PC : Tensor r →L[ℝ] Tensor r)
-
-/-- The tangent vectors (4.5) of Bachmayr–Eisenmann–Uschmajew
-([BachmayrEisenmannUschmajew2025, Thm. 4.1](iii)) at `X = C ×ₖ Uₖ`:
-`Ċ ×ₖ Uₖ + ∑ₖ C ×ₖ U̇ₖ ×_{j ≠ k} Uⱼ` with `Ċ` in the tangent space `{Ċ | P_C Ċ = Ċ}` of the core
-manifold and `Uₖᵀ U̇ₖ = 0`. -/
-def tuckerTangentGen : Set (Tensor ι) :=
-  {ξ | ∃ Cdot : Tensor r, PC Cdot = Cdot ∧ ∃ Udot : ∀ k, Matrix (ι k) (r k) ℝ,
-    (∀ k, (U k)ᵀ * Udot k = 0) ∧
-      ξ = tucker Cdot U + ∑ k, tucker C (Function.update U k (Udot k))}
-
-/-- The **tangent space** `T_X ℳ` at `X = C ×ₖ Uₖ` of a constrained Tucker manifold whose core
-manifold has the tangent projector `P_C` ([BachmayrEisenmannUschmajew2025, Thm. 4.1](iii)): the span
-of the tangent vectors (4.5) (`tuckerTangentGen`; they already form a subspace when `P_C` is
-linear). -/
-noncomputable def tuckerTangentSpace : Submodule ℝ (Tensor ι) :=
-  Submodule.span ℝ (tuckerTangentGen U C PC)
-
-/-- The **tangent projector** (4.7)–(4.9) of [BachmayrEisenmannUschmajew2025, Prop. 4.2]:
-`P_X = P_X⁰ + ∑ₖ P_Xᵏ` with `P_X⁰ Z = P_C(Z ×ₖ Uₖᵀ) ×ₖ Uₖ` and
-`P_Xᵏ = (I - P_{Uₖ}) ∘ Q_k`, where `Q_k = actOn {j ≠ k} (W_k W_kᵀ)` is the co-range projector of
-the `k`-th matricization (`W_k` an orthonormal basis of the space `Vᵏ` spanned by the rows of
-`Mat_k(X)`); in matricized form `Mat_k(P_Xᵏ Z) = (I - P_{Uᵏ}) Mat_k(Z) P_{Vᵏ}` (4.8). -/
-noncomputable def tuckerTangentProj {s : Fin d → Type*} [∀ k, Fintype (s k)]
-    (W : ∀ k, Matrix (∀ j : {j : Fin d // j ≠ k}, ι j) (s k) ℝ) : Tensor ι →L[ℝ] Tensor ι :=
-  (tuckerCLM U).comp (PC.comp (tuckerCLM fun k => (U k)ᵀ)) +
-    ∑ k, (1 - modeProj k (U k)) * actOn (· ≠ k) (W k * (W k)ᵀ)
 
 variable {U C PC}
 
@@ -262,12 +219,6 @@ theorem tucker_transpose_tucker_update {k : Fin d} {Udot : Matrix (ι k) (r k) �
     tucker (tucker C (Function.update U k Udot)) (fun j => (U j)ᵀ) = 0 := by
   rw [tucker_tucker]
   exact tucker_eq_zero_of (k := k) (by simp [hUd]) C
-
-/-- The coefficient matrix of a co-range map `actOn (· ≠ μ) (Mat_{≠μ}(X) M)` applied to `Z`
-(`actOn_unfold_mul`). -/
-def coRangeCoeff (μ : Fin d) (M : Matrix (∀ j : {j : Fin d // ¬ j ≠ μ}, ι j)
-    (∀ j : {j : Fin d // j ≠ μ}, ι j) ℝ) (Z : Tensor ι) : Matrix (ι μ) (ι μ) ℝ :=
-  Matrix.of fun a c => ∑ z, M ((compEquiv μ).symm c) z * Z (merge (· ≠ μ) z ((compEquiv μ).symm a))
 
 omit [∀ k, DecidableEq (r k)] in
 /-- **The mode terms of the tangent projector are mode-`k` variations**: if the columns of

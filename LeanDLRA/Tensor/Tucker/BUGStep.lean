@@ -1,6 +1,7 @@
 import LeanDLRA.Tensor.Tucker.Basic
 import LeanDLRA.Integrators.TuckerBUGCore
 import LeanDLRA.Matrix.Orthonormal
+import LeanDLRA.Tensor.Tucker.Defs
 
 /-!
 # The Tucker BUG step as a step relation
@@ -23,6 +24,8 @@ tensors of multilinear rank at most `r` (`Tensor.ModeRankLE`), and every step en
 tensor (`TuckerBUG.stepRel.modeRankLE`).
 
 ## Main definitions
+
+In `LeanDLRA.Tensor.Tucker.Defs`:
 
 * `Tensor.ModeRankLE r Y`: for every mode `i` there is a basis with `r i` orthonormal columns
   whose mode projector fixes `Y` (multilinear rank at most `r`, without unfoldings).
@@ -190,11 +193,6 @@ end Unfold
 
 section ModeRank
 
-/-- **Multilinear rank at most `r`**, without unfoldings: for every mode `i` there is a matrix
-with `r i` orthonormal columns whose mode-`i` projector fixes `Y`. -/
-def ModeRankLE (r : Fin d → ℕ) (Y : Tensor ι) : Prop :=
-  ∀ i, ∃ U : Matrix (ι i) (Fin (r i)) ℝ, Uᵀ * U = 1 ∧ modeProj i U Y = Y
-
 /-- **A tensor of multilinear rank at most `r` has co-range bases.** For every mode `i` with
 `r i` at most the number of multi-indices of the other modes there is a matrix `V` with `r i`
 orthonormal columns whose co-range projector `actOn (· ≠ i) (V Vᵀ)` fixes `Y`. -/
@@ -242,35 +240,6 @@ variable {d : ℕ} {ι : Fin d → Type*} [∀ i, Fintype (ι i)]
 /-! ### The step relation and the normal triples -/
 
 section Rel
-
-/-- **The Tucker BUG step with multilinear rank `r`, as a relation between tensors**
-([CerutiLubich2022, §5.1]). `stepRel F r t₀ t₁ Y₀ Y₁` holds if there are co-range bases `V₀ i`
-with `r i` orthonormal columns whose projectors fix `Y₀`, mode bases `U₁ i` with `r i`
-orthonormal columns, K-step trajectories `YK i` (solutions of `Ẏ = Q₀ i F(t, Y)` from `Y₀`, with
-`Q₀ i = actOn (· ≠ i) (V₀ i V₀ iᵀ)`) whose results are fixed by the new mode projectors
-`modeProj i (U₁ i)`, and a Galerkin trajectory `YS` (a solution of `Ẏ = Π F(t, Y)` from `Π Y₀`,
-with `Π` the product of the new mode projectors) with `Y₁ = YS t₁`. -/
-def stepRel (F : ℝ → Tensor ι → Tensor ι) (r : Fin d → ℕ) : StepRel (Tensor ι) :=
-  fun t₀ t₁ Y₀ Y₁ =>
-    ∃ (V₀ : ∀ i, Matrix (∀ k : {k : Fin d // k ≠ i}, ι k) (Fin (r i)) ℝ)
-      (U₁ : ∀ i, Matrix (ι i) (Fin (r i)) ℝ) (YK : Fin d → ℝ → Tensor ι) (YS : ℝ → Tensor ι),
-      (∀ i, (V₀ i)ᵀ * V₀ i = 1) ∧ (∀ i, actOn (· ≠ i) (V₀ i * (V₀ i)ᵀ) Y₀ = Y₀) ∧
-      (∀ i, (U₁ i)ᵀ * U₁ i = 1) ∧
-      (∀ i, ODESolution (fun t x => actOn (· ≠ i) (V₀ i * (V₀ i)ᵀ) (F t x)) (YK i) t₀ t₁) ∧
-      (∀ i, YK i t₀ = Y₀) ∧ (∀ i, modeProj i (U₁ i) (YK i t₁) = YK i t₁) ∧
-      ODESolution (fun t x => modeProd (fun i => modeProj i (U₁ i)) (F t x)) YS t₀ t₁ ∧
-      YS t₀ = modeProd (fun i => modeProj i (U₁ i)) Y₀ ∧ Y₁ = YS t₁
-
-/-- The triples (new mode projector, old co-range projector, tensor) at which the Tucker BUG step
-evaluates the normal part of the field: for some mode `i`, `U` with `r i` orthonormal columns,
-`V` with `r i` orthonormal columns indexed by the multi-indices of the other modes, and a tensor
-fixed by both projectors. -/
-def normalTriples (r : Fin d → ℕ) :
-    Set ((Tensor ι →L[ℝ] Tensor ι) × (Tensor ι →L[ℝ] Tensor ι) × Tensor ι) :=
-  {T | ∃ (i : Fin d) (U : Matrix (ι i) (Fin (r i)) ℝ)
-    (V : Matrix (∀ k : {k : Fin d // k ≠ i}, ι k) (Fin (r i)) ℝ) (Y : Tensor ι),
-    Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ modeProj i U Y = Y ∧ actOn (· ≠ i) (V * Vᵀ) Y = Y ∧
-      T = (modeProj i U, actOn (· ≠ i) (V * Vᵀ), Y)}
 
 variable {F : ℝ → Tensor ι → Tensor ι} {r : Fin d → ℕ} {t₀ t₁ : ℝ} {Y₀ Y₁ : Tensor ι}
 

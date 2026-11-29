@@ -1,5 +1,6 @@
 import LeanDLRA.Tensor.TTN.ProjectorSplitting
 import LeanDLRA.Tensor.TTN.Abstract.ProjectorSplittingExactness
+import LeanDLRA.Tensor.TTN.Defs
 
 /-!
 # Exactness of the recursive TTN projector-splitting integrator
@@ -27,6 +28,8 @@ which are the paper's `A_{τᵢ}` prolongated to the full tensor space.
 
 ## Main definitions
 
+In `LeanDLRA.Tensor.TTN.Defs`:
+
 * `DimTree.IsNondegenerateProjectorSplittingStep`: a step of the recursive projector-splitting
   integrator (`DimTree.IsProjectorSplittingStep`) together with the recoverability condition at
   every node for the target trajectory `A`.
@@ -47,34 +50,6 @@ namespace LeanDLRA
 namespace DimTree
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ] {ι : κ → Type*} [∀ k, Fintype (ι k)]
-
-/-- A step of the **recursive TTN projector-splitting integrator** (`IsProjectorSplittingStep`)
-from `(t₀, Y₀)` to `(t₁, Y₁)` that is **non-degenerate for the trajectory `A`** (arXiv
-2002.11392, condition (5.2), abstract form): at every inner node `(τ₁, …, τ_m)` with co-range
-projectors `Q₀ i` and new subtree projectors `P₁ i`, the target `A(t₁)` is recoverable from
-`Q₀ i A(t₁)` modulo the operators acting on the modes of `τᵢ` (`Exactness.IsRecoverable`), and
-the step of child `i` is non-degenerate for the restricted target
-`t ↦ X i + Q₀ i P₁ 0 ⋯ P₁ (i-1) (A(t) - A(t₀))`. -/
-def IsNondegenerateProjectorSplittingStep : DimTree κ → (ℝ → Tensor ι) →
-    (ℝ → Tensor ι → Tensor ι) → ℝ → ℝ → ℝ → Tensor ι → Tensor ι → Prop
-  | .leaf _, _, F, _, t₀, t₁, Y₀, Y₁ =>
-      ∃ y : ℝ → Tensor ι, ODESolution F y t₀ t₁ ∧ y t₀ = Y₀ ∧ y t₁ = Y₁
-  | .node (m := m) cs, A, F, ε, t₀, t₁, Y₀, Y₁ =>
-      ∃ (r s : Fin m → ℕ) (U₁ : ∀ i, Matrix (∀ k : {k // k ∈ (cs i).modes}, ι k) (Fin (r i)) ℝ)
-        (V₀ : ∀ i, Matrix (∀ k : {k // k ∉ (cs i).modes}, ι k) (Fin (s i)) ℝ)
-        (X : Fin (m + 1) → Tensor ι) (K : Fin m → Tensor ι) (YS : Fin m → ℝ → Tensor ι)
-        (YC : ℝ → Tensor ι),
-        (∀ i, (U₁ i)ᵀ * U₁ i = 1) ∧ (∀ i, (V₀ i)ᵀ * V₀ i = 1) ∧
-        IsTuckerKSLStep F ε (fun i => Tensor.actOn (· ∉ (cs i).modes) (V₀ i * (V₀ i)ᵀ))
-          (fun i => (cs i).subtreeProj (U₁ i)) t₀ t₁ Y₀ X K YS YC ∧
-        (∀ i, Exactness.IsRecoverable (Set.range (Tensor.actOn (ι := ι) (· ∈ (cs i).modes)))
-          (Tensor.actOn (· ∉ (cs i).modes) (V₀ i * (V₀ i)ᵀ)) (A t₁)) ∧
-        (∀ i, IsNondegenerateProjectorSplittingStep (cs i)
-          (fun t => X i.castSucc + (Tensor.actOn (· ∉ (cs i).modes) (V₀ i * (V₀ i)ᵀ) *
-            modePrefix (fun i => (cs i).subtreeProj (U₁ i)) (i : ℕ)) (A t - A t₀))
-          (kslModeField (fun i => Tensor.actOn (· ∉ (cs i).modes) (V₀ i * (V₀ i)ᵀ))
-            (fun i => (cs i).subtreeProj (U₁ i)) F i) ε t₀ t₁ (X i.castSucc) (K i)) ∧
-        YC t₁ = Y₁
 
 /-- Non-degenerate steps are steps of the recursive projector-splitting integrator. -/
 theorem IsNondegenerateProjectorSplittingStep.isProjectorSplittingStep :

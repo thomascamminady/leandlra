@@ -2,6 +2,7 @@ import LeanDLRA.Tensor.TTN.Integrators
 import LeanDLRA.Tensor.TTN.Abstract.ProjectorSplitting
 import LeanDLRA.Foundations.Existence
 import LeanDLRA.Foundations.Galerkin
+import LeanDLRA.Tensor.TTN.Defs
 
 /-!
 # The recursive TTN projector-splitting integrator on concrete tree tensor networks
@@ -33,6 +34,8 @@ prolongated co-range projectors of deeper nodes are again of the form
 reduced problem).
 
 ## Main definitions
+
+In `LeanDLRA.Tensor.TTN.Defs`:
 
 * `DimTree.IsProjectorSplittingStep`: one step of the recursive TTN projector-splitting integrator
   on concrete tree tensor networks.
@@ -112,38 +115,6 @@ namespace DimTree
 variable {κ : Type*} [Fintype κ] [DecidableEq κ] {ι : κ → Type*} [∀ k, Fintype (ι k)]
 
 /-! ### The concrete recursive projector-splitting step -/
-
-/-- One step of the **recursive TTN projector-splitting integrator** (Ceruti–Lubich–Walach,
-[CerutiLubichWalach2021], Algorithms 4–6) on concrete tree tensor networks of the dimension tree
-`τ`, for the field `F` on the full tensor space, from `(t₀, Y₀)` to `(t₁, Y₁)` with doubly-normal
-bound `ε`:
-
-* at a **leaf** the step is the exact flow of `F` (Algorithm 5: the leaf matrix differential
-  equation is solved exactly);
-* at an **inner node** `τ = (τ₁, …, τ_m)` there are new subtree bases `U¹ᵢ` and co-range bases
-  `V⁰ᵢ` with orthonormal columns such that, with the subtree projectors
-  `P₁ i = (τᵢ).subtreeProj U¹ᵢ` and the co-range projectors `Q₀ i = actOn {k ∉ τᵢ} (V⁰ᵢ V⁰ᵢᵀ)`,
-  the nested Tucker projector-splitting conditions hold (`IsTuckerKSLStep`: `Q₀ i` fixes the
-  state `X i` before mode `i`, `P₁ i` captures the `K`-value `K i`, the backward `S`-step and the
-  final core step `Ψ_τ`), and every `K`-value is computed by the same integrator on the subtree
-  `τᵢ` for the `K`-step field `kslModeField Q₀ P₁ F i` from `X i` (the prolongated reduced problem
-  of Definition 4.2; see the module docstring). The result is `Y₁ = YC t₁`. -/
-def IsProjectorSplittingStep : DimTree κ → (ℝ → Tensor ι → Tensor ι) → ℝ → ℝ → ℝ →
-    Tensor ι → Tensor ι → Prop
-  | .leaf _, F, _, t₀, t₁, Y₀, Y₁ =>
-      ∃ y : ℝ → Tensor ι, ODESolution F y t₀ t₁ ∧ y t₀ = Y₀ ∧ y t₁ = Y₁
-  | .node (m := m) cs, F, ε, t₀, t₁, Y₀, Y₁ =>
-      ∃ (r s : Fin m → ℕ) (U₁ : ∀ i, Matrix (∀ k : {k // k ∈ (cs i).modes}, ι k) (Fin (r i)) ℝ)
-        (V₀ : ∀ i, Matrix (∀ k : {k // k ∉ (cs i).modes}, ι k) (Fin (s i)) ℝ)
-        (X : Fin (m + 1) → Tensor ι) (K : Fin m → Tensor ι) (YS : Fin m → ℝ → Tensor ι)
-        (YC : ℝ → Tensor ι),
-        (∀ i, (U₁ i)ᵀ * U₁ i = 1) ∧ (∀ i, (V₀ i)ᵀ * V₀ i = 1) ∧
-        IsTuckerKSLStep F ε (fun i => Tensor.actOn (· ∉ (cs i).modes) (V₀ i * (V₀ i)ᵀ))
-          (fun i => (cs i).subtreeProj (U₁ i)) t₀ t₁ Y₀ X K YS YC ∧
-        (∀ i, IsProjectorSplittingStep (cs i)
-          (kslModeField (fun i => Tensor.actOn (· ∉ (cs i).modes) (V₀ i * (V₀ i)ᵀ))
-            (fun i => (cs i).subtreeProj (U₁ i)) F i) ε t₀ t₁ (X i.castSucc) (K i)) ∧
-        YC t₁ = Y₁
 
 /-- A leaf step is the exact flow. -/
 @[simp] lemma isProjectorSplittingStep_leaf (k : κ) {F : ℝ → Tensor ι → Tensor ι}

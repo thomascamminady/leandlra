@@ -264,6 +264,7 @@ import LeanDLRA.Tensor.TTN.RankAdaptiveBUG
 import LeanDLRA.Tensor.Tucker.BUGRun
 import LeanDLRA.Tensor.Tucker.BUGStep
 import LeanDLRA.Tensor.Tucker.Basic
+import LeanDLRA.Tensor.Tucker.Defs
 import LeanDLRA.Tensor.Tucker.NormalSecondOrder
 import LeanDLRA.Tensor.Tucker.ProjectorLipschitz
 import LeanDLRA.Tensor.Tucker.ProjectorLipschitzRankOne

@@ -1,5 +1,6 @@
 import LeanDLRA.Tensor.TTN.Integrators
 import LeanDLRA.Tensor.TTN.Abstract.ParallelBUG
+import LeanDLRA.Tensor.TTN.Defs
 
 /-!
 # Basis frames and the parallel BUG integrator on concrete tree tensor networks
@@ -32,6 +33,8 @@ number of nodes of the tree.
 
 ## Main definitions
 
+In `LeanDLRA.Tensor.TTN.Defs`:
+
 * `DimTree.nodeCount`, `DimTree.treeHeight`: the number of nodes (leaves included) and the height
   of a dimension tree ([CerutiLubichWalach2021], proof of Thm 5.1).
 * `DimTree.BasisFrame`, `DimTree.BasisFrame.toTTNFrame`, `DimTree.BasisFrame.IsParBUGStep`.
@@ -61,17 +64,6 @@ section Size
 
 variable {κ : Type*}
 
-/-- The number of nodes of a dimension tree, leaves included (`TTNFrame.size`). -/
-def nodeCount : DimTree κ → ℕ
-  | leaf _ => 1
-  | node cs => 1 + ∑ i, (cs i).nodeCount
-
-/-- The height of a dimension tree: `0` for a leaf, `1 + max` of the heights of the subtrees for
-an inner node ([CerutiLubichWalach2021], proof of Thm 5.1; `TTNFrame.height`). -/
-def treeHeight : DimTree κ → ℕ
-  | leaf _ => 0
-  | node cs => (Finset.univ.sup fun i => (cs i).treeHeight) + 1
-
 @[simp] lemma nodeCount_leaf (k : κ) : (leaf k).nodeCount = 1 := rfl
 
 @[simp] lemma treeHeight_leaf (k : κ) : (leaf k).treeHeight = 0 := rfl
@@ -87,19 +79,6 @@ end Size
 variable {κ : Type u} [DecidableEq κ]
 
 /-! ### Basis frames -/
-
-/-- A **basis frame** of a dimension tree `τ`: at every inner node `(τ₁, …, τ_m)` an old subtree
-basis `U i` (rows indexed by the modes of `τᵢ`, rank `r i`) and a co-range basis `V i` (rows
-indexed by the modes outside `τᵢ`, `s i` columns) for every child, and a basis frame of every
-child. These are the matrices `U⁰_{τᵢ}` and `V⁰_{τᵢ}` that the old approximation `Y⁰` determines in
-the TTN integrators of [CerutiLubichWalach2021] (§4.2) and [CerutiEtAl2024] (§4.1), prolongated to
-the full tensor space. -/
-inductive BasisFrame (ι : κ → Type v) : DimTree κ → Type (max u v)
-  | leaf (k : κ) : BasisFrame ι (.leaf k)
-  | node {m : ℕ} {cs : Fin m → DimTree κ} (r s : Fin m → ℕ)
-      (U : ∀ i, Matrix (∀ k : {k // k ∈ (cs i).modes}, ι k) (Fin (r i)) ℝ)
-      (V : ∀ i, Matrix (∀ k : {k // k ∉ (cs i).modes}, ι k) (Fin (s i)) ℝ)
-      (fs : ∀ i, BasisFrame ι (cs i)) : BasisFrame ι (.node cs)
 
 variable [Fintype κ] {ι : κ → Type v} [∀ k, Fintype (ι k)]
 
@@ -118,17 +97,6 @@ theorem subtreeProj_subtreeProj_of_orth (τ : DimTree κ) {r s : Type*} [Fintype
 
 namespace BasisFrame
 
-/-- The **abstract frame** of a basis frame: the subtree projectors `P₀ i = (τᵢ).subtreeProj U i`,
-the co-range projectors `Q₀ i = actOn {k ∉ τᵢ} (V i (V i)ᵀ)`, the operators acting on the modes
-of `τᵢ` as the admissible class of child `i`, and the abstract frames of the children. -/
-noncomputable def toTTNFrame : {τ : DimTree κ} → BasisFrame ι τ → TTNFrame (Tensor ι)
-  | _, .leaf _ => .leaf
-  | _, .node (m := m) (cs := cs) _ _ U V fs =>
-      .node m (fun i => (cs i).subtreeProj (U i))
-        (fun i => Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ))
-        (fun i => Set.range (Tensor.actOn (ι := ι) (· ∈ (cs i).modes)))
-        (fun i => (fs i).toTTNFrame)
-
 /-- The abstract frame has as many nodes as the dimension tree. -/
 theorem toTTNFrame_size : ∀ {τ : DimTree κ} (f : BasisFrame ι τ),
     f.toTTNFrame.size = τ.nodeCount
@@ -142,45 +110,6 @@ theorem toTTNFrame_height : ∀ {τ : DimTree κ} (f : BasisFrame ι τ),
   | _, .leaf _ => rfl
   | _, .node _ _ _ _ fs => by
     simp only [toTTNFrame, TTNFrame.height, treeHeight_node, fun i => toTTNFrame_height (fs i)]
-
-/-- One step of the **parallel TTN BUG integrator** (Ceruti–Kusch–Lubich–Sulz, [CerutiEtAl2024],
-§4, Algorithms 1–4) on concrete tree tensor networks with basis frame `f`, for the field `G` on
-the full tensor space, doubly-normal bound `ε` and truncation tolerance `ϑ`, from `(t₀, Y₀)` to
-`(t₁, Y₁)`:
-
-* at a **leaf** the exact flow of `G`;
-* at an **inner node** the old bases `U i` and co-range bases `V i` have orthonormal columns and
-  their projectors `P₀ i`, `Q₀ i` fix `Y₀`; there are new directions `Ũᵢ` with orthonormal columns
-  and `U iᵀ Ũᵢ = 0` (projectors `Pa i`), subtree results `K i` computed by the same integrator on
-  the children for the `K`-step fields `Q₀ i G` from `Y₀`, captured by the augmented bases
-  (`(P₀ i + Pa i) K i = K i`) with doubly-normal component at most `ε`; the core step
-  `YC' = (∏ P₀ i) G(t, YC)` in the old bases from `Y₀` (Algorithm 3); the normal component of
-  `G(t₀, Y₀)` with respect to the tangent hull is at most `ε`; and `Y₁` is within `ϑ` of the
-  augmented tensor `parTuckerBUG P₀ Pa (YC t₁) (t₁ - t₀) (G t₀ Y₀)` (Algorithm 4, blocks
-  (4.1)–(4.2), followed by a truncation). -/
-def IsParBUGStep : {τ : DimTree κ} → BasisFrame ι τ → (ℝ → Tensor ι → Tensor ι) → ℝ → ℝ → ℝ →
-    ℝ → Tensor ι → Tensor ι → Prop
-  | _, .leaf _, G, _, _, t₀, t₁, Y₀, Y₁ =>
-      ∃ y : ℝ → Tensor ι, ODESolution G y t₀ t₁ ∧ y t₀ = Y₀ ∧ y t₁ = Y₁
-  | _, .node (m := m) (cs := cs) _ _ U V fs, G, ε, ϑ, t₀, t₁, Y₀, Y₁ =>
-      (∀ i, (U i)ᵀ * U i = 1) ∧ (∀ i, (V i)ᵀ * V i = 1) ∧
-      (∀ i, (cs i).subtreeProj (U i) Y₀ = Y₀) ∧
-      (∀ i, Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ) Y₀ = Y₀) ∧
-      ∃ (ra : Fin m → ℕ) (Ua : ∀ i, Matrix (∀ k : {k // k ∈ (cs i).modes}, ι k) (Fin (ra i)) ℝ)
-        (K : Fin m → Tensor ι) (YC : ℝ → Tensor ι),
-        (∀ i, (Ua i)ᵀ * Ua i = 1) ∧ (∀ i, (U i)ᵀ * Ua i = 0) ∧
-        (∀ i, IsParBUGStep (fs i)
-          (fun t x => Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ) (G t x)) ε ϑ t₀ t₁ Y₀
-          (K i)) ∧
-        (∀ i, ((cs i).subtreeProj (U i) + (cs i).subtreeProj (Ua i)) (K i) = K i) ∧
-        (∀ i, ∀ t ∈ Icc t₀ t₁, ‖(1 - ((cs i).subtreeProj (U i) + (cs i).subtreeProj (Ua i)))
-          ((1 - Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ)) (G t (K i)))‖ ≤ ε) ∧
-        ODESolution (fun t x => modeProd (fun i => (cs i).subtreeProj (U i)) (G t x)) YC t₀ t₁ ∧
-        YC t₀ = Y₀ ∧
-        ‖G t₀ Y₀ - modeProdLeOne (fun i => (cs i).subtreeProj (U i))
-          (fun i => 1 - (cs i).subtreeProj (U i)) (G t₀ Y₀)‖ ≤ ε ∧
-        ‖Y₁ - parTuckerBUG (fun i => (cs i).subtreeProj (U i))
-          (fun i => (cs i).subtreeProj (Ua i)) (YC t₁) (t₁ - t₀) (G t₀ Y₀)‖ ≤ ϑ
 
 /-- **Concrete parallel TTN BUG steps are abstract steps.** On a valid dimension tree, every
 concrete parallel TTN BUG step with basis frame `f` is an `IsParTTNBUGStep` with the abstract

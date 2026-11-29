@@ -1,5 +1,6 @@
 import LeanDLRA.Tensor.TTN.BUG
 import LeanDLRA.Tensor.TTN.Abstract.RankAdaptiveBUG
+import LeanDLRA.Tensor.TTN.Defs
 
 /-!
 # The rank-adaptive BUG integrator on concrete tree tensor networks
@@ -22,6 +23,8 @@ tree tensor networks (`BasisFrame.augBUG_global_error`), with constants dependin
 `B`, `T` and the number of nodes of the tree.
 
 ## Main definitions
+
+In `LeanDLRA.Tensor.TTN.Defs`:
 
 * `DimTree.BasisFrame.IsAugBUGStep`: one step of the rank-adaptive TTN BUG integrator on concrete
   tree tensor networks.
@@ -50,44 +53,6 @@ namespace DimTree
 variable {κ : Type u} [DecidableEq κ] [Fintype κ] {ι : κ → Type v} [∀ k, Fintype (ι k)]
 
 namespace BasisFrame
-
-/-- One step of the **rank-adaptive TTN BUG integrator** (Ceruti–Lubich–Sulz, SINUM 2023) on
-concrete tree tensor networks with basis frame `f`, for the field `G` on the full tensor space,
-doubly-normal bound `ε` and truncation tolerance `ϑ`, from `(t₀, Y₀)` to `(t₁, Y₁)`:
-
-* at a **leaf** the exact flow of `G`;
-* at an **inner node** the old bases `U i` and co-range bases `V i` have orthonormal columns and
-  their projectors `P₀ i`, `Q₀ i` fix `Y₀`; there are new directions `Ũᵢ` with orthonormal columns
-  and `U iᵀ Ũᵢ = 0` (projectors `Pa i`), so that `Ûᵢ = (U i, Ũᵢ)` is the augmented basis with
-  projector `P₁ i = P₀ i + Pa i`; subtree results `K i` computed by the same integrator on the
-  children for the `K`-step fields `Q₀ i G` from `Y₀`, captured by the augmented bases
-  (`P₁ i (K i) = K i`) with doubly-normal component `(1 - P₁ i) (1 - Q₀ i) G(t, K i)` at most `ε`
-  on `[t₀, t₁]`; the Galerkin step `YS' = (∏ P₁ i) G(t, YS)` in the augmented bases from
-  `YS t₀ = Y₀`; and `‖Y₁ - YS t₁‖ ≤ ϑ`.
-
-The last clause contains every truncation of the Galerkin result `YS t₁` with error at most `ϑ` in
-the Frobenius norm: the predicate does not fix a truncation algorithm, and `Y₁ = YS t₁` (no
-truncation) satisfies it for every `ϑ ≥ 0`. -/
-def IsAugBUGStep : {τ : DimTree κ} → BasisFrame ι τ → (ℝ → Tensor ι → Tensor ι) → ℝ → ℝ → ℝ →
-    ℝ → Tensor ι → Tensor ι → Prop
-  | _, .leaf _, G, _, _, t₀, t₁, Y₀, Y₁ =>
-      ∃ y : ℝ → Tensor ι, ODESolution G y t₀ t₁ ∧ y t₀ = Y₀ ∧ y t₁ = Y₁
-  | _, .node (m := m) (cs := cs) _ _ U V fs, G, ε, ϑ, t₀, t₁, Y₀, Y₁ =>
-      (∀ i, (U i)ᵀ * U i = 1) ∧ (∀ i, (V i)ᵀ * V i = 1) ∧
-      (∀ i, (cs i).subtreeProj (U i) Y₀ = Y₀) ∧
-      (∀ i, Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ) Y₀ = Y₀) ∧
-      ∃ (ra : Fin m → ℕ) (Ua : ∀ i, Matrix (∀ k : {k // k ∈ (cs i).modes}, ι k) (Fin (ra i)) ℝ)
-        (K : Fin m → Tensor ι) (YS : ℝ → Tensor ι),
-        (∀ i, (Ua i)ᵀ * Ua i = 1) ∧ (∀ i, (U i)ᵀ * Ua i = 0) ∧
-        (∀ i, IsAugBUGStep (fs i)
-          (fun t x => Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ) (G t x)) ε ϑ t₀ t₁ Y₀
-          (K i)) ∧
-        (∀ i, ((cs i).subtreeProj (U i) + (cs i).subtreeProj (Ua i)) (K i) = K i) ∧
-        (∀ i, ∀ t ∈ Icc t₀ t₁, ‖(1 - ((cs i).subtreeProj (U i) + (cs i).subtreeProj (Ua i)))
-          ((1 - Tensor.actOn (· ∉ (cs i).modes) (V i * (V i)ᵀ)) (G t (K i)))‖ ≤ ε) ∧
-        ODESolution (fun t x => modeProd
-          (fun i => (cs i).subtreeProj (U i) + (cs i).subtreeProj (Ua i)) (G t x)) YS t₀ t₁ ∧
-        YS t₀ = Y₀ ∧ ‖Y₁ - YS t₁‖ ≤ ϑ
 
 /-- **Concrete rank-adaptive TTN BUG steps are abstract steps.** On a valid dimension tree, every
 concrete rank-adaptive TTN BUG step with basis frame `f` is an `IsAugTTNBUGStep` with the abstract

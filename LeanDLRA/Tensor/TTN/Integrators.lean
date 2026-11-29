@@ -2,6 +2,7 @@ import LeanDLRA.Tensor.TTN.Basic
 import LeanDLRA.Integrators.TuckerBUG
 import LeanDLRA.Tensor.Steps
 import LeanDLRA.Classical.CommutingProjectorTelescoping
+import LeanDLRA.Tensor.TTN.Defs
 
 /-!
 # Tree tensor network integrators on concrete tree tensor networks
@@ -27,6 +28,8 @@ orthonormal tree tensor network is fixed by the subtree projectors of its own ba
 
 ## Main definitions
 
+In `LeanDLRA.Tensor.TTN.Defs`:
+
 * `DimTree.toTreeShape`: the shape of a dimension tree (bridge to
   `TreeShape`, which forgets the mode labels).
 
@@ -45,12 +48,6 @@ open scoped Matrix RealInnerProductSpace
 namespace LeanDLRA
 
 namespace DimTree
-
-/-- The shape of a dimension tree, forgetting the mode labels of the leaves (bridge to the
-`TreeShape` of the abstract TTN projector-splitting integrator). -/
-def toTreeShape {κ : Type*} : DimTree κ → TreeShape
-  | leaf _ => .leaf
-  | @node _ m cs => .node m fun i => (cs i).toTreeShape
 
 /-- The shape of a leaf. -/
 @[simp] lemma toTreeShape_leaf {κ : Type*} (k : κ) :
