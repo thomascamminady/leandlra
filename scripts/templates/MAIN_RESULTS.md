@@ -1042,7 +1042,7 @@ and for the two fields of the pair above this output has the error exactly
 `InformationLowerBoundExample.norm_pairSol_sub_central` gives `|c| T²/2`. The bound does not apply
 to every field: a linear field is determined by its values on the matrices of rank at most one,
 
-@stmt LeanDLRA/Research/InformationLowerBound.lean linearMap_ext_of_rank_le_one InformationLowerBound.linearMap_ext_of_rank_le_one
+@stmt LeanDLRA/Matrix/LowRankDistance.lean linearMap_ext_of_rank_le_one linearMap_ext_of_rank_le_one
 
 so no pair of linear fields agrees on them. What is not shown: the bound is for the information,
 that is, for maps that depend on `F` only through its restriction to the matrices of rank at most
@@ -1057,7 +1057,7 @@ orthonormal columns embed the diagonal construction of size `k + 1`: with `W = u
 `B = u_{k+1} v_{k+1}ᵀ` the fields are `F_c(t, Z) = B + c distLR k Z · W` and the solutions are
 `A_c(t) = U diag(a + c t²/2, a, …, a, t) Vᵀ`, as long as `T + |c| T²/2 ≤ a`. The distance of
 `U diag(d) Vᵀ` from the matrices of rank at most `r` is at least `min |dᵢ|`
-(`InformationLowerBoundGeneral.le_distLR_mul_diagonal_mul_transpose`), which gives
+(`le_distLR_mul_diagonal_mul_transpose`), which gives
 `distLR k (A_c(t)) = t`.
 
 @stmt LeanDLRA/Research/InformationLowerBoundGeneral.lean exists_lowRank_information_pair InformationLowerBoundGeneral.exists_lowRank_information_pair
@@ -1108,7 +1108,7 @@ Neither a singular value of `A` or `Z` nor a gap enters. With the lower bound ab
 of the information on matrices of rank at most `k` is determined up to the factor `e^{2LT}`. A best
 approximation of rank at most `r` of the result has the error
 
-@stmt LeanDLRA/Research/RankInformationUpperBound.lean norm_sub_le_distLR_add_two_mul RankInformationUpperBound.norm_sub_le_distLR_add_two_mul
+@stmt LeanDLRA/Matrix/LowRankDistance.lean norm_sub_le_distLR_add_two_mul norm_sub_le_distLR_add_two_mul
 
 What is not shown: the state is a full matrix, so the statement says nothing about a method at
 low-rank cost. The example of the file is the rotating projector `X(t) = u(t) u(t)ᵀ` of
@@ -1250,7 +1250,7 @@ methods on common data, because the data of the lower bound depend on the method
 
 A state of rank `k ≥ r` whose result is truncated to rank `r` (buffer modes) has the error
 `distLR r (A t)` plus twice the error of the state of rank `k`
-(`RankInformationUpperBound.norm_sub_le_distLR_add_two_mul`). With the quasi-optimality bound of
+(`norm_sub_le_distLR_add_two_mul`). With the quasi-optimality bound of
 section 3.7 for the rank `k`:
 
 @stmt LeanDLRA/Research/RankStatePrice.lean norm_sub_le_distLR_add_two_mul_of_isDLRASolution RankStatePrice.norm_sub_le_distLR_add_two_mul_of_isDLRASolution
@@ -1346,7 +1346,7 @@ stacked factor `W = [L; R]` along: its off-diagonal block is `Y`
 the whole (`StackedTruncation.rank_toBlocks₁₂_le`). Stacked-factor truncation replaces the step
 `Ŵ = [L̂; R̂]` by `W = Ŵ Z` with `Z Zᵀ ⪯ 1`, for instance the orthogonal projector onto leading
 eigenvectors of the Gram matrix `ŴᵀŴ = L̂ᵀL̂ + R̂ᵀR̂`
-(`StackedTruncation.posSemidef_one_sub_mul_transpose`). It only removes a positive semidefinite
+(`posSemidef_one_sub_mul_transpose`). It only removes a positive semidefinite
 part of `Ŵ Ŵᵀ` (`StackedTruncation.posSemidef_mul_transpose_sub_mul_transpose`); the truncated
 singular value decomposition of `L̂ R̂ᵀ` is in general not of this form. In
 @file(LeanDLRA/Research/StackedTruncation.lean) the computed iterates therefore stay below the
@@ -3044,7 +3044,7 @@ one-sided Lipschitz constant `ℓ` is moderate or negative:
 
 ### 7.1 The implicit BUG integrator
 
-@stmt LeanDLRA/Stiff/ImplicitBUG.lean IsImplicitBUGStep IsImplicitBUGStep
+@stmt LeanDLRA/Stiff/Defs.lean IsImplicitBUGStep IsImplicitBUGStep
 
 One step of the BUG integrator with backward Euler substeps, in projector form on a general
 state space: implicit K-step and L-step (`kstep`, `lstep`), new projectors `P₁`, `Q₁` that
@@ -3197,7 +3197,7 @@ and Scalone, arXiv 2206.09374, as cited in its docstring:
 
 @stmt LeanDLRA/Stiff/CouplingLocalError.lean IsRankAdaptiveBUGStep.stiff_local_error IsRankAdaptiveBUGStep.stiff_local_error
 
-@stmt LeanDLRA/Stiff/CouplingLocalError.lean stiffCaptureConst stiffCaptureConst
+@stmt LeanDLRA/Stiff/Defs.lean stiffCaptureConst stiffCaptureConst
 
 A local error bound for one rank-adaptive BUG step in projector form on a general state space
 (`IsRankAdaptiveBUGStep`: the step of section 5 with exact substeps, new projectors `P₁`, `Q₁`
@@ -4048,7 +4048,7 @@ bound for a field that is Lipschitz and bounded only on a tube around the soluti
 ([`LeanDLRA/Integrators/TuckerBUGCore.lean`](../LeanDLRA/Integrators/TuckerBUGCore.lean)); it
 also has the older form, with given steps and given exact solutions.
 
-@stmt LeanDLRA/Tensor/Tucker/BUGStep.lean stepRel TuckerBUG.stepRel
+@stmt LeanDLRA/Tensor/Tucker/Defs.lean stepRel TuckerBUG.stepRel
 
 @stmt LeanDLRA/Tensor/Tucker/BUGRun.lean isTubeLocal_stepRel TuckerBUG.isTubeLocal_stepRel
 
