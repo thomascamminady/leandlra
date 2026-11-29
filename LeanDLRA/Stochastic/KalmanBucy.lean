@@ -2,6 +2,7 @@ import LeanDLRA.Foundations.OneSided
 import LeanDLRA.Foundations.ODE
 import LeanDLRA.Matrix.Frobenius
 import LeanDLRA.Matrix.Projectors
+import LeanDLRA.Matrix.PosSemidef
 import LeanDLRA.Dynamics.ContinuousDLRA
 import LeanDLRA.Filtering.Defs
 
@@ -137,18 +138,6 @@ theorem inner_mul_left_le {m n : Type*} [Fintype m] [Fintype n] {A : Matrix m m 
     ⟪A * X, X⟫ ≤ μ / 2 * ‖X‖ ^ 2 := by
   rw [← Frobenius.inner_transpose, Matrix.transpose_mul, ← Frobenius.norm_transpose X]
   exact inner_mul_transpose_le hA Xᵀ
-
-/-- For a PSD matrix `P`, `⟪X P, X⟫ = ∑ᵢ xᵢᵀ P xᵢ ≥ 0` (rows `xᵢ` of `X`). -/
-theorem inner_mul_posSemidef_nonneg {m n : Type*} [Fintype m] [Fintype n] {P : Matrix n n ℝ}
-    (hP : P.PosSemidef) (X : Matrix m n ℝ) : 0 ≤ ⟪X * P, X⟫ := by
-  rw [inner_mul_right_self]
-  exact Finset.sum_nonneg fun i _ => by simpa using hP.dotProduct_mulVec_nonneg (X i)
-
-/-- For a PSD matrix `P`, `⟪P X, X⟫ = tr (Xᵀ P X) ≥ 0`. -/
-theorem inner_posSemidef_mul_nonneg {m n : Type*} [Fintype m] [Fintype n] {P : Matrix m m ℝ}
-    (hP : P.PosSemidef) (X : Matrix m n ℝ) : 0 ≤ ⟪P * X, X⟫ := by
-  rw [← Frobenius.inner_transpose, Matrix.transpose_mul]
-  exact inner_mul_posSemidef_nonneg hP.transpose Xᵀ
 
 /-! ### The Riccati field and its one-sided Lipschitz constant (OP-SL-01) -/
 

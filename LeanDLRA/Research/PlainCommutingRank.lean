@@ -1,5 +1,6 @@
 import LeanDLRA.LinearAlgebra.SVD.TruncationDeriv
 import LeanDLRA.Research.PlainTruncationRank
+import LeanDLRA.Matrix.PosSemidef
 
 /-!
 # Ranks of the truncated backward Euler run in two commuting classes
@@ -50,29 +51,6 @@ variable {m n : Type*}
 
 /-! ### Column space and kernel of the truncated singular value decomposition -/
 
-section Gram
-
-variable [Fintype m] [Fintype n]
-
-/-- If `Aᵀ A V = V diag(d)` and `Vᵀ V = 1`, then `A V Vᵀ` vanishes on the kernel of `A`: the
-vector `w = Vᵀ x` satisfies `diag(d) w = Vᵀ Aᵀ A x = 0`, and `‖A V w‖² = wᵀ diag(d) w`. -/
-theorem mul_mulVec_transpose_mulVec_eq_zero {k : Type*} [Fintype k] [DecidableEq k]
-    {A : Matrix m n ℝ} {V : Matrix n k ℝ} {d : k → ℝ} (hAV : Aᵀ * A * V = V * diagonal d)
-    (hVV : Vᵀ * V = 1) {x : n → ℝ} (hx : A *ᵥ x = 0) : (A * V) *ᵥ (Vᵀ *ᵥ x) = 0 := by
-  have h1 : Vᵀ * (Aᵀ * A) = diagonal d * Vᵀ := by
-    have h := congrArg transpose hAV
-    simpa only [transpose_mul, transpose_transpose, diagonal_transpose] using h
-  have hDw : diagonal d *ᵥ (Vᵀ *ᵥ x) = 0 := by
-    rw [mulVec_mulVec, ← h1, ← mulVec_mulVec, ← mulVec_mulVec, hx, mulVec_zero, mulVec_zero]
-  have hG : (A * V)ᵀ * (A * V) = diagonal d := by
-    rw [transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Aᵀ, hAV, ← Matrix.mul_assoc, hVV,
-      Matrix.one_mul]
-  have hy : ((A * V) *ᵥ (Vᵀ *ᵥ x)) ⬝ᵥ ((A * V) *ᵥ (Vᵀ *ᵥ x)) = 0 := by
-    rw [dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, hG, hDw, zero_dotProduct]
-  exact dotProduct_self_eq_zero.mp hy
-
-end Gram
-
 section Truncation
 
 variable [Fintype m] [Fintype n] [DecidableEq n]
@@ -93,32 +71,6 @@ theorem ker_mulVecLin_le_ker_truncation (A : Matrix m n ℝ) (r : ℕ) :
     (transpose_mul_topRightSingularVectors A r) hx
 
 end Truncation
-
-/-! ### Column spaces and kernels of sums -/
-
-section Sums
-
-variable [Fintype n]
-
-/-- The column space of `A + c • B` lies in the sum of those of `A` and `B`. -/
-theorem range_mulVecLin_add_smul_le (A B : Matrix m n ℝ) (c : ℝ) :
-    LinearMap.range (A + c • B).mulVecLin ≤
-      LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin := by
-  rintro _ ⟨x, rfl⟩
-  rw [Matrix.mulVecLin_apply, add_mulVec, smul_mulVec]
-  exact Submodule.add_mem_sup ⟨x, rfl⟩ (Submodule.smul_mem _ c ⟨x, rfl⟩)
-
-/-- The kernel of `A + c • B` contains the common kernel of `A` and `B`. -/
-theorem ker_inf_le_ker_mulVecLin_add_smul (A B : Matrix m n ℝ) (c : ℝ) :
-    LinearMap.ker A.mulVecLin ⊓ LinearMap.ker B.mulVecLin ≤
-      LinearMap.ker (A + c • B).mulVecLin := by
-  intro x hx
-  obtain ⟨hA, hB⟩ := Submodule.mem_inf.mp hx
-  rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hA hB
-  rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, add_mulVec, smul_mulVec, hA, hB, smul_zero,
-    add_zero]
-
-end Sums
 
 /-! ### Runs with a scalar operator on one side -/
 
@@ -230,11 +182,6 @@ theorem rank_le_rank_add_rank_of_right_scalar_run {β h : ℝ} {P : Matrix m m �
   unfold Matrix.rank
   omega
 
-/-- `c 1 + h Q` is invertible for `c > 0`, `h ≥ 0` and `Q ⪰ 0`. -/
-theorem isUnit_smul_one_add_smul_of_posSemidef {c h : ℝ} {Q : Matrix n n ℝ} (hc : 0 < c)
-    (hh : 0 ≤ h) (hQ : Q.PosSemidef) : IsUnit (c • (1 : Matrix n n ℝ) + h • Q) :=
-  ((PosDef.one.smul hc).add_posSemidef (hQ.smul hh)).isUnit
-
 /-- **The plain scheme with a scalar side.** Let `P, Q ⪰ 0`, `h ≥ 0`, and let `P = α 1` or
 `Q = β 1` with `α, β ≥ 0`. For the plain scheme (truncation at the tolerance rank
 `rank_θ(Ŷ_{j+1})`) every iterate has `rank Y_j ≤ rank Y_0 + rank F`, whatever `h`, `θ`, the
@@ -278,35 +225,6 @@ theorem abs_le_abs_of_decoupled_mode {ι : Type*} {p q f : ι → ℝ} {h : ℝ}
     (fun j hj _ => hyh j hj) (fun j hj _ => hy j hj) (fun _ => h0) j hj ()
 
 variable [Fintype n] [DecidableEq n]
-
-/-- Removing the entries in `S` from a diagonal matrix lowers its `ε`-rank by at most `#S`, in
-the form used below: if the entries outside `S` are dominated by those of `diag b`, then
-`rank_ε(diag a) ≤ rank_ε(diag b) + #S`. -/
-theorem epsRank_diagonal_le_add_card {a b : n → ℝ} (S : Finset n)
-    (hab : ∀ i ∉ S, |a i| ≤ |b i|) {ε : ℝ} (hε : 0 ≤ ε) :
-    epsRank ε (diagonal a : Matrix n n ℝ) ≤ epsRank ε (diagonal b) + S.card := by
-  set a' : n → ℝ := fun i => if i ∈ S then 0 else a i
-  set a'' : n → ℝ := fun i => if i ∈ S then a i else 0
-  have habs : ∀ i, |a' i| ≤ |b i| := fun i => by
-    by_cases hi : i ∈ S
-    · simp [a', hi]
-    · simpa [a', hi] using hab i hi
-  obtain ⟨Z, hZ, hZn⟩ := (epsRank_le_iff_exists hε).1 (epsRank_diagonal_le_of_abs_le habs hε)
-  have hsplit : (diagonal a : Matrix n n ℝ) = diagonal a' + diagonal a'' := by
-    rw [diagonal_add]
-    congr 1
-    funext i
-    by_cases hi : i ∈ S <;> simp [a', a'', hi]
-  have hrank'' : (diagonal a'' : Matrix n n ℝ).rank ≤ S.card := by
-    classical
-    rw [rank_diagonal, Fintype.card_subtype]
-    refine Finset.card_le_card fun i hi => ?_
-    by_contra hiS
-    simp [a'', hiS] at hi
-  refine (epsRank_le_iff_exists hε).2 ⟨Z + diagonal a'', ?_, ?_⟩
-  · exact (rank_add_le _ _).trans (add_le_add hZ hrank'')
-  · rw [hsplit, add_sub_add_right_eq_sub]
-    exact hZn
 
 /-- **Rank of the truncated run for decoupled modes, with a set of exceptional modes.** Let
 `P = diag p`, `Q = diag q`, `F = diag f` with `p i + q i ≥ 0`, let `X_j = diag (x j)` be the

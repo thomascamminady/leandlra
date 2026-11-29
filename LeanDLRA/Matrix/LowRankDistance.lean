@@ -63,7 +63,15 @@ become small.
   diagonal matrix with entries in `[-1, 1]` decreases the norm and every distance to `M_{≤ r}`
   (`norm_mul_diagonal_le`, `distLR_mul_diagonal_le`); entrywise domination `|y_i| ≤ |x_i|`
   orders the distances and the `ε`-ranks of `diag y` and `diag x`
-  (`distLR_diagonal_le_of_abs_le`, `epsRank_diagonal_le_of_abs_le`).
+  (`distLR_diagonal_le_of_abs_le`, `epsRank_diagonal_le_of_abs_le`), up to a set of exceptional
+  entries (`epsRank_diagonal_le_add_card`); embedded diagonal matrices `U diag(d) Vᵀ` with
+  orthonormal `U`, `V` (`norm_mul_mul_transpose_of_orthonormal`,
+  `le_distLR_mul_diagonal_mul_transpose`, `rank_mul_diagonal_mul_transpose_lt`).
+* **Perturbations and rank-one matrices.** `norm_sub_le_distLR_add_two_mul` (a best
+  approximation of `Z` is within `dist(A, M_{≤ r}) + 2 ‖Z - A‖` of `A`),
+  `epsRank_eq_one_of_norm_sub_le`, `linearMap_ext_of_rank_le_one` (a linear map on matrices
+  is determined by its values on `M_{≤ 1}`), and the column spaces and kernels of sums
+  (`range_mulVecLin_add_smul_le`, `ker_inf_le_ker_mulVecLin_add_smul`).
 * **Fixed-rank truncated augmented BUG.**  `fixedRank_global_error_le`,
   `fixedRank_global_error_le'`: augment, Galerkin step, truncate back to rank `r` with any
   `κ`-quasi-best truncation; the global error is `O(δ + ε + h)` with no tolerance term and no
@@ -186,6 +194,90 @@ theorem distLR_zero (X : Matrix m n ℝ) : distLR 0 X = ‖X‖ := by
 
 end Basic
 
+/-! ### Best approximations of a perturbed matrix -/
+
+section Perturbed
+
+variable {m n : Type*} [Fintype m] [Fintype n]
+
+/-- **Best approximation of a perturbed matrix.** If `X` is a best approximation of `Z` in
+`M_{≤ r}`, then `‖X - A‖ ≤ dist(A, M_{≤ r}) + 2 ‖Z - A‖`. -/
+theorem norm_sub_le_distLR_add_two_mul {r : ℕ} {A Z X : Matrix m n ℝ}
+    (hX : ‖X - Z‖ = distLR r Z) : ‖X - A‖ ≤ distLR r A + 2 * ‖Z - A‖ := by
+  have h1 := distLR_le_add (r := r) Z A
+  have h2 : ‖X - A‖ ≤ ‖X - Z‖ + ‖Z - A‖ := by
+    have e : X - A = X - Z + (Z - A) := by abel
+    rw [e]
+    exact norm_add_le _ _
+  linarith
+
+/-- The best approximation hypothesis holds for `X = Z = 0`. -/
+example (A : Matrix (Fin 2) (Fin 2) ℝ) : ‖0 - A‖ ≤ distLR 1 A + 2 * ‖0 - A‖ :=
+  norm_sub_le_distLR_add_two_mul (Z := 0)
+    (by rw [sub_self, norm_zero, distLR_eq_zero_of_rank_le (by simp)])
+
+end Perturbed
+
+/-! ### Linear maps on matrices are determined by the matrices of rank at most one -/
+
+section RankOne
+
+variable {m n : Type*} [Finite m] [Fintype n]
+
+/-- Two linear maps on real matrices that agree on all matrices of rank at most one are equal:
+the matrices `eᵢ eⱼᵀ` span the space. Hence a linear field is determined by its restriction to
+`M_{≤ 1}`, and there is no pair of distinct linear fields with the same low-rank information. -/
+theorem linearMap_ext_of_rank_le_one {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {f g : Matrix m n ℝ →ₗ[ℝ] V} (h : ∀ Z : Matrix m n ℝ, Z.rank ≤ 1 → f Z = g Z) : f = g := by
+  classical
+  apply Matrix.ext_linearMap
+  intro i j
+  refine LinearMap.ext fun c => ?_
+  change f (Matrix.single i j c) = g (Matrix.single i j c)
+  refine h _ ?_
+  have e : Matrix.single i j c = Matrix.vecMulVec (Pi.single i c) (Pi.single j (1 : ℝ)) := by
+    ext a b
+    rcases eq_or_ne a i with rfl | ha <;> rcases eq_or_ne b j with rfl | hb
+    · simp [Matrix.vecMulVec_apply]
+    · simp [Matrix.vecMulVec_apply, hb, hb.symm]
+    · simp [Matrix.vecMulVec_apply, ha, ha.symm]
+    · simp [Matrix.vecMulVec_apply, ha, ha.symm]
+  rw [e]
+  exact Matrix.rank_vecMulVec_le _ _
+
+example (f : Matrix (Fin 2) (Fin 3) ℝ →ₗ[ℝ] ℝ) : f = f :=
+  linearMap_ext_of_rank_le_one fun _ _ => rfl
+
+end RankOne
+
+/-! ### Column spaces and kernels of sums -/
+
+section Sums
+
+open Matrix
+
+variable {m n : Type*} [Fintype n]
+
+/-- The column space of `A + c • B` lies in the sum of those of `A` and `B`. -/
+theorem range_mulVecLin_add_smul_le (A B : Matrix m n ℝ) (c : ℝ) :
+    LinearMap.range (A + c • B).mulVecLin ≤
+      LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin := by
+  rintro _ ⟨x, rfl⟩
+  rw [Matrix.mulVecLin_apply, add_mulVec, smul_mulVec]
+  exact Submodule.add_mem_sup ⟨x, rfl⟩ (Submodule.smul_mem _ c ⟨x, rfl⟩)
+
+/-- The kernel of `A + c • B` contains the common kernel of `A` and `B`. -/
+theorem ker_inf_le_ker_mulVecLin_add_smul (A B : Matrix m n ℝ) (c : ℝ) :
+    LinearMap.ker A.mulVecLin ⊓ LinearMap.ker B.mulVecLin ≤
+      LinearMap.ker (A + c • B).mulVecLin := by
+  intro x hx
+  obtain ⟨hA, hB⟩ := Submodule.mem_inf.mp hx
+  rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hA hB
+  rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, add_mulVec, smul_mulVec, hA, hB, smul_zero,
+    add_zero]
+
+end Sums
+
 /-! ### The `ε`-rank and the rank-tracking sandwich (OP-RA-03) -/
 
 section EpsRank
@@ -224,6 +316,22 @@ theorem epsRank_anti (hε : 0 ≤ ε) (h : ε ≤ ε') : epsRank ε' X ≤ epsRa
 /-- A matrix `ε`-close to a matrix of rank `≤ r` has `ε`-rank `≤ r`. -/
 theorem epsRank_le_of_norm_sub_le (hY : Y.rank ≤ r) (h : ‖X - Y‖ ≤ ε) : epsRank ε X ≤ r :=
   epsRank_le_of_distLR_le ((distLR_le_norm_sub hY).trans h)
+
+/-- If a matrix of rank at most one is within `θ` of `X` and `θ < ‖X‖`, the `θ`-rank of `X`
+is one. -/
+theorem epsRank_eq_one_of_norm_sub_le {X W : Matrix m n ℝ} {θ : ℝ} (hθ : 0 ≤ θ)
+    (hW : W.rank ≤ 1) (h : ‖X - W‖ ≤ θ) (hX : θ < ‖X‖) : epsRank θ X = 1 := by
+  refine le_antisymm (epsRank_le_of_norm_sub_le hW h) ?_
+  by_contra hlt
+  have h0 : epsRank θ X = 0 := by omega
+  exact absurd ((epsRank_eq_zero_iff hθ).mp h0) (not_le.mpr hX)
+
+/-- The rank-one matrix `e₁ e₁ᵀ` has `0`-rank one. -/
+example : epsRank 0 (Matrix.vecMulVec ![(1 : ℝ), 0] ![1, 0]) = 1 :=
+  epsRank_eq_one_of_norm_sub_le (W := Matrix.vecMulVec ![(1 : ℝ), 0] ![1, 0]) le_rfl
+    (Matrix.rank_vecMulVec_le _ _) (by simp) <|
+    norm_pos_iff.mpr fun h => by
+      simpa [Matrix.vecMulVec_apply] using congrFun (congrFun h 0) 0
 
 /-- **Rank-tracking sandwich, lower half** (OP-RA-03). If `‖X - Y‖ ≤ e` and `ε ≥ 0`, then
 `rank_{ε+e}(Y) ≤ rank_ε(X)`. -/
@@ -344,6 +452,68 @@ theorem le_distLR_diagonal [DecidableEq n] {d : n → ℝ} {c : ℝ} (hc : 0 ≤
   exact mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
 
 end LowerBound
+
+/-! ### Embedded diagonal matrices `U diag(d) Vᵀ` -/
+
+section Frames
+
+variable {m n ι : Type*} [Fintype m] [Fintype n] [Fintype ι] [DecidableEq ι]
+  {U : Matrix m ι ℝ} {V : Matrix n ι ℝ}
+
+/-- With orthonormal columns in `U` and `V`, `‖U M Vᵀ‖ = ‖M‖`. -/
+theorem norm_mul_mul_transpose_of_orthonormal (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
+    (M : Matrix ι ι ℝ) : ‖U * M * Vᵀ‖ = ‖M‖ := by
+  rw [Matrix.mul_assoc, Frobenius.norm_mul_of_orthonormal hU,
+    Frobenius.norm_mul_transpose_of_orthonormal hV]
+
+/-- **Distance of an embedded diagonal matrix.** If `U`, `V` have orthonormal columns,
+`|dᵢ| ≥ c ≥ 0` for all `i` and `r` is less than the number of columns, then
+`dist(U diag(d) Vᵀ, M_{≤ r}) ≥ c`. The compression `X ↦ Uᵀ X V` does not raise the norm or the
+rank and maps `U diag(d) Vᵀ` to `diag(d)`. -/
+theorem le_distLR_mul_diagonal_mul_transpose (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
+    {d : ι → ℝ} {c : ℝ} (hc : 0 ≤ c) (hd : ∀ i, c ≤ |d i|) {r : ℕ}
+    (hr : r < Fintype.card ι) :
+    c ≤ distLR r (U * Matrix.diagonal d * Vᵀ) := by
+  rw [le_distLR_iff]
+  intro Z hZ
+  have h1 : c ≤ distLR r (Matrix.diagonal d) := le_distLR_diagonal hc hd hr
+  have hZ' : (Uᵀ * Z * V).rank ≤ r :=
+    (Matrix.rank_mul_le_left _ _).trans ((Matrix.rank_mul_le_right _ _).trans hZ)
+  have h2 : distLR r (Matrix.diagonal d) ≤ ‖Matrix.diagonal d - Uᵀ * Z * V‖ :=
+    distLR_le_norm_sub hZ'
+  have hD : Uᵀ * (U * Matrix.diagonal d * Vᵀ) * V = Matrix.diagonal d := by
+    rw [show Uᵀ * (U * Matrix.diagonal d * Vᵀ) * V = (Uᵀ * U) * Matrix.diagonal d * (Vᵀ * V) by
+      simp only [Matrix.mul_assoc], hU, hV, Matrix.one_mul, Matrix.mul_one]
+  have e : Matrix.diagonal d - Uᵀ * Z * V = Uᵀ * (U * Matrix.diagonal d * Vᵀ - Z) * V := by
+    rw [Matrix.mul_sub, Matrix.sub_mul, hD]
+  have h3 : ‖Uᵀ * (U * Matrix.diagonal d * Vᵀ - Z) * V‖ ≤ ‖U * Matrix.diagonal d * Vᵀ - Z‖ :=
+    (norm_mul_le_of_orthonormal hV _).trans (norm_transpose_mul_le hU _)
+  rw [e] at h2
+  linarith
+
+omit [Fintype m] in
+/-- An embedded diagonal matrix with a zero entry has rank less than the number of columns. -/
+theorem rank_mul_diagonal_mul_transpose_lt (U : Matrix m ι ℝ) (V : Matrix n ι ℝ) {d : ι → ℝ}
+    {i : ι} (hi : d i = 0) : (U * Matrix.diagonal d * Vᵀ).rank < Fintype.card ι := by
+  classical
+  calc (U * Matrix.diagonal d * Vᵀ).rank ≤ (Matrix.diagonal d).rank :=
+        (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
+    _ = Fintype.card {j // d j ≠ 0} := Matrix.rank_diagonal d
+    _ < Fintype.card ι := Fintype.card_subtype_lt (x := i) (by simp [hi])
+
+end Frames
+
+/-- The hypotheses of the embedded diagonal bounds hold for `U = V = 1`. -/
+example (M : Matrix (Fin 2) (Fin 2) ℝ) :
+    ‖1 * M * (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ‖ = ‖M‖ ∧
+      1 ≤ distLR 1 (1 * Matrix.diagonal ![(1 : ℝ), -1] * (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ) ∧
+      (1 * Matrix.diagonal ![(1 : ℝ), 0] * (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ).rank <
+        Fintype.card (Fin 2) := by
+  have h1 : (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ * 1 = 1 := by simp
+  refine ⟨norm_mul_mul_transpose_of_orthonormal h1 h1 M,
+    le_distLR_mul_diagonal_mul_transpose h1 h1 zero_le_one (fun i => ?_) (by simp),
+    rank_mul_diagonal_mul_transpose_lt 1 1 (i := 1) (by simp)⟩
+  fin_cases i <;> norm_num
 
 /-! ### Closedness of `M_{≤ r}`, best approximations and the `ε`-rank -/
 
@@ -546,6 +716,52 @@ example : distLR 0 (diagonal ![1 / 2, 0] : Matrix (Fin 2) (Fin 2) ℝ) ≤
   have hxy : ∀ i, |(![1 / 2, 0] : Fin 2 → ℝ) i| ≤ |(![1, -1] : Fin 2 → ℝ) i| := fun i => by
     fin_cases i <;> norm_num
   exact ⟨distLR_diagonal_le_of_abs_le hxy 0, epsRank_diagonal_le_of_abs_le hxy (by norm_num)⟩
+
+/-- The Frobenius norm of a diagonal matrix with one entry `1` and zeros elsewhere is `1`. -/
+theorem norm_diagonal_ite_eq [DecidableEq n] (j : n) :
+    ‖(Matrix.diagonal fun i => if i = j then (1 : ℝ) else 0)‖ = 1 := by
+  rw [Frobenius.norm_def]
+  have h : ∑ i, ∑ l, (Matrix.diagonal (fun i => if i = j then (1 : ℝ) else 0)) i l ^ 2 = 1 := by
+    simp [Matrix.diagonal_apply]
+  rw [h, Real.sqrt_one]
+
+/-- Removing the entries in `S` from a diagonal matrix lowers its `ε`-rank by at most `#S`, in
+the form used below: if the entries outside `S` are dominated by those of `diag b`, then
+`rank_ε(diag a) ≤ rank_ε(diag b) + #S`. -/
+theorem epsRank_diagonal_le_add_card [DecidableEq n] {a b : n → ℝ} (S : Finset n)
+    (hab : ∀ i ∉ S, |a i| ≤ |b i|) {ε : ℝ} (hε : 0 ≤ ε) :
+    epsRank ε (diagonal a : Matrix n n ℝ) ≤ epsRank ε (diagonal b) + S.card := by
+  set a' : n → ℝ := fun i => if i ∈ S then 0 else a i
+  set a'' : n → ℝ := fun i => if i ∈ S then a i else 0
+  have habs : ∀ i, |a' i| ≤ |b i| := fun i => by
+    by_cases hi : i ∈ S
+    · simp [a', hi]
+    · simpa [a', hi] using hab i hi
+  obtain ⟨Z, hZ, hZn⟩ := (epsRank_le_iff_exists hε).1 (epsRank_diagonal_le_of_abs_le habs hε)
+  have hsplit : (diagonal a : Matrix n n ℝ) = diagonal a' + diagonal a'' := by
+    rw [diagonal_add]
+    congr 1
+    funext i
+    by_cases hi : i ∈ S <;> simp [a', a'', hi]
+  have hrank'' : (diagonal a'' : Matrix n n ℝ).rank ≤ S.card := by
+    classical
+    rw [rank_diagonal, Fintype.card_subtype]
+    refine Finset.card_le_card fun i hi => ?_
+    by_contra hiS
+    simp [a'', hiS] at hi
+  refine (epsRank_le_iff_exists hε).2 ⟨Z + diagonal a'', ?_, ?_⟩
+  · exact (EckartYoung.rank_add_le _ _).trans (add_le_add hZ hrank'')
+  · rw [hsplit, add_sub_add_right_eq_sub]
+    exact hZn
+
+/-- One exceptional entry: `rank_1(diag(1, 2)) ≤ rank_1(diag(1, 0)) + 1`. -/
+example : epsRank 1 (diagonal ![1, 2] : Matrix (Fin 2) (Fin 2) ℝ) ≤
+      epsRank 1 (diagonal ![1, 0]) + ({1} : Finset (Fin 2)).card ∧
+    ‖(Matrix.diagonal fun i : Fin 2 => if i = 0 then (1 : ℝ) else 0)‖ = 1 := by
+  refine ⟨epsRank_diagonal_le_add_card {1} (fun i hi => ?_) zero_le_one, norm_diagonal_ite_eq 0⟩
+  fin_cases i
+  · norm_num
+  · simp at hi
 
 end Diagonal
 

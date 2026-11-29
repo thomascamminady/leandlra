@@ -18,7 +18,8 @@ consistency error), satisfies
     ‖Z(T) - A(T)‖ ≤ e^{2LT} ‖Z(0) - A(0)‖ + ∫₀ᵀ e^{2L(T-s)} (L dist(A(s), M_{≤ k}) + η) ds.
 
 No singular value of `A` or `Z` and no gap enters. A best approximation of rank at most `r` of
-`Z(T)` has error at most `dist(A(T), M_{≤ r}) + 2 ‖Z(T) - A(T)‖`.
+`Z(T)` has error at most `dist(A(T), M_{≤ r}) + 2 ‖Z(T) - A(T)‖`
+(`norm_sub_le_distLR_add_two_mul` in `LeanDLRA/Matrix/LowRankDistance.lean`).
 
 For the rotating projector `X(t) = u(t) u(t)ᵀ` of `LeanDLRA/DLRA/QuasiOptimalitySpeedSharp.lean`
 and the data `A(t) = X(t) + ε (1 - X(0))`, with the field `F(t, Z) = Ẋ(t)` (Lipschitz constant
@@ -31,7 +32,6 @@ and the data `A(t) = X(t) + ε (1 - X(0))`, with the field `F(t, Z) = Ẋ(t)` (L
 * `RankInformationUpperBound.norm_sub_le_mul_distLR_of_norm_sub_eq`: the defect of
   `Ż = F(t, W)` for a best approximation `W` of `Z`.
 * `RankInformationUpperBound.norm_sub_le_exp_mul_add_integral_distLR`: the error bound.
-* `RankInformationUpperBound.norm_sub_le_distLR_add_two_mul`: truncation of the result.
 * `RankInformationUpperBoundExample.isDLRASolution_rotProj`, `odeSolution_hiddenData`,
   `norm_hiddenData_sub`, `rank_hiddenData_pi_div_two`, `distLR_hiddenData_zero`: the example.
 -/
@@ -95,17 +95,6 @@ theorem norm_sub_le_exp_mul_add_integral_distLR {F : ℝ → Matrix m n ℝ → 
   rw [hint, intervalIntegral.integral_const, smul_eq_mul, sub_zero,
     show T * (2 * L) = 2 * L * T by ring] at key
   exact key
-
-/-- **Truncation of the result.** If `X` is a best approximation of `Z` in `M_{≤ r}`, then
-`‖X - A‖ ≤ dist(A, M_{≤ r}) + 2 ‖Z - A‖`. -/
-theorem norm_sub_le_distLR_add_two_mul {r : ℕ} {A Z X : Matrix m n ℝ}
-    (hX : ‖X - Z‖ = distLR r Z) : ‖X - A‖ ≤ distLR r A + 2 * ‖Z - A‖ := by
-  have h1 := distLR_le_add (r := r) Z A
-  have h2 : ‖X - A‖ ≤ ‖X - Z‖ + ‖Z - A‖ := by
-    have e : X - A = X - Z + (Z - A) := by abel
-    rw [e]
-    exact norm_add_le _ _
-  linarith
 
 /-- The hypotheses of `norm_sub_le_exp_mul_add_integral_distLR` hold with `L = 1` for a constant
 field and its solution. -/

@@ -32,12 +32,16 @@ information: if `F` is `L`-Lipschitz and equals a constant `B` on `M_{≤ k}`, t
   `isOneSidedLipschitzField_add_distLR_smul`, `add_distLR_smul_of_rank_le`: the perturbed fields.
 * `InformationLowerBound.norm_sub_affine_le_integral_distLR`: the upper bound for the output
   `A(0) + T B`.
-* `InformationLowerBound.linearMap_ext_of_rank_le_one`: a linear field is determined by its
-  values on matrices of rank at most one, so the lower bound does not apply to linear fields.
 * `InformationLowerBoundExample.odeSolution_pairSol`, `norm_pairSol_sub_pairSol`,
   `norm_pairSol_sub_eq_two_mul_integral`, `mul_integral_distLR_le_max_error`: the `2 × 2` pair.
 * `InformationLowerBoundExample.norm_pairSol_sub_central`: for both fields of the pair the
   output `A(0) + T B` has error exactly `L ∫₀ᵀ dist(A(s), M_{≤ 1}) ds`.
+
+## Implementation notes
+
+The lower bound does not apply to linear fields: a linear field is determined by its values on
+matrices of rank at most one (`linearMap_ext_of_rank_le_one` in
+`LeanDLRA/Matrix/LowRankDistance.lean`).
 -/
 
 open Set MeasureTheory
@@ -194,35 +198,6 @@ theorem norm_sub_affine_le_integral_distLR {F : ℝ → Matrix m n ℝ → Matri
   rwa [hint] at key
 
 end Upper
-
-/-! ### Linear fields are determined by rank-one evaluations -/
-
-section Linear
-
-variable {m n : Type*} [Finite m] [Fintype n]
-
-/-- Two linear maps on real matrices that agree on all matrices of rank at most one are equal:
-the matrices `eᵢ eⱼᵀ` span the space. Hence a linear field is determined by its restriction to
-`M_{≤ 1}`, and there is no pair of distinct linear fields with the same low-rank information. -/
-theorem linearMap_ext_of_rank_le_one {V : Type*} [AddCommGroup V] [Module ℝ V]
-    {f g : Matrix m n ℝ →ₗ[ℝ] V} (h : ∀ Z : Matrix m n ℝ, Z.rank ≤ 1 → f Z = g Z) : f = g := by
-  classical
-  apply Matrix.ext_linearMap
-  intro i j
-  refine LinearMap.ext fun c => ?_
-  change f (Matrix.single i j c) = g (Matrix.single i j c)
-  refine h _ ?_
-  have e : Matrix.single i j c = Matrix.vecMulVec (Pi.single i c) (Pi.single j (1 : ℝ)) := by
-    ext a b
-    rcases eq_or_ne a i with rfl | ha <;> rcases eq_or_ne b j with rfl | hb
-    · simp [Matrix.vecMulVec_apply]
-    · simp [Matrix.vecMulVec_apply, hb, hb.symm]
-    · simp [Matrix.vecMulVec_apply, ha, ha.symm]
-    · simp [Matrix.vecMulVec_apply, ha, ha.symm]
-  rw [e]
-  exact Matrix.rank_vecMulVec_le _ _
-
-end Linear
 
 end LeanDLRA.InformationLowerBound
 

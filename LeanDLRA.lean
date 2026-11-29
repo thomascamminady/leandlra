@@ -134,6 +134,7 @@ import LeanDLRA.Matrix.Interpolation
 import LeanDLRA.Matrix.LowRankDistance
 import LeanDLRA.Matrix.LowRankDistanceFlow
 import LeanDLRA.Matrix.Orthonormal
+import LeanDLRA.Matrix.PosSemidef
 import LeanDLRA.Matrix.Projectors
 import LeanDLRA.Randomized.CrossInterpolation
 import LeanDLRA.Randomized.DRSVDRun

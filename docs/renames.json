@@ -273,5 +273,21 @@
   "LeanDLRA.MatrixParallelBUG.exists_compl_capture": "LeanDLRA.exists_orthonormal_capture_compl_fin",
   "LeanDLRA.IsBUGStep.local_error_of_tucker": "LeanDLRA.IsBUGStep.local_error",
   "LeanDLRA.Exactness.list_prod_apply_eq_self": "LeanDLRA.listProd_apply_eq_self",
-  "LeanDLRA.norm_sub_apply_le_of_absorbs": "LeanDLRA.norm_sub_apply_le_of_le"
+  "LeanDLRA.norm_sub_apply_le_of_absorbs": "LeanDLRA.norm_sub_apply_le_of_le",
+  "LeanDLRA.LoewnerRank.inner_transpose_mul_self_nonneg": "LeanDLRA.inner_transpose_mul_self_nonneg",
+  "LeanDLRA.KalmanBucy.inner_mul_posSemidef_nonneg": "LeanDLRA.inner_mul_posSemidef_nonneg",
+  "LeanDLRA.KalmanBucy.inner_posSemidef_mul_nonneg": "LeanDLRA.inner_posSemidef_mul_nonneg",
+  "LeanDLRA.StackedTruncation.posSemidef_one_sub_mul_transpose": "LeanDLRA.posSemidef_one_sub_mul_transpose",
+  "LeanDLRA.PlainCommutingRank.isUnit_smul_one_add_smul_of_posSemidef": "LeanDLRA.isUnit_smul_one_add_smul_of_posSemidef",
+  "LeanDLRA.PlainCommutingRank.mul_mulVec_transpose_mulVec_eq_zero": "LeanDLRA.mul_mulVec_transpose_mulVec_eq_zero",
+  "LeanDLRA.PlainCommutingRank.range_mulVecLin_add_smul_le": "LeanDLRA.range_mulVecLin_add_smul_le",
+  "LeanDLRA.PlainCommutingRank.ker_inf_le_ker_mulVecLin_add_smul": "LeanDLRA.ker_inf_le_ker_mulVecLin_add_smul",
+  "LeanDLRA.PlainCommutingRank.epsRank_diagonal_le_add_card": "LeanDLRA.epsRank_diagonal_le_add_card",
+  "LeanDLRA.PlainTruncationRank.epsRank_eq_one_of_norm_sub_le": "LeanDLRA.epsRank_eq_one_of_norm_sub_le",
+  "LeanDLRA.InformationLowerBound.linearMap_ext_of_rank_le_one": "LeanDLRA.linearMap_ext_of_rank_le_one",
+  "LeanDLRA.InformationLowerBoundGeneral.norm_mul_mul_transpose_of_orthonormal": "LeanDLRA.norm_mul_mul_transpose_of_orthonormal",
+  "LeanDLRA.InformationLowerBoundGeneral.le_distLR_mul_diagonal_mul_transpose": "LeanDLRA.le_distLR_mul_diagonal_mul_transpose",
+  "LeanDLRA.InformationLowerBoundGeneral.rank_mul_diagonal_mul_transpose_lt": "LeanDLRA.rank_mul_diagonal_mul_transpose_lt",
+  "LeanDLRA.InformationLowerBoundGeneral.norm_diagonal_ite_eq": "LeanDLRA.norm_diagonal_ite_eq",
+  "LeanDLRA.RankInformationUpperBound.norm_sub_le_distLR_add_two_mul": "LeanDLRA.norm_sub_le_distLR_add_two_mul"
 }

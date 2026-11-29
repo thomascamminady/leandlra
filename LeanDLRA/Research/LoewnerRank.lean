@@ -1,4 +1,5 @@
 import LeanDLRA.Matrix.LowRankDistance
+import LeanDLRA.Matrix.PosSemidef
 
 /-!
 # Ranks of truncated backward Euler runs through the Loewner order
@@ -36,31 +37,6 @@ open Matrix
 namespace LeanDLRA.LoewnerRank
 
 variable {n : Type*} [Fintype n]
-
-/-! ### The Frobenius inner product of positive semidefinite matrices -/
-
-/-- The Frobenius inner product of a Gram matrix `NᵀN` and a positive semidefinite matrix is
-nonnegative. -/
-theorem inner_transpose_mul_self_nonneg {k : Type*} [Fintype k] (N : Matrix k n ℝ)
-    {B : Matrix n n ℝ} (hB : B.PosSemidef) : 0 ≤ ⟪Nᵀ * N, B⟫ := by
-  have h := (hB.mul_mul_conjTranspose_same N).trace_nonneg
-  rw [Frobenius.inner_mul_left, Matrix.transpose_transpose, Frobenius.inner_eq_trace,
-    Matrix.trace_mul_comm]
-  simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using h
-
-/-- `⟪B Z, Z⟫ ≥ 0` for positive semidefinite `B`. -/
-theorem inner_mul_self_nonneg_of_posSemidef {k : Type*} [Fintype k] {B : Matrix n n ℝ}
-    (hB : B.PosSemidef) (Z : Matrix n k ℝ) : 0 ≤ ⟪B * Z, Z⟫ := by
-  have h := inner_transpose_mul_self_nonneg Zᵀ hB
-  rw [Matrix.transpose_transpose, real_inner_comm] at h
-  rwa [Frobenius.inner_mul_right]
-
-/-- `⟪Z B, Z⟫ ≥ 0` for positive semidefinite `B`. -/
-theorem inner_self_mul_nonneg_of_posSemidef {k : Type*} [Fintype k] {B : Matrix n n ℝ}
-    (hB : B.PosSemidef) (Z : Matrix k n ℝ) : 0 ≤ ⟪Z * B, Z⟫ := by
-  have h := inner_transpose_mul_self_nonneg Z hB
-  rw [real_inner_comm] at h
-  rwa [Frobenius.inner_mul_left]
 
 /-! ### Monotonicity of the low-rank distance in the Loewner order -/
 
@@ -106,12 +82,9 @@ theorem exists_posSemidef_rank_le_norm_sub_le {X Y : Matrix n n ℝ} (hY : Y.Pos
     abel
   have hNV : (M - U * (Uᵀ * M)) * V = 0 := by
     rw [Matrix.sub_mul, Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc U, hUM, sub_self]
-  have hZpsd : ((Uᵀ * M)ᵀ * (Uᵀ * M)).PosSemidef := by
-    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.posSemidef_conjTranspose_mul_self (Uᵀ * M)
-  have hSpsd : ((M - U * (Uᵀ * M))ᵀ * (M - U * (Uᵀ * M))).PosSemidef := by
-    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.posSemidef_conjTranspose_mul_self (M - U * (Uᵀ * M))
+  have hZpsd : ((Uᵀ * M)ᵀ * (Uᵀ * M)).PosSemidef := posSemidef_transpose_mul_self _
+  have hSpsd : ((M - U * (Uᵀ * M))ᵀ * (M - U * (Uᵀ * M))).PosSemidef :=
+    posSemidef_transpose_mul_self _
   refine ⟨(Uᵀ * M)ᵀ * (Uᵀ * M), hZpsd, by rw [← hNN]; exact hSpsd,
     (Matrix.rank_mul_le_right _ _).trans
       ((Uᵀ * M).rank_le_card_height.trans (by simp)), ?_⟩
@@ -176,11 +149,11 @@ theorem mul_norm_le_of_add_smul_lyapunov [DecidableEq n] {P X G : Matrix n n ℝ
     (hP : (P - c • (1 : Matrix n n ℝ)).PosSemidef) (hh : 0 ≤ h)
     (hX : X + h • (P * X + X * P) = G) : (1 + 2 * h * c) * ‖X‖ ≤ ‖G‖ := by
   have h1 : 0 ≤ ⟪P * X, X⟫ - c * ‖X‖ ^ 2 := by
-    have := inner_mul_self_nonneg_of_posSemidef hP X
+    have := inner_posSemidef_mul_nonneg hP X
     rwa [Matrix.sub_mul, Matrix.smul_mul, Matrix.one_mul, inner_sub_left, real_inner_smul_left,
       real_inner_self_eq_norm_sq] at this
   have h2 : 0 ≤ ⟪X * P, X⟫ - c * ‖X‖ ^ 2 := by
-    have := inner_self_mul_nonneg_of_posSemidef hP X
+    have := inner_mul_posSemidef_nonneg hP X
     rwa [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, inner_sub_left, real_inner_smul_left,
       real_inner_self_eq_norm_sq] at this
   have h3 : ⟪G, X⟫ = ‖X‖ ^ 2 + h * (⟪P * X, X⟫ + ⟪X * P, X⟫) := by

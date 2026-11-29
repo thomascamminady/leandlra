@@ -52,20 +52,11 @@ namespace LeanDLRA.PlainTruncationRank
 
 open LeanDLRA.EckartYoung
 
-/-! ### `θ`-rank one; the backward Euler step with `P = Q = 1/2` -/
+/-! ### The backward Euler step with `P = Q = 1/2` -/
 
 section Tools
 
 variable {m n : Type*} [Fintype m] [Fintype n]
-
-/-- If a matrix of rank at most one is within `θ` of `X` and `θ < ‖X‖`, the `θ`-rank of `X`
-is one. -/
-theorem epsRank_eq_one_of_norm_sub_le {X W : Matrix m n ℝ} {θ : ℝ} (hθ : 0 ≤ θ)
-    (hW : W.rank ≤ 1) (h : ‖X - W‖ ≤ θ) (hX : θ < ‖X‖) : epsRank θ X = 1 := by
-  refine le_antisymm (epsRank_le_of_norm_sub_le hW h) ?_
-  by_contra hlt
-  have h0 : epsRank θ X = 0 := by omega
-  exact absurd ((epsRank_eq_zero_iff hθ).mp h0) (not_le.mpr hX)
 
 /-- A backward Euler step of the Sylvester equation with `P = Q = 1/2`. -/
 theorem add_smul_half_sylvester [DecidableEq n] {h : ℝ} {X X' F : Matrix n n ℝ}

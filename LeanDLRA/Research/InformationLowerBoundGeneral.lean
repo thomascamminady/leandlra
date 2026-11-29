@@ -30,10 +30,11 @@ time; it is not of the size `L ∫ dist`. The weight `e^{-μ (T - s)}` is not th
 `e^{ℓ (T - s)}`, `ℓ = L - μ`, of the usual upper bounds for one-sided Lipschitz fields (the two
 differ by the factor `e^{L (T - s)}`), so this lower bound is not shown to match an upper bound.
 
+The distance of the embedded diagonal matrices `U diag(d) Vᵀ` to `M_{≤ r}` is bounded below by
+`le_distLR_mul_diagonal_mul_transpose` in `LeanDLRA/Matrix/LowRankDistance.lean`.
+
 ## Main results
 
-* `InformationLowerBoundGeneral.le_distLR_mul_diagonal_mul_transpose`: the distance of
-  `U diag(d) Vᵀ` to `M_{≤ r}` is at least `min |dᵢ|` when `r` is below the number of columns.
 * `InformationLowerBoundGeneralExample.distLR_frameSol`, `odeSolution_frameSol`,
   `norm_frameSol_sub_eq_two_mul_integral`, `mul_integral_distLR_le_max_error`: the pair.
 * `InformationLowerBoundGeneral.exists_lowRank_information_pair`: the pair exists for every size
@@ -46,71 +47,11 @@ differ by the factor `e^{L (T - s)}`), so this lower bound is not shown to match
 open Set MeasureTheory
 open scoped RealInnerProductSpace Matrix LeanDLRA.Frobenius
 
-namespace LeanDLRA.InformationLowerBoundGeneral
-
-section Frames
-
-variable {m n ι : Type*} [Fintype m] [Fintype n] [Fintype ι] [DecidableEq ι]
-  {U : Matrix m ι ℝ} {V : Matrix n ι ℝ}
-
-/-- With orthonormal columns in `U` and `V`, `‖U M Vᵀ‖ = ‖M‖`. -/
-theorem norm_mul_mul_transpose_of_orthonormal (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
-    (M : Matrix ι ι ℝ) : ‖U * M * Vᵀ‖ = ‖M‖ := by
-  rw [Matrix.mul_assoc, Frobenius.norm_mul_of_orthonormal hU,
-    Frobenius.norm_mul_transpose_of_orthonormal hV]
-
-/-- **Distance of an embedded diagonal matrix.** If `U`, `V` have orthonormal columns,
-`|dᵢ| ≥ c ≥ 0` for all `i` and `r` is less than the number of columns, then
-`dist(U diag(d) Vᵀ, M_{≤ r}) ≥ c`. The compression `X ↦ Uᵀ X V` does not raise the norm or the
-rank and maps `U diag(d) Vᵀ` to `diag(d)`. -/
-theorem le_distLR_mul_diagonal_mul_transpose (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
-    {d : ι → ℝ} {c : ℝ} (hc : 0 ≤ c) (hd : ∀ i, c ≤ |d i|) {r : ℕ}
-    (hr : r < Fintype.card ι) :
-    c ≤ distLR r (U * Matrix.diagonal d * Vᵀ) := by
-  rw [le_distLR_iff]
-  intro Z hZ
-  have h1 : c ≤ distLR r (Matrix.diagonal d) := le_distLR_diagonal hc hd hr
-  have hZ' : (Uᵀ * Z * V).rank ≤ r :=
-    (Matrix.rank_mul_le_left _ _).trans ((Matrix.rank_mul_le_right _ _).trans hZ)
-  have h2 : distLR r (Matrix.diagonal d) ≤ ‖Matrix.diagonal d - Uᵀ * Z * V‖ :=
-    distLR_le_norm_sub hZ'
-  have hD : Uᵀ * (U * Matrix.diagonal d * Vᵀ) * V = Matrix.diagonal d := by
-    rw [show Uᵀ * (U * Matrix.diagonal d * Vᵀ) * V = (Uᵀ * U) * Matrix.diagonal d * (Vᵀ * V) by
-      simp only [Matrix.mul_assoc], hU, hV, Matrix.one_mul, Matrix.mul_one]
-  have e : Matrix.diagonal d - Uᵀ * Z * V = Uᵀ * (U * Matrix.diagonal d * Vᵀ - Z) * V := by
-    rw [Matrix.mul_sub, Matrix.sub_mul, hD]
-  have h3 : ‖Uᵀ * (U * Matrix.diagonal d * Vᵀ - Z) * V‖ ≤ ‖U * Matrix.diagonal d * Vᵀ - Z‖ :=
-    (norm_mul_le_of_orthonormal hV _).trans (norm_transpose_mul_le hU _)
-  rw [e] at h2
-  linarith
-
-omit [Fintype m] in
-/-- An embedded diagonal matrix with a zero entry has rank less than the number of columns. -/
-theorem rank_mul_diagonal_mul_transpose_lt (U : Matrix m ι ℝ) (V : Matrix n ι ℝ) {d : ι → ℝ}
-    {i : ι} (hi : d i = 0) : (U * Matrix.diagonal d * Vᵀ).rank < Fintype.card ι := by
-  classical
-  calc (U * Matrix.diagonal d * Vᵀ).rank ≤ (Matrix.diagonal d).rank :=
-        (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
-    _ = Fintype.card {j // d j ≠ 0} := Matrix.rank_diagonal d
-    _ < Fintype.card ι := Fintype.card_subtype_lt (x := i) (by simp [hi])
-
-/-- The Frobenius norm of a diagonal matrix with one entry `1` and zeros elsewhere is `1`. -/
-theorem norm_diagonal_ite_eq (j : ι) :
-    ‖(Matrix.diagonal fun i => if i = j then (1 : ℝ) else 0)‖ = 1 := by
-  rw [Frobenius.norm_def]
-  have h : ∑ i, ∑ l, (Matrix.diagonal (fun i => if i = j then (1 : ℝ) else 0)) i l ^ 2 = 1 := by
-    simp [Matrix.diagonal_apply]
-  rw [h, Real.sqrt_one]
-
-end Frames
-
-end LeanDLRA.InformationLowerBoundGeneral
-
 /-! ### The pair of fields -/
 
 namespace LeanDLRA.InformationLowerBoundGeneralExample
 
-open LeanDLRA.InformationLowerBound LeanDLRA.InformationLowerBoundGeneral
+open LeanDLRA.InformationLowerBound
 
 variable {m n : Type*} {k : ℕ}
 

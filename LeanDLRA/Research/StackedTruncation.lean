@@ -15,8 +15,9 @@ the block of a symmetric matrix is at most `1/√2` times the norm of the whole
 
 *Stacked-factor truncation* replaces the step `Ŵ = [L̂; R̂]` by `W = Ŵ Z` with `Z Zᵀ ⪯ 1` (for
 instance the orthogonal projector onto leading eigenvectors of the small Gram matrix
-`ŴᵀŴ = L̂ᵀL̂ + R̂ᵀR̂`, `posSemidef_one_sub_mul_transpose`); the truncated singular value
-decomposition of `L̂ R̂ᵀ` is in general not of this form. It only removes a positive semidefinite
+`ŴᵀŴ = L̂ᵀL̂ + R̂ᵀR̂`, `posSemidef_one_sub_mul_transpose` in
+`LeanDLRA/Matrix/PosSemidef.lean`); the truncated singular value decomposition of `L̂ R̂ᵀ` is
+in general not of this form. It only removes a positive semidefinite
 part of `Ŵ Ŵᵀ` (`posSemidef_mul_transpose_sub_mul_transpose`). Therefore the computed iterates
 stay below the untruncated lifted run `𝒳_j` in the Loewner order, and
 
@@ -135,19 +136,6 @@ section Truncation
 
 variable {ι : Type*} [Fintype k]
 
-/-- An orthogonal projector `Z Zᵀ` (`Z` with orthonormal columns) satisfies `Z Zᵀ ⪯ 1`. -/
-theorem posSemidef_one_sub_mul_transpose [DecidableEq k] {r : Type*} [Fintype r]
-    [DecidableEq r] {Z : Matrix k r ℝ} (hZ : Zᵀ * Z = 1) : (1 - Z * Zᵀ).PosSemidef := by
-  have hidem : Z * Zᵀ * (Z * Zᵀ) = Z * Zᵀ := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Zᵀ, hZ, Matrix.one_mul]
-  have e : (1 - Z * Zᵀ) = (1 - Z * Zᵀ)ᴴ * (1 - Z * Zᵀ) := by
-    rw [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.transpose_sub,
-      Matrix.transpose_one, Matrix.transpose_mul, Matrix.transpose_transpose]
-    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hidem]
-    abel
-  rw [e]
-  exact Matrix.posSemidef_conjTranspose_mul_self _
-
 /-- Stacked-factor truncation `W = Ŵ Z` with `Z Zᵀ ⪯ 1` removes a positive semidefinite part of
 `Ŵ Ŵᵀ`. -/
 theorem posSemidef_mul_transpose_sub_mul_transpose [DecidableEq k] (W : Matrix ι k ℝ)
@@ -198,12 +186,8 @@ theorem rank_le_epsRank_of_stacked_sylvester_run (hP : P.PosSemidef) (hQ : Q.Pos
         + (X (j + 1)).toBlocks₁₂ * Q) = (X j).toBlocks₁₂ + h • (Wf.toRows₁ * Wf.toRows₂ᵀ) ∧
       ((W (j + 1)).toRows₁ * (W (j + 1)).toRows₂ᵀ).rank ≤ epsRank θ (X (j + 1)) ∧
       (X (j + 1) - W (j + 1) * (W (j + 1))ᵀ).PosSemidef := by
-  have hpsd : ∀ V : Matrix (m ⊕ n) k ℝ, (V * Vᵀ).PosSemidef := fun V => by
-    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.posSemidef_self_mul_conjTranspose V
-  have hF : (Wf * Wfᵀ).PosSemidef := by
-    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.posSemidef_self_mul_conjTranspose Wf
+  have hpsd : ∀ V : Matrix (m ⊕ n) k ℝ, (V * Vᵀ).PosSemidef := posSemidef_mul_transpose_self
+  have hF : (Wf * Wfᵀ).PosSemidef := posSemidef_mul_transpose_self Wf
   have hrun := LoewnerRank.rank_le_epsRank_of_truncated_lyapunov_run
     (posSemidef_fromBlocks_diag hP hQ) hF hh hθ (X := X) (Y := fun j => W j * (W j)ᵀ)
     (Yh := fun j => Wh j * (Wh j)ᵀ) hX hWh (hpsd _) hX0 (fun j _ => hpsd _)

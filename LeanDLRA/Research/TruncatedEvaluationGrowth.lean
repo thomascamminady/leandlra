@@ -206,7 +206,7 @@ example : ‖growState 1 - growSol 1‖ ≤
     (fun t _ => (hasDerivAt_growState t).hasDerivWithinAt)
     (fun t _ => by rw [sub_self, norm_zero])
     (fun t _ Y hY => by
-      have h := RankInformationUpperBound.norm_sub_le_distLR_add_two_mul (A := Y)
+      have h := LeanDLRA.norm_sub_le_distLR_add_two_mul (A := Y)
         (norm_growEval_sub_growState t)
       rwa [distLR_eq_zero_of_rank_le hY, zero_add] at h) zero_le_one
 

@@ -19,7 +19,7 @@ normal at `Y t` at every time.
 
 A state of rank `k ≥ r` whose result is truncated to rank `r` (buffer modes) has the error
 `dist(A(t), M_{≤ r})` plus twice the error of the state of rank `k`
-(`RankInformationUpperBound.norm_sub_le_distLR_add_two_mul`); with the quasi-optimality bound of
+(`norm_sub_le_distLR_add_two_mul`); with the quasi-optimality bound of
 `LeanDLRA/DLRA/QuasiOptimalityNormal.lean` for the rank `k` this is a bound in which the
 singular value and the distance of the rank `k` take the place of those of the rank `r`.
 
@@ -57,7 +57,7 @@ theorem norm_sub_le_distLR_add_two_mul_of_isDLRASolution {k r : ℕ}
     ‖W - A t‖ ≤ distLR r (A t) + 2 * (‖X t - A t‖ +
       Real.exp ((L + μ / ρ + μ / ((1 - θ) * ρ)) * (t - a)) *
         (δ + (L + μ / ((1 - θ) * ρ)) * ∫ s in a..t, ‖X s - A s‖)) := by
-  have h1 := RankInformationUpperBound.norm_sub_le_distLR_add_two_mul (A := A t) hW
+  have h1 := norm_sub_le_distLR_add_two_mul (A := A t) hW
   have h2 := hY.norm_sub_le_integral_of_margin_lt_one hρ hL hF hA hμ hXc hX hXr hσ hopt hθ hd hδ
     t ht
   have h3 : ‖Y t - A t‖ ≤ ‖Y t - X t‖ + ‖X t - A t‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
