@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit 4b2bb3a (2026-11-30). A theorem is quoted from its
+files and were compared with them at commit cc17c4c (2026-11-30). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -3664,7 +3664,7 @@ give new bases `U₁` and `V₁`; then a Galerkin differential equation for `S` 
 
 ### 5.1 The step
 
-`MatrixBUG.IsStep` in [`LeanDLRA/Integrators/Matrix/BUG.lean`, lines 372–393](../LeanDLRA/Integrators/Matrix/BUG.lean#L372-L393):
+`MatrixBUG.IsStep` in [`LeanDLRA/Integrators/Matrix/BUG.lean`, lines 357–378](../LeanDLRA/Integrators/Matrix/BUG.lean#L357-L378):
 
 ```lean
 structure IsStep (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (t₀ t₁ : ℝ) (U₀ : Matrix m (Fin r) ℝ)
@@ -4497,7 +4497,7 @@ The projector-splitting integrator of [LubichOseledets2014], also called the KSL
 performs the K-step, then an S-step backward in time, then the L-step, each starting from the
 result of the one before.
 
-`MatrixKSL.IsStep` in [`LeanDLRA/Integrators/Matrix/ProjectorSplitting.lean`, lines 318–333](../LeanDLRA/Integrators/Matrix/ProjectorSplitting.lean#L318-L333):
+`MatrixKSL.IsStep` in [`LeanDLRA/Integrators/Matrix/ProjectorSplitting.lean`, lines 292–307](../LeanDLRA/Integrators/Matrix/ProjectorSplitting.lean#L292-L307):
 
 ```lean
 structure IsStep (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (t₀ t₁ : ℝ) (U₀ : Matrix m r ℝ)
@@ -4585,7 +4585,7 @@ to step.
 
 **Fixed rank.**
 
-`MatrixParallelBUG.IsStep` in [`LeanDLRA/Integrators/Matrix/ParallelBUG.lean`, lines 233–256](../LeanDLRA/Integrators/Matrix/ParallelBUG.lean#L233-L256):
+`MatrixParallelBUG.IsStep` in [`LeanDLRA/Integrators/Matrix/ParallelBUG.lean`, lines 234–257](../LeanDLRA/Integrators/Matrix/ParallelBUG.lean#L234-L257):
 
 ```lean
 structure IsStep (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (t₀ t₁ : ℝ) (U₀ : Matrix m r ℝ)
@@ -4688,7 +4688,7 @@ theorems of sections 5.2 and 6.1.
 
 **Truncation tolerance, variable rank.**
 
-`MatrixParallelBUG.global_error_paper` in [`LeanDLRA/Integrators/Matrix/ParallelBUG.lean`, lines 510–530](../LeanDLRA/Integrators/Matrix/ParallelBUG.lean#L510-L530):
+`MatrixParallelBUG.global_error_paper` in [`LeanDLRA/Integrators/Matrix/ParallelBUG.lean`, lines 505–525](../LeanDLRA/Integrators/Matrix/ParallelBUG.lean#L505-L525):
 
 ```lean
 theorem global_error_paper {rk sU sV : ℕ → ℕ} {F : ℝ → Matrix m n ℝ → Matrix m n ℝ}
@@ -4798,7 +4798,7 @@ Source: [CerutiKuschLubich2024, §3 and Thm. 4.1].
 
 ### 6.3 The rank-adaptive BUG integrator
 
-`MatrixBUG.IsRankAdaptiveStep` in [`LeanDLRA/Integrators/Matrix/BUG.lean`, lines 682–709](../LeanDLRA/Integrators/Matrix/BUG.lean#L682-L709):
+`MatrixBUG.IsRankAdaptiveStep` in [`LeanDLRA/Integrators/Matrix/BUG.lean`, lines 667–694](../LeanDLRA/Integrators/Matrix/BUG.lean#L667-L694):
 
 ```lean
 structure IsRankAdaptiveStep (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (ϑ : ℝ) (t₀ t₁ : ℝ)
@@ -4831,7 +4831,7 @@ structure IsRankAdaptiveStep (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (ϑ
   trunc : ‖Y₁ - Ua * Sa t₁ * Vaᵀ‖ ≤ ϑ
 ```
 
-`MatrixBUG.rankAdaptive_global_error_le` in [`LeanDLRA/Integrators/Matrix/BUG.lean`, lines 860–877](../LeanDLRA/Integrators/Matrix/BUG.lean#L860-L877):
+`MatrixBUG.rankAdaptive_global_error_le` in [`LeanDLRA/Integrators/Matrix/BUG.lean`, lines 845–862](../LeanDLRA/Integrators/Matrix/BUG.lean#L845-L862):
 
 ```lean
 theorem rankAdaptive_global_error_le (hF : IsLipschitzField F L) (hL : 0 ≤ L)

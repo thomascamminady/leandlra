@@ -8,7 +8,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | Module | Content | Theorems | Sources |
 |---|---|---:|---|
 | [`Foundations/AprioriExistence`](../../LeanDLRA/Foundations/AprioriExistence.lean) | Existence of solutions from an a priori bound | 4 |  |
-| [`Foundations/ConjugatedField`](../../LeanDLRA/Foundations/ConjugatedField.lean) | Fields conjugated by continuous linear maps | 5 |  |
+| [`Foundations/ConjugatedField`](../../LeanDLRA/Foundations/ConjugatedField.lean) | Fields conjugated by continuous linear maps | 6 |  |
 | [`Foundations/Existence`](../../LeanDLRA/Foundations/Existence.lean) | Global existence of solutions under the standing DLRA assumptions | 20 |  |
 | [`Foundations/Galerkin`](../../LeanDLRA/Foundations/Galerkin.lean) | Galerkin ODEs `y' = P F(t, y)` | 51 |  |
 | [`Foundations/Gronwall`](../../LeanDLRA/Foundations/Gronwall.lean) | Discrete Grönwall inequalities and Lady Windermere's fan | 13 |  |
@@ -124,7 +124,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Integrators/KStep`](../../LeanDLRA/Integrators/KStep.lean) | The K-step capture lemma | 9 |  |
 | [`Integrators/Matrix/AdaptiveBUGRun`](../../LeanDLRA/Integrators/Matrix/AdaptiveBUGRun.lean) | Runs of the rank-adaptive BUG integrator with truncation by a tolerance | 6 |  |
 | [`Integrators/Matrix/AdaptiveBUGStep`](../../LeanDLRA/Integrators/Matrix/AdaptiveBUGStep.lean) | The augmented BUG step as step relations: truncation by a tolerance or to a fixed rank | 36 |  |
-| [`Integrators/Matrix/BUG`](../../LeanDLRA/Integrators/Matrix/BUG.lean) | The BUG integrator for matrices, at the level of the factors | 58 |  |
+| [`Integrators/Matrix/BUG`](../../LeanDLRA/Integrators/Matrix/BUG.lean) | The BUG integrator for matrices, at the level of the factors | 57 |  |
 | [`Integrators/Matrix/BUGAdaptiveQuasiOptimality`](../../LeanDLRA/Integrators/Matrix/BUGAdaptiveQuasiOptimality.lean) | An error certificate for rank-adaptive BUG runs with the tail seen from the old reference | 31 |  |
 | [`Integrators/Matrix/BUGHybridQuasiOptimality`](../../LeanDLRA/Integrators/Matrix/BUGHybridQuasiOptimality.lean) | Error certificates that are robust and quasi-optimal for runs with changing rank | 12 |  |
 | [`Integrators/Matrix/BUGQuasiOptimality`](../../LeanDLRA/Integrators/Matrix/BUGQuasiOptimality.lean) | Quasi-optimality of the BUG integrator for given data | 34 |  |
@@ -146,14 +146,14 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Integrators/Matrix/KSLRun`](../../LeanDLRA/Integrators/Matrix/KSLRun.lean) | Runs of the matrix projector-splitting integrator: existence and error bound | 11 |  |
 | [`Integrators/Matrix/KSLStep`](../../LeanDLRA/Integrators/Matrix/KSLStep.lean) | The matrix projector-splitting step as a step relation | 18 |  |
 | [`Integrators/Matrix/LinearFieldExample`](../../LeanDLRA/Integrators/Matrix/LinearFieldExample.lean) | A concrete instance of the linear test field | 11 |  |
-| [`Integrators/Matrix/ParallelBUG`](../../LeanDLRA/Integrators/Matrix/ParallelBUG.lean) | The parallel BUG integrator for matrices | 48 |  |
+| [`Integrators/Matrix/ParallelBUG`](../../LeanDLRA/Integrators/Matrix/ParallelBUG.lean) | The parallel BUG integrator for matrices | 47 |  |
 | [`Integrators/Matrix/ParallelBUGRun`](../../LeanDLRA/Integrators/Matrix/ParallelBUGRun.lean) | Runs of the fixed-rank parallel BUG integrator: existence and error bound | 10 | [2304.05660](https://arxiv.org/abs/2304.05660) |
 | [`Integrators/Matrix/ParallelBUGStep`](../../LeanDLRA/Integrators/Matrix/ParallelBUGStep.lean) | The fixed-rank parallel BUG step as a step relation | 20 | [2304.05660](https://arxiv.org/abs/2304.05660) |
 | [`Integrators/Matrix/ParallelBUGTolRun`](../../LeanDLRA/Integrators/Matrix/ParallelBUGTolRun.lean) | The parallel rank-adaptive BUG integrator: step relation, runs and error bound | 16 | [2304.05660](https://arxiv.org/abs/2304.05660) |
 | [`Integrators/Matrix/ProjectedEuler`](../../LeanDLRA/Integrators/Matrix/ProjectedEuler.lean) | The projected Euler method for matrices | 18 |  |
 | [`Integrators/Matrix/ProjectedRK`](../../LeanDLRA/Integrators/Matrix/ProjectedRK.lean) | Projected Runge–Kutta methods for matrices: runs and global error | 12 |  |
-| [`Integrators/Matrix/ProjectorSplitting`](../../LeanDLRA/Integrators/Matrix/ProjectorSplitting.lean) | The projector-splitting (KSL) integrator for matrices | 30 |  |
-| [`Integrators/Matrix/Symmetry`](../../LeanDLRA/Integrators/Matrix/Symmetry.lean) | Preservation of symmetry and skew-symmetry by the BUG integrator | 44 |  |
+| [`Integrators/Matrix/ProjectorSplitting`](../../LeanDLRA/Integrators/Matrix/ProjectorSplitting.lean) | The projector-splitting (KSL) integrator for matrices | 28 |  |
+| [`Integrators/Matrix/Symmetry`](../../LeanDLRA/Integrators/Matrix/Symmetry.lean) | Preservation of symmetry and skew-symmetry by the BUG integrator | 40 |  |
 | [`Integrators/Matrix/TruncBUGRun`](../../LeanDLRA/Integrators/Matrix/TruncBUGRun.lean) | Runs of the augmented BUG integrator with truncation to a fixed rank | 8 |  |
 | [`Integrators/Method`](../../LeanDLRA/Integrators/Method.lean) | Step methods: existence of a run and error bound from four properties of one step | 9 |  |
 | [`Integrators/MethodGrid`](../../LeanDLRA/Integrators/MethodGrid.lean) | Tube-local methods on general grids | 3 |  |
