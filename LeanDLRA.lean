@@ -146,6 +146,7 @@ import LeanDLRA.Research.DynamicRecompression
 import LeanDLRA.Research.ExplicitMidpointCapture
 import LeanDLRA.Research.ExplicitMidpointGalerkin
 import LeanDLRA.Research.ExplicitMidpointRun
+import LeanDLRA.Research.ExponentialSumRank
 import LeanDLRA.Research.FederatedConvexThreshold
 import LeanDLRA.Research.FederatedDescentThreshold
 import LeanDLRA.Research.FederatedManySteps
@@ -176,7 +177,9 @@ import LeanDLRA.Research.InformationLowerBoundGeneral
 import LeanDLRA.Research.IntegratorErrorOrder
 import LeanDLRA.Research.LoewnerRank
 import LeanDLRA.Research.ObliqueProjectorLowerBound
+import LeanDLRA.Research.ObliqueProjectorRankLowerBound
 import LeanDLRA.Research.PerturbedSylvester
+import LeanDLRA.Research.PlainCommutingRank
 import LeanDLRA.Research.PlainTruncationRank
 import LeanDLRA.Research.RankInformationUpperBound
 import LeanDLRA.Research.RankOneGalerkinBarrier
@@ -195,6 +198,7 @@ import LeanDLRA.Research.StiffOrderReduction
 import LeanDLRA.Research.StiffVelocityVariation
 import LeanDLRA.Research.SylvesterFlows
 import LeanDLRA.Research.SylvesterGlobal
+import LeanDLRA.Research.TurningFrameUpperBound
 import LeanDLRA.Research.TwoSidedLeak
 import LeanDLRA.Research.TwoSidedPadded
 import LeanDLRA.Stability.Conservation
