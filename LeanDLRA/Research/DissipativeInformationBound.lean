@@ -1,5 +1,5 @@
-import LeanDLRA.Analysis.GronwallInner
 import LeanDLRA.Research.InformationLowerBound
+import LeanDLRA.Foundations.OneSidedComparison
 
 /-!
 # Upper bounds with the one-sided rate for fields known on low-rank matrices
@@ -24,6 +24,22 @@ the same start differ by at most `∫₀ᵀ e^{ℓ(T-s)} c dist(A(s), M_{≤ k})
 one of them has at most this error. Existence of solutions is assumed, and no such method is
 constructed here: the theorems are bounds for two given solutions.
 
+The bounds for solutions and curves in this file are cases of one comparison theorem with the
+one-sided rate, `LeanDLRA.norm_sub_le_exp_mul_add_integral_of_oneSided` in
+`LeanDLRA/Foundations/OneSidedComparison.lean`: two one-sided Lipschitz fields whose values differ
+by at most `a ‖A₁ - A₂‖ + d(t)` at one of the two current states. The comparison theorem has no
+sign condition; the bounds below need none on `c` or `η`, and those for the class `F + μ·id`
+none on `L`. The bound for curves with a defect keeps `0 ≤ L`, which it uses to pass from
+`dist(Z, M_{≤ k})` to `dist(A, M_{≤ k})`. If both fields are one-sided Lipschitz with constant
+`ℓ`, the state may be chosen at each time, and the distance in the bound is the smaller of the
+two:
+
+    ‖A₁(T) - A₂(T)‖ ≤ e^{ℓT} ‖A₁(0) - A₂(0)‖
+        + ∫₀ᵀ e^{ℓ(T-s)} c min(dist(A₁(s), M_{≤ k}), dist(A₂(s), M_{≤ k})) ds.
+
+For `μ = 0` the first class consists of the `L`-Lipschitz fields; this is the pair bound
+`InformationPairBound.norm_sub_le_exp_mul_add_integral_min_distLR`.
+
 For a given curve `Z` with right derivatives whose velocity has the defect
 `‖Ż - F(t, Z)‖ ≤ L dist(Z, M_{≤ k}) + η` the rate is `ℓ + L`. If `F + μ·id` is `L`-Lipschitz, a
 curve `Ż = F(t, W) + μ (W - Z)` with `W` a best approximation of rank at most `k` of `Z`, if such
@@ -45,6 +61,9 @@ with the distance of the solution `A_{-L}`, which is the smaller of the two dist
 ## Main results
 
 * `DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_oneSided`: the bound.
+* `DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_min_distLR_of_oneSided`,
+  `norm_sub_le_exp_mul_add_integral_min_distLR_of_shift`: both fields one-sided Lipschitz, with
+  the smaller of the two distances.
 * `DissipativeInformationBound.norm_sub_le_two_mul_distLR_of_shift`,
   `isOneSidedLipschitzField_of_shift`, `norm_sub_le_exp_mul_add_integral_distLR_of_shift`: the
   class `F + μ·id` `L`-Lipschitz.
@@ -84,47 +103,47 @@ one-sided Lipschitz with constant `ℓ` and `‖F₁(t, Z) - F₂(t, Z)‖ ≤ c
 `‖A₁(T) - A₂(T)‖ ≤ e^{ℓT} ‖A₁(0) - A₂(0)‖ + ∫₀ᵀ e^{ℓ(T-s)} c dist(A₂(s), M_{≤ k}) ds`. -/
 theorem norm_sub_le_exp_mul_add_integral_distLR_of_oneSided
     {F₁ F₂ : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A₁ A₂ : ℝ → Matrix m n ℝ} {ℓ c T : ℝ} {k : ℕ}
-    (hF₁ : IsOneSidedLipschitzField F₁ ℓ) (hc : 0 ≤ c)
+    (hF₁ : IsOneSidedLipschitzField F₁ ℓ)
     (hdiff : ∀ t Z, ‖F₁ t Z - F₂ t Z‖ ≤ c * distLR k Z)
     (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T) :
     ‖A₁ T - A₂ T‖ ≤ Real.exp (ℓ * T) * ‖A₁ 0 - A₂ 0‖ +
       ∫ s in (0 : ℝ)..T, Real.exp (ℓ * (T - s)) * (c * distLR k (A₂ s)) := by
-  set g : ℝ → ℝ :=
-    fun s => c * distLR k (IccExtend hT ((Icc (0 : ℝ) T).domRestrict A₂) s) with hg
-  have hgc : Continuous g := continuous_const.mul
-    ((lipschitzWith_distLR k).continuous.comp hA₂.cont.domRestrict.Icc_extend')
-  have hgA : ∀ s ∈ Icc (0 : ℝ) T, g s = c * distLR k (A₂ s) := fun s hs => by
-    simp only [hg, IccExtend_of_mem _ _ hs, domRestrict_apply]
-  have hf' : ∀ x ∈ Ico (0 : ℝ) T,
-      HasDerivWithinAt (fun x : ℝ => A₁ x - A₂ x) (F₁ x (A₁ x) - F₂ x (A₂ x)) (Ici x) x :=
-    fun x hx => (hA₁.deriv x hx).sub (hA₂.deriv x hx)
-  have key := norm_le_exp_integral_mul_add_integral_exp_integral_mul_of_inner_le
-    (f := fun x : ℝ => A₁ x - A₂ x) (f' := fun x => F₁ x (A₁ x) - F₂ x (A₂ x))
-    (δ := ‖A₁ 0 - A₂ 0‖) (a := 0) (b := T) (k := fun _ => ℓ) (g := g) continuous_const hgc
-    (fun x hx => by
-      rw [hgA x (Ico_subset_Icc_self hx)]
-      exact mul_nonneg hc distLR_nonneg)
-    (hA₁.cont.sub hA₂.cont) hf' le_rfl
-    (fun x hx => by
-      rw [hgA x (Ico_subset_Icc_self hx)]
-      have e : F₁ x (A₁ x) - F₂ x (A₂ x) =
-          (F₁ x (A₁ x) - F₁ x (A₂ x)) + (F₁ x (A₂ x) - F₂ x (A₂ x)) := by abel
-      have h1 : ⟪A₁ x - A₂ x, F₁ x (A₁ x) - F₁ x (A₂ x)⟫ ≤ ℓ * ‖A₁ x - A₂ x‖ ^ 2 := by
-        rw [real_inner_comm]
-        exact hF₁ x (A₁ x) (A₂ x)
-      have h2 : ⟪A₁ x - A₂ x, F₁ x (A₂ x) - F₂ x (A₂ x)⟫ ≤
-          ‖A₁ x - A₂ x‖ * (c * distLR k (A₂ x)) :=
-        (real_inner_le_norm _ _).trans
-          (mul_le_mul_of_nonneg_left (hdiff x (A₂ x)) (norm_nonneg _))
-      rw [e, inner_add_right]
-      nlinarith) T (right_mem_Icc.2 hT)
-  have hint : ∫ s in (0 : ℝ)..T, Real.exp (∫ _ in s..T, ℓ) * g s =
-      ∫ s in (0 : ℝ)..T, Real.exp (ℓ * (T - s)) * (c * distLR k (A₂ s)) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hT] at hs
-    rw [hgA s hs, intervalIntegral.integral_const, smul_eq_mul, mul_comm (T - s) ℓ]
-  rw [hint, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm T ℓ] at key
-  exact key
+  have key := norm_sub_le_exp_mul_add_integral_of_oneSided_of_defect (a := 0)
+    (Z' := fun t => F₂ t (A₂ t)) (δ := fun s => c * distLR k (A₂ s)) hF₁ hA₁ hA₂.cont hA₂.deriv
+    (continuousOn_const.mul ((lipschitzWith_distLR k).continuous.comp_continuousOn hA₂.cont))
+    (fun t _ => by
+      have h := hdiff t (A₂ t)
+      rw [norm_sub_rev] at h
+      simpa only [zero_mul, zero_add] using h) hT
+  simp only [add_zero] at key
+  rwa [norm_sub_rev (A₂ T), norm_sub_rev (A₂ 0)] at key
+
+/-- **Two one-sided Lipschitz fields that differ by a multiple of the distance to the low-rank
+matrices, with the smaller distance.** If `F₁` and `F₂` are one-sided Lipschitz with constant `ℓ`
+and `‖F₁(t, Z) - F₂(t, Z)‖ ≤ c dist(Z, M_{≤ k})` for all `Z`, then solutions `A₁`, `A₂` on
+`[0, T]` satisfy `‖A₁(T) - A₂(T)‖ ≤ e^{ℓT} ‖A₁(0) - A₂(0)‖
++ ∫₀ᵀ e^{ℓ(T-s)} c min(dist(A₁(s), M_{≤ k}), dist(A₂(s), M_{≤ k})) ds`. -/
+theorem norm_sub_le_exp_mul_add_integral_min_distLR_of_oneSided
+    {F₁ F₂ : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A₁ A₂ : ℝ → Matrix m n ℝ} {ℓ c T : ℝ} {k : ℕ}
+    (hF₁ : IsOneSidedLipschitzField F₁ ℓ) (hF₂ : IsOneSidedLipschitzField F₂ ℓ)
+    (hdiff : ∀ t Z, ‖F₁ t Z - F₂ t Z‖ ≤ c * distLR k Z)
+    (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T) :
+    ‖A₁ T - A₂ T‖ ≤ Real.exp (ℓ * T) * ‖A₁ 0 - A₂ 0‖ +
+      ∫ s in (0 : ℝ)..T, Real.exp (ℓ * (T - s)) *
+        (c * min (distLR k (A₁ s)) (distLR k (A₂ s))) := by
+  have hc₁ : ContinuousOn (fun s => distLR k (A₁ s)) (Icc 0 T) :=
+    (lipschitzWith_distLR k).continuous.comp_continuousOn hA₁.cont
+  have hc₂ : ContinuousOn (fun s => distLR k (A₂ s)) (Icc 0 T) :=
+    (lipschitzWith_distLR k).continuous.comp_continuousOn hA₂.cont
+  have key := norm_sub_le_exp_mul_add_integral_of_oneSided (a := 0)
+    (d := fun s => c * min (distLR k (A₁ s)) (distLR k (A₂ s))) hF₁ hF₂ hA₁ hA₂
+    (continuousOn_const.mul (continuous_min.comp_continuousOn (hc₁.prodMk hc₂)))
+    (fun t _ => by
+      rw [zero_mul, zero_add]
+      rcases min_cases (distLR k (A₁ t)) (distLR k (A₂ t)) with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h]
+      · exact Or.inl (hdiff t (A₁ t))
+      · exact Or.inr (hdiff t (A₂ t))) hT
+  simpa only [add_zero] using key
 
 /-! ### Fields with a Lipschitz remainder of the damping -/
 
@@ -161,14 +180,31 @@ theorem isOneSidedLipschitzField_of_shift {F : ℝ → Matrix m n ℝ → Matrix
 theorem norm_sub_le_exp_mul_add_integral_distLR_of_shift
     {F₁ F₂ : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A₁ A₂ : ℝ → Matrix m n ℝ} {L μ T : ℝ} {k : ℕ}
     (h₁ : ∀ t X Y, ‖F₁ t X - F₁ t Y + μ • (X - Y)‖ ≤ L * ‖X - Y‖)
-    (h₂ : ∀ t X Y, ‖F₂ t X - F₂ t Y + μ • (X - Y)‖ ≤ L * ‖X - Y‖) (hL : 0 ≤ L)
+    (h₂ : ∀ t X Y, ‖F₂ t X - F₂ t Y + μ • (X - Y)‖ ≤ L * ‖X - Y‖)
     (heq : ∀ t (Y : Matrix m n ℝ), Y.rank ≤ k → F₁ t Y = F₂ t Y)
     (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T) :
     ‖A₁ T - A₂ T‖ ≤ Real.exp ((L - μ) * T) * ‖A₁ 0 - A₂ 0‖ +
       ∫ s in (0 : ℝ)..T, Real.exp ((L - μ) * (T - s)) * (2 * L * distLR k (A₂ s)) :=
   norm_sub_le_exp_mul_add_integral_distLR_of_oneSided (isOneSidedLipschitzField_of_shift h₁)
-    (by positivity) (fun t Z => norm_sub_le_two_mul_distLR_of_shift (h₁ t) (h₂ t) (heq t) Z)
-    hA₁ hA₂ hT
+    (fun t Z => norm_sub_le_two_mul_distLR_of_shift (h₁ t) (h₂ t) (heq t) Z) hA₁ hA₂ hT
+
+/-- **Fields with an `L`-Lipschitz remainder of the damping, with the smaller distance.** If
+`F₁ + μ·id` and `F₂ + μ·id` are `L`-Lipschitz and `F₁ = F₂` on the matrices of rank at most `k`,
+then `‖A₁(T) - A₂(T)‖ ≤ e^{(L-μ)T} ‖A₁(0) - A₂(0)‖
++ ∫₀ᵀ e^{(L-μ)(T-s)} 2 L min(dist(A₁(s), M_{≤ k}), dist(A₂(s), M_{≤ k})) ds`. For `μ = 0` this is
+the bound for two `L`-Lipschitz fields with the same values on `M_{≤ k}`. -/
+theorem norm_sub_le_exp_mul_add_integral_min_distLR_of_shift
+    {F₁ F₂ : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A₁ A₂ : ℝ → Matrix m n ℝ} {L μ T : ℝ} {k : ℕ}
+    (h₁ : ∀ t X Y, ‖F₁ t X - F₁ t Y + μ • (X - Y)‖ ≤ L * ‖X - Y‖)
+    (h₂ : ∀ t X Y, ‖F₂ t X - F₂ t Y + μ • (X - Y)‖ ≤ L * ‖X - Y‖)
+    (heq : ∀ t (Y : Matrix m n ℝ), Y.rank ≤ k → F₁ t Y = F₂ t Y)
+    (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T) :
+    ‖A₁ T - A₂ T‖ ≤ Real.exp ((L - μ) * T) * ‖A₁ 0 - A₂ 0‖ +
+      ∫ s in (0 : ℝ)..T, Real.exp ((L - μ) * (T - s)) *
+        (2 * L * min (distLR k (A₁ s)) (distLR k (A₂ s))) :=
+  norm_sub_le_exp_mul_add_integral_min_distLR_of_oneSided (isOneSidedLipschitzField_of_shift h₁)
+    (isOneSidedLipschitzField_of_shift h₂)
+    (fun t Z => norm_sub_le_two_mul_distLR_of_shift (h₁ t) (h₂ t) (heq t) Z) hA₁ hA₂ hT
 
 /-! ### Lipschitz and one-sided Lipschitz fields -/
 
@@ -204,7 +240,6 @@ theorem norm_sub_le_exp_mul_add_integral_sqrt_mul_distLR
       ∫ s in (0 : ℝ)..T, Real.exp (ℓ * (T - s)) *
         (2 * Real.sqrt (Λ ^ 2 - ℓ ^ 2) * distLR k (A₂ s)) :=
   norm_sub_le_exp_mul_add_integral_distLR_of_oneSided hF₁'
-    (mul_nonneg zero_le_two (Real.sqrt_nonneg _))
     (fun t Z => norm_sub_le_two_mul_distLR_of_shift
       (norm_sub_sub_smul_le_sqrt_mul hF₁ hF₁' hℓ t) (norm_sub_sub_smul_le_sqrt_mul hF₂ hF₂' hℓ t)
       (heq t) Z) hA₁ hA₂ hT
@@ -217,48 +252,21 @@ derivatives `Z'` with `‖Z'(t) - F(t, Z(t))‖ ≤ L dist(Z(t), M_{≤ k}) + η
 `‖Z(T) - A(T)‖ ≤ e^{(ℓ+L)T} ‖Z(0) - A(0)‖ + ∫₀ᵀ e^{(ℓ+L)(T-s)} (L dist(A(s), M_{≤ k}) + η) ds`. -/
 theorem norm_sub_le_exp_mul_add_integral_distLR_of_defect
     {F : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A Z Z' : ℝ → Matrix m n ℝ} {ℓ L T η : ℝ} {k : ℕ}
-    (hF : IsOneSidedLipschitzField F ℓ) (hL : 0 ≤ L) (hη : 0 ≤ η)
+    (hF : IsOneSidedLipschitzField F ℓ) (hL : 0 ≤ L)
     (hA : ODESolution F A 0 T) (hZc : ContinuousOn Z (Icc 0 T))
     (hZ : ∀ t ∈ Ico (0 : ℝ) T, HasDerivWithinAt Z (Z' t) (Ici t) t)
     (hdef : ∀ t ∈ Ico (0 : ℝ) T, ‖Z' t - F t (Z t)‖ ≤ L * distLR k (Z t) + η)
     (hT : 0 ≤ T) :
     ‖Z T - A T‖ ≤ Real.exp ((ℓ + L) * T) * ‖Z 0 - A 0‖ +
       ∫ s in (0 : ℝ)..T, Real.exp ((ℓ + L) * (T - s)) * (L * distLR k (A s) + η) := by
-  set g : ℝ → ℝ :=
-    fun s => L * distLR k (IccExtend hT ((Icc (0 : ℝ) T).domRestrict A) s) + η with hg
-  have hgc : Continuous g := (continuous_const.mul
-    ((lipschitzWith_distLR k).continuous.comp hA.cont.domRestrict.Icc_extend')).add continuous_const
-  have hgA : ∀ s ∈ Icc (0 : ℝ) T, g s = L * distLR k (A s) + η := fun s hs => by
-    simp only [hg, IccExtend_of_mem _ _ hs, domRestrict_apply]
-  have hf' : ∀ x ∈ Ico (0 : ℝ) T,
-      HasDerivWithinAt (fun x : ℝ => Z x - A x) (Z' x - F x (A x)) (Ici x) x :=
-    fun x hx => (hZ x hx).sub (hA.deriv x hx)
-  have key := norm_le_exp_integral_mul_add_integral_exp_integral_mul_of_inner_le
-    (f := fun x : ℝ => Z x - A x) (f' := fun x => Z' x - F x (A x)) (δ := ‖Z 0 - A 0‖) (a := 0)
-    (b := T) (k := fun _ => ℓ + L) (g := g) continuous_const hgc
-    (fun x hx => by
-      rw [hgA x (Ico_subset_Icc_self hx)]
-      exact add_nonneg (mul_nonneg hL distLR_nonneg) hη)
-    (hZc.sub hA.cont) hf' le_rfl
-    (fun x hx => by
-      rw [hgA x (Ico_subset_Icc_self hx)]
-      have e : Z' x - F x (A x) = (Z' x - F x (Z x)) + (F x (Z x) - F x (A x)) := by abel
-      have h1 : ⟪Z x - A x, F x (Z x) - F x (A x)⟫ ≤ ℓ * ‖Z x - A x‖ ^ 2 := by
-        rw [real_inner_comm]
-        exact hF x (Z x) (A x)
-      have h2 : ⟪Z x - A x, Z' x - F x (Z x)⟫ ≤ ‖Z x - A x‖ * (L * distLR k (Z x) + η) :=
-        (real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hdef x hx) (norm_nonneg _))
-      have h3 := mul_le_mul_of_nonneg_left (distLR_le_add (r := k) (Z x) (A x)) hL
-      have h4 := mul_le_mul_of_nonneg_left h3 (norm_nonneg (Z x - A x))
-      rw [e, inner_add_right]
-      nlinarith) T (right_mem_Icc.2 hT)
-  have hint : ∫ s in (0 : ℝ)..T, Real.exp (∫ _ in s..T, ℓ + L) * g s =
-      ∫ s in (0 : ℝ)..T, Real.exp ((ℓ + L) * (T - s)) * (L * distLR k (A s) + η) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hT] at hs
-    rw [hgA s hs, intervalIntegral.integral_const, smul_eq_mul, mul_comm (T - s) (ℓ + L)]
-  rw [hint, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm T (ℓ + L)] at key
-  exact key
+  refine norm_sub_le_exp_mul_add_integral_of_oneSided_of_defect (a := L)
+    (δ := fun s => L * distLR k (A s) + η) hF hA hZc hZ
+    ((continuousOn_const.mul ((lipschitzWith_distLR k).continuous.comp_continuousOn
+      hA.cont)).add continuousOn_const) (fun t ht => ?_) hT
+  have h1 := hdef t ht
+  have h2 := mul_le_mul_of_nonneg_left (distLR_le_add (r := k) (Z t) (A t)) hL
+  rw [mul_add] at h2
+  linarith
 
 /-- **The relaxed evaluation.** If `F + μ·id` is `L`-Lipschitz and `W` is at the distance
 `dist(Z, M_{≤ k})` from `Z` (a best approximation), then the velocity `F(t, W) + μ (W - Z)`, which
@@ -436,7 +444,7 @@ theorem norm_feedSol_sub_le_of_shift {μ a L T : ℝ} (hL : 0 ≤ L) (hLμ : L <
   have ha' : 1 / (μ - -L) ≤ a :=
     (one_div_le_one_div_of_le hμ (by linarith)).trans ha
   refine norm_sub_le_exp_mul_add_integral_distLR_of_shift (k := 1)
-    (fun t X Y => ?_) (fun t X Y => ?_) hL
+    (fun t X Y => ?_) (fun t X Y => ?_)
     (fun t Y hY => feedField_of_rank_le μ a L (-L) t hY)
     (odeSolution_feedSol hLμ ha T) (odeSolution_feedSol (by linarith) ha' T) hT
   · simpa [abs_of_nonneg hL] using norm_feedField_sub_add_smul_le μ a L t X Y
@@ -539,6 +547,46 @@ example : ‖feedSol 2 1 1 1 - feedSol 2 1 (-1) 1‖ ≤
         (2 * Real.sqrt ((2 + 1) ^ 2 - (1 - 2) ^ 2) * distLR 1 (feedSol 2 1 (-1) s)) :=
   norm_feedSol_sub_le_sqrt zero_le_one one_lt_two (by norm_num) zero_le_one
 
+/-- The hypotheses of `norm_sub_le_exp_mul_add_integral_min_distLR_of_shift` hold for the pair
+with `μ = 2`, `L = 1`, `a = 1`, `T = 1`. -/
+example : ‖feedSol 2 1 1 1 - feedSol 2 1 (-1) 1‖ ≤
+    Real.exp ((1 - 2) * 1) * ‖feedSol 2 1 1 0 - feedSol 2 1 (-1) 0‖ +
+      ∫ s in (0 : ℝ)..1, Real.exp ((1 - 2) * (1 - s)) *
+        (2 * 1 * min (distLR 1 (feedSol 2 1 1 s)) (distLR 1 (feedSol 2 1 (-1) s))) := by
+  have hs : ∀ c : ℝ, |c| = 1 → ∀ t X Y,
+      ‖feedField 2 1 c t X - feedField 2 1 c t Y + (2 : ℝ) • (X - Y)‖ ≤ 1 * ‖X - Y‖ :=
+    fun c hc t X Y => by simpa [hc] using norm_feedField_sub_add_smul_le 2 1 c t X Y
+  exact norm_sub_le_exp_mul_add_integral_min_distLR_of_shift (k := 1) (hs 1 abs_one)
+    (hs (-1) (by rw [abs_neg, abs_one]))
+    (fun t Y hY => feedField_of_rank_le 2 1 1 (-1) t hY)
+    (odeSolution_feedSol one_lt_two (by norm_num) 1)
+    (odeSolution_feedSol (by norm_num) (by norm_num) 1) zero_le_one
+
+/-- The hypotheses of `norm_sub_le_exp_mul_add_integral_min_distLR_of_oneSided` hold for the pair
+with `μ = 2`, `L = 1`, `a = 1`, `T = 1`: both fields one-sided with `ℓ = -1`, and `c = 2`. -/
+example : ‖feedSol 2 1 1 1 - feedSol 2 1 (-1) 1‖ ≤
+    Real.exp (-1 * 1) * ‖feedSol 2 1 1 0 - feedSol 2 1 (-1) 0‖ +
+      ∫ s in (0 : ℝ)..1, Real.exp (-1 * (1 - s)) *
+        (2 * min (distLR 1 (feedSol 2 1 1 s)) (distLR 1 (feedSol 2 1 (-1) s))) := by
+  have hs : ∀ c : ℝ, |c| = 1 → ∀ t X Y,
+      ‖feedField 2 1 c t X - feedField 2 1 c t Y + (2 : ℝ) • (X - Y)‖ ≤ 1 * ‖X - Y‖ :=
+    fun c hc t X Y => by simpa [hc] using norm_feedField_sub_add_smul_le 2 1 c t X Y
+  have h1 := hs 1 abs_one
+  have h2 := hs (-1) (by rw [abs_neg, abs_one])
+  have ho : ∀ c : ℝ, |c| = 1 → IsOneSidedLipschitzField (feedField 2 1 c) (-1) := fun c hc => by
+    have h := isOneSidedLipschitzField_of_shift (hs c hc)
+    norm_num at h
+    exact h
+  exact norm_sub_le_exp_mul_add_integral_min_distLR_of_oneSided (k := 1) (ho 1 abs_one)
+    (ho (-1) (by rw [abs_neg, abs_one]))
+    (fun t Z => by
+      have h := norm_sub_le_two_mul_distLR_of_shift (h1 t) (h2 t)
+        (fun Y hY => feedField_of_rank_le 2 1 1 (-1) t hY) Z
+      norm_num at h
+      exact h)
+    (odeSolution_feedSol one_lt_two (by norm_num) 1)
+    (odeSolution_feedSol (by norm_num) (by norm_num) 1) zero_le_one
+
 /-- The hypotheses of `norm_sub_le_exp_mul_add_integral_distLR_of_oneSided` hold for the pair
 with `μ = 2`, `L = 1`, `a = 1`, `T = 1`: `ℓ = -1` and `c = 2`. -/
 example : ‖feedSol 2 1 1 1 - feedSol 2 1 (-1) 1‖ ≤
@@ -551,7 +599,7 @@ example : ‖feedSol 2 1 1 1 - feedSol 2 1 (-1) 1‖ ≤
   have h1 := hs 1 abs_one
   have h2 := hs (-1) (by rw [abs_neg, abs_one])
   exact norm_sub_le_exp_mul_add_integral_distLR_of_oneSided (k := 1)
-    (isOneSidedLipschitzField_of_shift h1) (by norm_num)
+    (isOneSidedLipschitzField_of_shift h1)
     (fun t Z => norm_sub_le_two_mul_distLR_of_shift (h1 t) (h2 t)
       (fun Y hY => feedField_of_rank_le 2 1 1 (-1) t hY) Z)
     (odeSolution_feedSol one_lt_two (by norm_num) 1)
@@ -607,7 +655,7 @@ theorem norm_feedSol_zero_sub_le {μ a L c T : ℝ} (hL : 0 ≤ L) (hLμ : L < �
     simpa [hcabs] using norm_feedField_sub_add_smul_le μ a c t X Y
   have key := norm_sub_le_exp_mul_add_integral_distLR_of_defect (k := 1) (η := 0)
     (Z' := fun t => feedField μ a c t (a • dirW) + μ • (a • dirW - feedSol μ a 0 t))
-    (isOneSidedLipschitzField_of_shift hs) hL le_rfl (odeSolution_feedSol hcμ hca T)
+    (isOneSidedLipschitzField_of_shift hs) hL (odeSolution_feedSol hcμ hca T)
     (fun t _ => (hasDerivAt_feedSol hμ a t).continuousAt.continuousWithinAt)
     (fun t _ => (hasDerivAt_feedSol_zero_relaxed hμ a c t).hasDerivWithinAt)
     (fun t ht => by

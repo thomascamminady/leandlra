@@ -1,4 +1,5 @@
-import LeanDLRA.Research.InformationLowerBound
+import LeanDLRA.Foundations.OneSided
+import LeanDLRA.Research.DissipativeInformationBound
 
 /-!
 # Upper bounds with the rate `L` for fields known on low-rank matrices
@@ -20,6 +21,20 @@ values. The same holds for a curve `Z` whose velocity is compatible with the val
 `‖Ż(t) - F(t, Y)‖ ≤ L ‖Z(t) - Y‖ + η` for all `Y` of rank at most `k`. For a curve driven by
 field values at best approximations of its own state, the error is at most
 `∫₀ᵀ e^{L(T-s)} (L dist(Z(s), M_{≤ k}) + η) ds`, a quantity the method can evaluate.
+
+All bounds of this file are cases of the comparison with the one-sided rate in
+`LeanDLRA/Foundations/OneSidedComparison.lean`. The pair bound is the case `μ = 0` of
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_min_distLR_of_shift`, and the
+pointwise estimate the case `μ = 0` of
+`DissipativeInformationBound.norm_sub_le_two_mul_distLR_of_shift` together with the Lipschitz
+bound. An `L`-Lipschitz field is one-sided Lipschitz with constant `L`, so the bound in terms of
+the computed curve is the case `ℓ = L`, `a = 0` of
+`LeanDLRA.norm_sub_le_exp_mul_add_integral_of_oneSided_of_defect`. The bounds for curves with a
+velocity compatible with the values on `M_{≤ k}` and for evaluation points within a factor of the
+distances compare the velocity with `F(t, A(t))`; they are the case of the same theorem in which
+the roles of the curve and the solution are exchanged and the field is `X ↦ Z'(t)`, one-sided
+Lipschitz with constant `0`, so that the rate is the factor in front of `‖Z - A‖`. None of them
+needs a sign condition on `η`.
 
 ## Main results
 
@@ -47,25 +62,24 @@ namespace LeanDLRA.InformationPairBound
 variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- If two `L`-Lipschitz maps agree on the matrices of rank at most `k`, their values at `X₁` and
-`X₂` differ by at most `L ‖X₁ - X₂‖ + 2 L dist(X₁, M_{≤ k})`. -/
+`X₂` differ by at most `L ‖X₁ - X₂‖ + 2 L dist(X₁, M_{≤ k})`: the case `μ = 0` of
+`DissipativeInformationBound.norm_sub_le_two_mul_distLR_of_shift` at `X₁`, and the Lipschitz bound
+of `f₂` between `X₁` and `X₂`. -/
 theorem norm_sub_le_mul_norm_sub_add_two_mul_distLR {f₁ f₂ : Matrix m n ℝ → Matrix m n ℝ}
     {L : ℝ} {k : ℕ} (h₁ : ∀ X Y, ‖f₁ X - f₁ Y‖ ≤ L * ‖X - Y‖)
-    (h₂ : ∀ X Y, ‖f₂ X - f₂ Y‖ ≤ L * ‖X - Y‖) (hL : 0 ≤ L)
+    (h₂ : ∀ X Y, ‖f₂ X - f₂ Y‖ ≤ L * ‖X - Y‖)
     (heq : ∀ Y : Matrix m n ℝ, Y.rank ≤ k → f₁ Y = f₂ Y) (X₁ X₂ : Matrix m n ℝ) :
     ‖f₁ X₁ - f₂ X₂‖ ≤ L * ‖X₁ - X₂‖ + 2 * L * distLR k X₁ := by
-  obtain ⟨Y, hY, hd⟩ := exists_best_approx k X₁
-  have e : f₁ X₁ - f₂ X₂ = (f₁ X₁ - f₁ Y) + (f₂ Y - f₂ X₂) := by rw [heq Y hY]; abel
-  have a1 := h₁ X₁ Y
-  have a2 := h₂ Y X₂
-  have a3 : ‖Y - X₂‖ ≤ ‖X₁ - Y‖ + ‖X₁ - X₂‖ := by
-    have e' : Y - X₂ = (X₁ - X₂) - (X₁ - Y) := by abel
-    rw [e']
-    exact (norm_sub_le _ _).trans (by rw [add_comm])
-  have a4 := mul_le_mul_of_nonneg_left a3 hL
+  have hs : ∀ f : Matrix m n ℝ → Matrix m n ℝ, (∀ X Y, ‖f X - f Y‖ ≤ L * ‖X - Y‖) →
+      ∀ X Y, ‖f X - f Y + (0 : ℝ) • (X - Y)‖ ≤ L * ‖X - Y‖ := fun f hf X Y => by
+    rw [zero_smul, add_zero]
+    exact hf X Y
+  have a1 := DissipativeInformationBound.norm_sub_le_two_mul_distLR_of_shift (hs f₁ h₁)
+    (hs f₂ h₂) heq X₁
+  have a2 := h₂ X₁ X₂
+  have e : f₁ X₁ - f₂ X₂ = (f₁ X₁ - f₂ X₁) + (f₂ X₁ - f₂ X₂) := by abel
   rw [e]
-  refine (norm_add_le _ _).trans ?_
-  rw [hd] at a1 a4
-  linarith
+  exact (norm_add_le _ _).trans (by linarith)
 
 /-- **Two fields with the same values on `M_{≤ k}`.** Let `F₁`, `F₂` be `L`-Lipschitz and equal
 at all matrices of rank at most `k`, with solutions `A₁`, `A₂` on `[0, T]`. Then
@@ -73,45 +87,19 @@ at all matrices of rank at most `k`, with solutions `A₁`, `A₂` on `[0, T]`. 
 with the distances to `M_{≤ k}`. -/
 theorem norm_sub_le_exp_mul_add_integral_min_distLR {F₁ F₂ : ℝ → Matrix m n ℝ → Matrix m n ℝ}
     {A₁ A₂ : ℝ → Matrix m n ℝ} {L T : ℝ} {k : ℕ} (hF₁ : IsLipschitzField F₁ L)
-    (hF₂ : IsLipschitzField F₂ L) (hL : 0 ≤ L)
+    (hF₂ : IsLipschitzField F₂ L)
     (heq : ∀ t (Y : Matrix m n ℝ), Y.rank ≤ k → F₁ t Y = F₂ t Y)
     (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T) :
     ‖A₁ T - A₂ T‖ ≤ Real.exp (L * T) * ‖A₁ 0 - A₂ 0‖ +
       ∫ s in (0 : ℝ)..T, Real.exp (L * (T - s)) *
         (2 * L * min (distLR k (A₁ s)) (distLR k (A₂ s))) := by
-  set g : ℝ → ℝ := fun s => 2 * L *
-    min (distLR k (IccExtend hT ((Icc (0 : ℝ) T).domRestrict A₁) s))
-      (distLR k (IccExtend hT ((Icc (0 : ℝ) T).domRestrict A₂) s)) with hg
-  have hgc : Continuous g := continuous_const.mul
-    (((lipschitzWith_distLR k).continuous.comp hA₁.cont.domRestrict.Icc_extend').min
-      ((lipschitzWith_distLR k).continuous.comp hA₂.cont.domRestrict.Icc_extend'))
-  have hgA : ∀ s ∈ Icc (0 : ℝ) T,
-      g s = 2 * L * min (distLR k (A₁ s)) (distLR k (A₂ s)) := fun s hs => by
-    simp only [hg, IccExtend_of_mem _ _ hs, domRestrict_apply]
-  have hf' : ∀ x ∈ Ico (0 : ℝ) T,
-      HasDerivWithinAt (fun x : ℝ => A₁ x - A₂ x) (F₁ x (A₁ x) - F₂ x (A₂ x)) (Ici x) x :=
-    fun x hx => (hA₁.deriv x hx).sub (hA₂.deriv x hx)
-  have key := norm_le_exp_integral_mul_add_integral_exp_integral_mul
-    (f := fun x : ℝ => A₁ x - A₂ x) (f' := fun x => F₁ x (A₁ x) - F₂ x (A₂ x))
-    (δ := ‖A₁ 0 - A₂ 0‖) (a := 0) (b := T) (k := fun _ => L) (g := g) continuous_const hgc
-    (hA₁.cont.sub hA₂.cont) hf' le_rfl
-    (fun x hx => by
-      rw [hgA x (Ico_subset_Icc_self hx)]
-      have b1 := norm_sub_le_mul_norm_sub_add_two_mul_distLR (hF₁ x) (hF₂ x) hL (heq x)
-        (A₁ x) (A₂ x)
-      have b2 := norm_sub_le_mul_norm_sub_add_two_mul_distLR (hF₂ x) (hF₁ x) hL
-        (fun Y hY => (heq x Y hY).symm) (A₂ x) (A₁ x)
-      rw [norm_sub_rev (F₂ x (A₂ x)), norm_sub_rev (A₂ x)] at b2
-      rcases min_cases (distLR k (A₁ x)) (distLR k (A₂ x)) with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h] <;>
-        linarith) T (right_mem_Icc.2 hT)
-  have hint : ∫ s in (0 : ℝ)..T, Real.exp (∫ _ in s..T, L) * g s =
-      ∫ s in (0 : ℝ)..T, Real.exp (L * (T - s)) *
-        (2 * L * min (distLR k (A₁ s)) (distLR k (A₂ s))) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hT] at hs
-    rw [hgA s hs, intervalIntegral.integral_const, smul_eq_mul, mul_comm (T - s) L]
-  rw [hint, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm T L] at key
-  exact key
+  have hs : ∀ F : ℝ → Matrix m n ℝ → Matrix m n ℝ, IsLipschitzField F L →
+      ∀ t X Y, ‖F t X - F t Y + (0 : ℝ) • (X - Y)‖ ≤ L * ‖X - Y‖ := fun F hF t X Y => by
+    rw [zero_smul, add_zero]
+    exact hF t X Y
+  have key := DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_min_distLR_of_shift
+    (hs F₁ hF₁) (hs F₂ hF₂) heq hA₁ hA₂ hT
+  simpa only [sub_zero] using key
 
 /-- **The solution of any field with the same values on `M_{≤ k}` as output.** If `F₁`, `F₂` are
 `L`-Lipschitz, equal on `M_{≤ k}`, and the solutions start at the same matrix, then
@@ -123,7 +111,7 @@ theorem norm_sub_le_two_mul_exp_mul_integral_distLR {F₁ F₂ : ℝ → Matrix 
     (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T)
     (h0 : A₁ 0 = A₂ 0) :
     ‖A₁ T - A₂ T‖ ≤ 2 * Real.exp (L * T) * (L * ∫ s in (0 : ℝ)..T, distLR k (A₂ s)) := by
-  have key := norm_sub_le_exp_mul_add_integral_min_distLR hF₁ hF₂ hL heq hA₁ hA₂ hT
+  have key := norm_sub_le_exp_mul_add_integral_min_distLR hF₁ hF₂ heq hA₁ hA₂ hT
   rw [h0, sub_self, norm_zero, mul_zero, zero_add] at key
   have hc₁ : ContinuousOn (fun s => distLR k (A₁ s)) (Icc 0 T) :=
     (lipschitzWith_distLR k).continuous.comp_continuousOn hA₁.cont
@@ -171,40 +159,30 @@ theorem norm_sub_le_exp_mul_add_integral_two_mul_distLR
     (hT : 0 ≤ T) :
     ‖Z T - A T‖ ≤ Real.exp (L * T) * ‖Z 0 - A 0‖ +
       ∫ s in (0 : ℝ)..T, Real.exp (L * (T - s)) * (2 * L * distLR k (A s) + η) := by
-  set g : ℝ → ℝ :=
-    fun s => 2 * L * distLR k (IccExtend hT ((Icc (0 : ℝ) T).domRestrict A) s) + η with hg
-  have hgc : Continuous g := (continuous_const.mul
-    ((lipschitzWith_distLR k).continuous.comp hA.cont.domRestrict.Icc_extend')).add continuous_const
-  have hgA : ∀ s ∈ Icc (0 : ℝ) T, g s = 2 * L * distLR k (A s) + η := fun s hs => by
-    simp only [hg, IccExtend_of_mem _ _ hs, domRestrict_apply]
-  have hf' : ∀ x ∈ Ico (0 : ℝ) T,
-      HasDerivWithinAt (fun x : ℝ => Z x - A x) (Z' x - F x (A x)) (Ici x) x :=
-    fun x hx => (hZ x hx).sub (hA.deriv x hx)
-  have key := norm_le_exp_integral_mul_add_integral_exp_integral_mul
-    (f := fun x : ℝ => Z x - A x) (f' := fun x => Z' x - F x (A x)) (δ := ‖Z 0 - A 0‖) (a := 0)
-    (b := T) (k := fun _ => L) (g := g) continuous_const hgc (hZc.sub hA.cont) hf' le_rfl
-    (fun x hx => by
-      rw [hgA x (Ico_subset_Icc_self hx)]
-      obtain ⟨Y, hY, hd⟩ := exists_best_approx k (A x)
-      have h1 := hdef x hx Y hY
-      have h2 := hF x Y (A x)
-      rw [norm_sub_rev Y (A x), hd] at h2
-      have h3 : ‖Z x - Y‖ ≤ ‖Z x - A x‖ + ‖A x - Y‖ := by
-        have e : Z x - Y = (Z x - A x) + (A x - Y) := by abel
-        rw [e]
-        exact norm_add_le _ _
-      rw [hd] at h3
-      have h4 : ‖Z' x - F x (A x)‖ ≤ ‖Z' x - F x Y‖ + ‖F x Y - F x (A x)‖ := by
-        have e : Z' x - F x (A x) = (Z' x - F x Y) + (F x Y - F x (A x)) := by abel
-        rw [e]
-        exact norm_add_le _ _
-      nlinarith [mul_le_mul_of_nonneg_left h3 hL]) T (right_mem_Icc.2 hT)
-  have hint : ∫ s in (0 : ℝ)..T, Real.exp (∫ _ in s..T, L) * g s =
-      ∫ s in (0 : ℝ)..T, Real.exp (L * (T - s)) * (2 * L * distLR k (A s) + η) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hT] at hs
-    rw [hgA s hs, intervalIntegral.integral_const, smul_eq_mul, mul_comm (T - s) L]
-  rw [hint, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm T L] at key
+  have hd : ∀ x ∈ Ico (0 : ℝ) T,
+      ‖F x (A x) - Z' x‖ ≤ L * ‖A x - Z x‖ + (2 * L * distLR k (A x) + η) := by
+    intro x hx
+    rw [norm_sub_rev, norm_sub_rev (A x)]
+    obtain ⟨Y, hY, hd⟩ := exists_best_approx k (A x)
+    have h1 := hdef x hx Y hY
+    have h2 := hF x Y (A x)
+    rw [norm_sub_rev Y (A x), hd] at h2
+    have h3 : ‖Z x - Y‖ ≤ ‖Z x - A x‖ + ‖A x - Y‖ := by
+      have e : Z x - Y = (Z x - A x) + (A x - Y) := by abel
+      rw [e]
+      exact norm_add_le _ _
+    rw [hd] at h3
+    have h4 : ‖Z' x - F x (A x)‖ ≤ ‖Z' x - F x Y‖ + ‖F x Y - F x (A x)‖ := by
+      have e : Z' x - F x (A x) = (Z' x - F x Y) + (F x Y - F x (A x)) := by abel
+      rw [e]
+      exact norm_add_le _ _
+    nlinarith [mul_le_mul_of_nonneg_left h3 hL]
+  have key := norm_sub_le_exp_mul_add_integral_of_oneSided_of_defect (ℓ := 0) (a := L)
+    (F := fun t _ => Z' t) (Z' := fun t => F t (A t))
+    (δ := fun s => 2 * L * distLR k (A s) + η) (fun t X Y => by simp) ⟨hZc, hZ⟩ hA.cont
+    hA.deriv ((continuousOn_const.mul ((lipschitzWith_distLR k).continuous.comp_continuousOn
+      hA.cont)).add continuousOn_const) hd hT
+  rw [zero_add, norm_sub_rev (A T), norm_sub_rev (A 0)] at key
   exact key
 
 /-- **A bound in terms of the computed curve.** Let `F` be `L`-Lipschitz with solution `A`, and
@@ -220,34 +198,12 @@ theorem norm_sub_le_exp_mul_add_integral_distLR_self
     (hT : 0 ≤ T) :
     ‖Z T - A T‖ ≤ Real.exp (L * T) * ‖Z 0 - A 0‖ +
       ∫ s in (0 : ℝ)..T, Real.exp (L * (T - s)) * (L * distLR k (Z s) + η) := by
-  set g : ℝ → ℝ :=
-    fun s => L * distLR k (IccExtend hT ((Icc (0 : ℝ) T).domRestrict Z) s) + η with hg
-  have hgc : Continuous g := (continuous_const.mul
-    ((lipschitzWith_distLR k).continuous.comp hZc.domRestrict.Icc_extend')).add continuous_const
-  have hgZ : ∀ s ∈ Icc (0 : ℝ) T, g s = L * distLR k (Z s) + η := fun s hs => by
-    simp only [hg, IccExtend_of_mem _ _ hs, domRestrict_apply]
-  have hf' : ∀ x ∈ Ico (0 : ℝ) T,
-      HasDerivWithinAt (fun x : ℝ => Z x - A x) (Z' x - F x (A x)) (Ici x) x :=
-    fun x hx => (hZ x hx).sub (hA.deriv x hx)
-  have key := norm_le_exp_integral_mul_add_integral_exp_integral_mul
-    (f := fun x : ℝ => Z x - A x) (f' := fun x => Z' x - F x (A x)) (δ := ‖Z 0 - A 0‖) (a := 0)
-    (b := T) (k := fun _ => L) (g := g) continuous_const hgc (hZc.sub hA.cont) hf' le_rfl
-    (fun x hx => by
-      rw [hgZ x (Ico_subset_Icc_self hx)]
-      have h1 := hdef x hx
-      have h2 := hF x (Z x) (A x)
-      have h4 : ‖Z' x - F x (A x)‖ ≤ ‖Z' x - F x (Z x)‖ + ‖F x (Z x) - F x (A x)‖ := by
-        have e : Z' x - F x (A x) = Z' x - F x (Z x) + (F x (Z x) - F x (A x)) := by abel
-        rw [e]
-        exact norm_add_le _ _
-      linarith) T (right_mem_Icc.2 hT)
-  have hint : ∫ s in (0 : ℝ)..T, Real.exp (∫ _ in s..T, L) * g s =
-      ∫ s in (0 : ℝ)..T, Real.exp (L * (T - s)) * (L * distLR k (Z s) + η) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hT] at hs
-    rw [hgZ s hs, intervalIntegral.integral_const, smul_eq_mul, mul_comm (T - s) L]
-  rw [hint, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm T L] at key
-  exact key
+  have key := norm_sub_le_exp_mul_add_integral_of_oneSided_of_defect (a := 0)
+    (δ := fun s => L * distLR k (Z s) + η) hF.isOneSidedLipschitzField hA hZc hZ
+    ((continuousOn_const.mul ((lipschitzWith_distLR k).continuous.comp_continuousOn
+      hZc)).add continuousOn_const)
+    (fun t ht => by simpa only [zero_mul, zero_add] using hdef t ht) hT
+  simpa only [add_zero] using key
 
 /-- **A method with error at most `2 e^{LT} L ∫ dist`.** For every start `A₀` there is a map `Φ`
 from fields to matrices that depends on the field only through its values at matrices of rank at
@@ -298,8 +254,7 @@ solution `A`, and let `Z` have right derivatives `Z'` with `‖Z'(t) - F(t, W(t)
 evaluation points satisfy `‖W(t) - Y‖ ≤ ρ ‖Z(t) - Y‖` for all `Y` of rank at most `k`. Then
 `‖Z(T) - A(T)‖ ≤ e^{ρLT} ‖Z(0) - A(0)‖ + ∫₀ᵀ e^{ρL(T-s)} ((1 + ρ) L dist(A(s), M_{≤ k}) + η) ds`.
 A best approximation `W(t)` of `Z(t)` satisfies the condition with `ρ = 2`, by
-`LeanDLRA.norm_sub_le_two_mul_of_rank_le` or by
-`RankInformationUpperBound.norm_sub_le_distLR_add_two_mul`. -/
+`LeanDLRA.norm_sub_le_two_mul_of_rank_le`. -/
 theorem norm_sub_le_exp_mul_add_integral_of_eval_ratio
     {F : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A Z Z' W : ℝ → Matrix m n ℝ} {L T η ρ : ℝ} {k : ℕ}
     (hF : IsLipschitzField F L) (hL : 0 ≤ L) (hρ : 0 ≤ ρ) (hA : ODESolution F A 0 T)
@@ -310,48 +265,38 @@ theorem norm_sub_le_exp_mul_add_integral_of_eval_ratio
     (hT : 0 ≤ T) :
     ‖Z T - A T‖ ≤ Real.exp (ρ * L * T) * ‖Z 0 - A 0‖ +
       ∫ s in (0 : ℝ)..T, Real.exp (ρ * L * (T - s)) * ((1 + ρ) * L * distLR k (A s) + η) := by
-  set g : ℝ → ℝ :=
-    fun s => (1 + ρ) * L * distLR k (IccExtend hT ((Icc (0 : ℝ) T).domRestrict A) s) + η with hg
-  have hgc : Continuous g := (continuous_const.mul
-    ((lipschitzWith_distLR k).continuous.comp hA.cont.domRestrict.Icc_extend')).add continuous_const
-  have hgA : ∀ s ∈ Icc (0 : ℝ) T, g s = (1 + ρ) * L * distLR k (A s) + η := fun s hs => by
-    simp only [hg, IccExtend_of_mem _ _ hs, domRestrict_apply]
-  have hf' : ∀ x ∈ Ico (0 : ℝ) T,
-      HasDerivWithinAt (fun x : ℝ => Z x - A x) (Z' x - F x (A x)) (Ici x) x :=
-    fun x hx => (hZ x hx).sub (hA.deriv x hx)
-  have key := norm_le_exp_integral_mul_add_integral_exp_integral_mul
-    (f := fun x : ℝ => Z x - A x) (f' := fun x => Z' x - F x (A x)) (δ := ‖Z 0 - A 0‖) (a := 0)
-    (b := T) (k := fun _ => ρ * L) (g := g) continuous_const hgc (hZc.sub hA.cont) hf' le_rfl
-    (fun x hx => by
-      rw [hgA x (Ico_subset_Icc_self hx)]
-      obtain ⟨Y, hY, hd⟩ := exists_best_approx k (A x)
-      have h1 := hdef x hx
-      have h2 := hF x (W x) (A x)
-      have h3 : ‖W x - A x‖ ≤ ‖W x - Y‖ + ‖A x - Y‖ := by
-        have e : W x - A x = (W x - Y) - (A x - Y) := by abel
-        rw [e]
-        exact norm_sub_le _ _
-      have h5 := hW x hx Y hY
-      have h6 : ‖Z x - Y‖ ≤ ‖Z x - A x‖ + ‖A x - Y‖ := by
-        have e : Z x - Y = (Z x - A x) + (A x - Y) := by abel
-        rw [e]
-        exact norm_add_le _ _
-      rw [hd] at h3 h6
-      have h7 := mul_le_mul_of_nonneg_left h6 hρ
-      have h8 : ‖W x - A x‖ ≤ ρ * (‖Z x - A x‖ + distLR k (A x)) + distLR k (A x) := by
-        linarith
-      have h9 := mul_le_mul_of_nonneg_left h8 hL
-      have h4 : ‖Z' x - F x (A x)‖ ≤ ‖Z' x - F x (W x)‖ + ‖F x (W x) - F x (A x)‖ := by
-        have e : Z' x - F x (A x) = (Z' x - F x (W x)) + (F x (W x) - F x (A x)) := by abel
-        rw [e]
-        exact norm_add_le _ _
-      nlinarith) T (right_mem_Icc.2 hT)
-  have hint : ∫ s in (0 : ℝ)..T, Real.exp (∫ _ in s..T, ρ * L) * g s =
-      ∫ s in (0 : ℝ)..T, Real.exp (ρ * L * (T - s)) * ((1 + ρ) * L * distLR k (A s) + η) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hT] at hs
-    rw [hgA s hs, intervalIntegral.integral_const, smul_eq_mul, mul_comm (T - s) (ρ * L)]
-  rw [hint, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm T (ρ * L)] at key
+  have hd : ∀ x ∈ Ico (0 : ℝ) T,
+      ‖F x (A x) - Z' x‖ ≤ ρ * L * ‖A x - Z x‖ + ((1 + ρ) * L * distLR k (A x) + η) := by
+    intro x hx
+    rw [norm_sub_rev, norm_sub_rev (A x)]
+    obtain ⟨Y, hY, hd⟩ := exists_best_approx k (A x)
+    have h1 := hdef x hx
+    have h2 := hF x (W x) (A x)
+    have h3 : ‖W x - A x‖ ≤ ‖W x - Y‖ + ‖A x - Y‖ := by
+      have e : W x - A x = (W x - Y) - (A x - Y) := by abel
+      rw [e]
+      exact norm_sub_le _ _
+    have h5 := hW x hx Y hY
+    have h6 : ‖Z x - Y‖ ≤ ‖Z x - A x‖ + ‖A x - Y‖ := by
+      have e : Z x - Y = (Z x - A x) + (A x - Y) := by abel
+      rw [e]
+      exact norm_add_le _ _
+    rw [hd] at h3 h6
+    have h7 := mul_le_mul_of_nonneg_left h6 hρ
+    have h8 : ‖W x - A x‖ ≤ ρ * (‖Z x - A x‖ + distLR k (A x)) + distLR k (A x) := by
+      linarith
+    have h9 := mul_le_mul_of_nonneg_left h8 hL
+    have h4 : ‖Z' x - F x (A x)‖ ≤ ‖Z' x - F x (W x)‖ + ‖F x (W x) - F x (A x)‖ := by
+      have e : Z' x - F x (A x) = (Z' x - F x (W x)) + (F x (W x) - F x (A x)) := by abel
+      rw [e]
+      exact norm_add_le _ _
+    nlinarith
+  have key := norm_sub_le_exp_mul_add_integral_of_oneSided_of_defect (ℓ := 0) (a := ρ * L)
+    (F := fun t _ => Z' t) (Z' := fun t => F t (A t))
+    (δ := fun s => (1 + ρ) * L * distLR k (A s) + η) (fun t X Y => by simp) ⟨hZc, hZ⟩ hA.cont
+    hA.deriv ((continuousOn_const.mul ((lipschitzWith_distLR k).continuous.comp_continuousOn
+      hA.cont)).add continuousOn_const) hd hT
+  rw [zero_add, norm_sub_rev (A T), norm_sub_rev (A 0)] at key
   exact key
 
 /-- The hypotheses of the two bounds for curves are consistent in every size: `L = 1`, `η = 1`,

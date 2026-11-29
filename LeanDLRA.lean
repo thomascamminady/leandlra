@@ -47,6 +47,7 @@ import LeanDLRA.Foundations.Gronwall
 import LeanDLRA.Foundations.Localization
 import LeanDLRA.Foundations.ODE
 import LeanDLRA.Foundations.OneSided
+import LeanDLRA.Foundations.OneSidedComparison
 import LeanDLRA.Foundations.Projector
 import LeanDLRA.Foundations.SweepAposteriori
 import LeanDLRA.HighOrder.Defs
@@ -155,6 +156,8 @@ import LeanDLRA.Research.ExplicitMidpointGalerkin
 import LeanDLRA.Research.ExplicitMidpointRun
 import LeanDLRA.Research.ExponentialSumRank
 import LeanDLRA.Research.ExtrapolatedEulerBUGStiff
+import LeanDLRA.Research.ExtrapolatedEulerBUGStiffDefect
+import LeanDLRA.Research.ExtrapolatedEulerDamping
 import LeanDLRA.Research.FederatedConvexThreshold
 import LeanDLRA.Research.FederatedDescentThreshold
 import LeanDLRA.Research.FederatedManySteps
@@ -185,6 +188,7 @@ import LeanDLRA.Research.InformationLowerBound
 import LeanDLRA.Research.InformationLowerBoundGeneral
 import LeanDLRA.Research.InformationPairBound
 import LeanDLRA.Research.IntegratorErrorOrder
+import LeanDLRA.Research.KernelTurningBound
 import LeanDLRA.Research.LoewnerRank
 import LeanDLRA.Research.ObliqueProjectorLowerBound
 import LeanDLRA.Research.ObliqueProjectorRankLowerBound
@@ -199,6 +203,9 @@ import LeanDLRA.Research.RankOneStateGrowth
 import LeanDLRA.Research.RankOneStateMatrix
 import LeanDLRA.Research.RankStatePrice
 import LeanDLRA.Research.SameMinibatchAugmentation
+import LeanDLRA.Research.ShuttleKernelGrowth
+import LeanDLRA.Research.SplitIncrementGrowth
+import LeanDLRA.Research.SplittingContinuation
 import LeanDLRA.Research.StackedTruncation
 import LeanDLRA.Research.StationaryDomination
 import LeanDLRA.Research.StiffEnergyGalerkin
@@ -213,6 +220,7 @@ import LeanDLRA.Research.StiffVelocityVariation
 import LeanDLRA.Research.SylvesterFlows
 import LeanDLRA.Research.SylvesterGlobal
 import LeanDLRA.Research.TruncatedEvaluationGrowth
+import LeanDLRA.Research.TruncatedIncrementEnergy
 import LeanDLRA.Research.TurningFrameConstantRank
 import LeanDLRA.Research.TurningFrameFactored
 import LeanDLRA.Research.TurningFrameGrowth
