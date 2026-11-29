@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit cc17c4c (2026-11-30). A theorem is quoted from its
+files and were compared with them at commit 112f0fc (2026-11-30). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -5229,7 +5229,7 @@ and `M₂`.
 
 **The midpoint BUG step on matrices, and runs.**
 
-`MatrixMidpointBUG.augmentedRel` in [`LeanDLRA/HighOrder/Defs.lean`, lines 97–105](../LeanDLRA/HighOrder/Defs.lean#L97-L105):
+`MatrixMidpointBUG.augmentedRel` in [`LeanDLRA/HighOrder/Defs.lean`, lines 116–124](../LeanDLRA/HighOrder/Defs.lean#L116-L124):
 
 ```lean
 def augmentedRel (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (r : ℕ) : StepRel (Matrix m n ℝ) :=
@@ -5243,7 +5243,7 @@ def augmentedRel (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (r : ℕ) : Ste
         IsStep F t₀ t₁ U₀ S₀ V₀ Uh Vh K Lf Sh Ub Vb Sb ∧ Y₁ = Ub * Sb t₁ * Vbᵀ
 ```
 
-`MatrixMidpointBUG.stepRel` in [`LeanDLRA/HighOrder/Defs.lean`, lines 114–116](../LeanDLRA/HighOrder/Defs.lean#L114-L116):
+`MatrixMidpointBUG.stepRel` in [`LeanDLRA/HighOrder/Defs.lean`, lines 133–135](../LeanDLRA/HighOrder/Defs.lean#L133-L135):
 
 ```lean
 def stepRel (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (r : ℕ) : StepRel (Matrix m n ℝ) :=
@@ -5661,7 +5661,7 @@ as the source of the integrator; it cites no paper for the bound of the capture 
 
 **Runs of the explicit midpoint method.**
 
-`ExplicitMidpoint.stepRel` in [`LeanDLRA/HighOrder/Defs.lean`, lines 202–204](../LeanDLRA/HighOrder/Defs.lean#L202-L204):
+`ExplicitMidpoint.stepRel` in [`LeanDLRA/HighOrder/Defs.lean`, lines 221–223](../LeanDLRA/HighOrder/Defs.lean#L221-L223):
 
 ```lean
 def stepRel (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (r : ℕ) : StepRel (Matrix m n ℝ) :=
@@ -5972,7 +5972,7 @@ values is assumed (module docstring).
 Source: Kieri and Vandereycken, Comput. Methods Appl. Math. 19 (2019), §4, Lemma 3 and
 Theorem 4, as cited in the docstrings.
 
-`MatrixPRK.stepRel` in [`LeanDLRA/HighOrder/Defs.lean`, lines 153–161](../LeanDLRA/HighOrder/Defs.lean#L153-L161):
+`MatrixPRK.stepRel` in [`LeanDLRA/HighOrder/Defs.lean`, lines 172–180](../LeanDLRA/HighOrder/Defs.lean#L172-L180):
 
 ```lean
 def stepRel (F : ℝ → Matrix m n ℝ → Matrix m n ℝ) (r : ℕ) (κ : ℝ) (a : Fin s → Fin s → ℝ)
@@ -6017,7 +6017,7 @@ theorem exists_run_norm_sub_le
           (localErrorConst a b L κ * (ε + ε * Real.exp (L * h) + K * h ^ q'))
 ```
 
-`ProjectedRK.norm_sub_le_of_stages` in [`LeanDLRA/HighOrder/ProjectedRK.lean`, lines 334–347](../LeanDLRA/HighOrder/ProjectedRK.lean#L334-L347):
+`ProjectedRK.norm_sub_le_of_stages` in [`LeanDLRA/HighOrder/ProjectedRK.lean`, lines 326–339](../LeanDLRA/HighOrder/ProjectedRK.lean#L326-L339):
 
 ```lean
 theorem norm_sub_le_of_stages (ha : ∀ i j, i ≤ j → a i j = 0) (hκ : 0 ≤ κ) (hL : 0 ≤ L)
@@ -8220,7 +8220,7 @@ of the tensors `tucker Ċ U + ∑ k, tucker C (Function.update U k (U̇ k))` wit
 Source: Bachmayr, Eisenmann and Uschmajew, arXiv 2308.16720, Proposition 4.2, as cited in the
 docstring.
 
-`IsTuckerBUGStep` in [`LeanDLRA/Integrators/TuckerBUG.lean`, lines 724–738](../LeanDLRA/Integrators/TuckerBUG.lean#L724-L738):
+`IsTuckerBUGStep` in [`LeanDLRA/Integrators/TuckerBUG.lean`, lines 725–739](../LeanDLRA/Integrators/TuckerBUG.lean#L725-L739):
 
 ```lean
 structure IsTuckerBUGStep (F : ℝ → E → E) (ε : ℝ) {d : ℕ} (Q₀ P₁ : Fin d → E →L[ℝ] E)
@@ -8240,7 +8240,7 @@ structure IsTuckerBUGStep (F : ℝ → E → E) (ε : ℝ) {d : ℕ} (Q₀ P₁ 
   sStart : YS t₀ = modeProd P₁ Y₀
 ```
 
-`tucker_global_error_le` in [`LeanDLRA/Integrators/TuckerBUG.lean`, lines 873–885](../LeanDLRA/Integrators/TuckerBUG.lean#L873-L885):
+`tucker_global_error_le` in [`LeanDLRA/Integrators/TuckerBUG.lean`, lines 875–887](../LeanDLRA/Integrators/TuckerBUG.lean#L875-L887):
 
 ```lean
 theorem tucker_global_error_le (hF : IsLipschitzField F L) (hL : 0 ≤ L)

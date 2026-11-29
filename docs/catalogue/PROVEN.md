@@ -117,7 +117,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Integrators/BUGCore`](../../LeanDLRA/Integrators/BUGCore.lean) | The basis update and the BUG step without analysis constants | 20 |  |
 | [`Integrators/Defs`](../../LeanDLRA/Integrators/Defs.lean) | Definitions: time grids, local errors, step relations and runs | 11 |  |
 | [`Integrators/EulerBUG`](../../LeanDLRA/Integrators/EulerBUG.lean) | Explicit-Euler BUG, XL/sXL and GAP integrators | 51 | [2209.00550](https://arxiv.org/abs/2209.00550), [2502.07040](https://arxiv.org/abs/2502.07040), [2502.08951](https://arxiv.org/abs/2502.08951), [2505.19929](https://arxiv.org/abs/2505.19929), [2609.02721](https://arxiv.org/abs/2609.02721) |
-| [`Integrators/Exactness`](../../LeanDLRA/Integrators/Exactness.lean) | Exactness of low-rank integrators for rank-`r` data | 103 |  |
+| [`Integrators/Exactness`](../../LeanDLRA/Integrators/Exactness.lean) | Exactness of low-rank integrators for rank-`r` data | 102 |  |
 | [`Integrators/GlobalError`](../../LeanDLRA/Integrators/GlobalError.lean) | Global error from local errors on a time grid | 23 |  |
 | [`Integrators/InexactSubsteps`](../../LeanDLRA/Integrators/InexactSubsteps.lean) | Inexact and incompletely augmented substeps (BUG, Tucker BUG, parallel BUG) | 45 |  |
 | [`Integrators/InexactSubstepsTube`](../../LeanDLRA/Integrators/InexactSubstepsTube.lean) | The BUG integrator with inexact substeps near a reference solution | 5 |  |
@@ -167,14 +167,14 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Integrators/RankAdaptiveBUGAposteriori`](../../LeanDLRA/Integrators/RankAdaptiveBUGAposteriori.lean) | Rank-adaptive BUG: a-posteriori bounds and tolerance schedules | 9 | [2104.05247](https://arxiv.org/abs/2104.05247) |
 | [`Integrators/RankSelection`](../../LeanDLRA/Integrators/RankSelection.lean) | Rank selection: retained singular values, basis enrichment, ties, and Galerkin quasi-optimality | 11 |  |
 | [`Integrators/Tube`](../../LeanDLRA/Integrators/Tube.lean) | The tube theorem: global error bounds from hypotheses near the solution | 16 |  |
-| [`Integrators/TuckerBUG`](../../LeanDLRA/Integrators/TuckerBUG.lean) | The Tucker-tensor (`d`-mode) BUG integrator | 79 | [2412.00858](https://arxiv.org/abs/2412.00858) |
+| [`Integrators/TuckerBUG`](../../LeanDLRA/Integrators/TuckerBUG.lean) | The Tucker-tensor (`d`-mode) BUG integrator | 78 | [2412.00858](https://arxiv.org/abs/2412.00858) |
 | [`Integrators/TuckerBUGCore`](../../LeanDLRA/Integrators/TuckerBUGCore.lean) | The Tucker BUG step without analysis constants, near a reference solution | 15 |  |
 
 ## Integrators of higher order
 
 | Module | Content | Theorems | Sources |
 |---|---|---:|---|
-| [`HighOrder/Defs`](../../LeanDLRA/HighOrder/Defs.lean) | Definitions: high-order integrators for matrices | 0 |  |
+| [`HighOrder/Defs`](../../LeanDLRA/HighOrder/Defs.lean) | Definitions: high-order integrators for matrices | 0 | [2402.08607](https://arxiv.org/abs/2402.08607) |
 | [`HighOrder/MidpointBUG`](../../LeanDLRA/HighOrder/MidpointBUG.lean) | Midpoint and trapezoidal BUG: interior capture and quadrature defects | 32 | [2402.08607](https://arxiv.org/abs/2402.08607), [2608.17157](https://arxiv.org/abs/2608.17157), [2608.27749](https://arxiv.org/abs/2608.27749), [2610.11747](https://arxiv.org/abs/2610.11747) |
 | [`HighOrder/MidpointBUGGlobal`](../../LeanDLRA/HighOrder/MidpointBUGGlobal.lean) | Second-order global error bound of the midpoint BUG integrator | 12 | [2402.08607](https://arxiv.org/abs/2402.08607) |
 | [`HighOrder/MidpointBUGRun`](../../LeanDLRA/HighOrder/MidpointBUGRun.lean) | Runs of the fixed-rank midpoint BUG integrator: existence and second-order error bound | 9 | [2402.08607](https://arxiv.org/abs/2402.08607) |
@@ -268,7 +268,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 |---|---|---:|---|
 | [`Training/ConvergenceRates`](../../LeanDLRA/Training/ConvergenceRates.lean) | Convergence of low-rank training: PL rates, lazy projectors, random subspaces, federated rounds | 15 | [2307.05695](https://arxiv.org/abs/2307.05695), [2401.03748](https://arxiv.org/abs/2401.03748), [2403.03507](https://arxiv.org/abs/2403.03507), [2406.17887](https://arxiv.org/abs/2406.17887), [2607.05872](https://arxiv.org/abs/2607.05872) |
 | [`Training/Defs`](../../LeanDLRA/Training/Defs.lean) | Dynamical low-rank training: definitions | 0 |  |
-| [`Training/Descent`](../../LeanDLRA/Training/Descent.lean) | Dynamical low-rank training: loss descent and convergence | 66 | [2306.01485](https://arxiv.org/abs/2306.01485), [2406.17887](https://arxiv.org/abs/2406.17887), [2410.18720](https://arxiv.org/abs/2410.18720), [2502.03006](https://arxiv.org/abs/2502.03006), [2505.08022](https://arxiv.org/abs/2505.08022) |
+| [`Training/Descent`](../../LeanDLRA/Training/Descent.lean) | Dynamical low-rank training: loss descent and convergence | 65 | [2306.01485](https://arxiv.org/abs/2306.01485), [2406.17887](https://arxiv.org/abs/2406.17887), [2410.18720](https://arxiv.org/abs/2410.18720), [2502.03006](https://arxiv.org/abs/2502.03006), [2505.08022](https://arxiv.org/abs/2505.08022) |
 | [`Training/FactorizedDynamics`](../../LeanDLRA/Training/FactorizedDynamics.lean) | Factor-wise (LoRA-type) dynamics versus gauge-free Riemannian/DLRT steps | 33 | [2209.13569](https://arxiv.org/abs/2209.13569), [2306.00897](https://arxiv.org/abs/2306.00897), [2601.08882](https://arxiv.org/abs/2601.08882) |
 | [`Training/FederatedDescent`](../../LeanDLRA/Training/FederatedDescent.lean) | The step-size constant of the FeDLRT descent bound | 20 |  |
 | [`Training/FederatedFixedPoints`](../../LeanDLRA/Training/FederatedFixedPoints.lean) | Fixed points of federated low-rank training with and without variance correction | 4 | [2406.17887](https://arxiv.org/abs/2406.17887) |
