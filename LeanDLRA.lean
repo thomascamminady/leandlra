@@ -188,6 +188,7 @@ import LeanDLRA.Research.ObliqueProjectorRankLowerBound
 import LeanDLRA.Research.ParallelKernelErrorBound
 import LeanDLRA.Research.PerturbedSylvester
 import LeanDLRA.Research.PlainCommutingRank
+import LeanDLRA.Research.PlainRankOneForcing
 import LeanDLRA.Research.PlainTruncationRank
 import LeanDLRA.Research.RankInformationUpperBound
 import LeanDLRA.Research.RankOneGalerkinBarrier
