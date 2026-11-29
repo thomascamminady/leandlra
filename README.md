@@ -22,7 +22,7 @@ merge checks that only the standard axioms `propext`, `Classical.choice` and `Qu
 
 <!-- status:start -->
 
-* Core library: 269 modules, 5649 theorems and lemmas, 67 papers cited by arXiv identifier.
+* Core library: 280 modules, 5873 theorems and lemmas, 69 papers cited by arXiv identifier.
 * Catalogue: 362 modules, 13376 theorems and lemmas, 180 papers cited by arXiv identifier.
 
 <!-- status:end -->
