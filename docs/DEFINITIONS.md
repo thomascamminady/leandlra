@@ -10,7 +10,7 @@ definitions relate to each other is the subject of [CONCEPTS.md](CONCEPTS.md). F
 structures, instances and notations are not listed; they are in the file of their
 structure or type.
 
-The core has 288 modules with 699 definitions (0 of them without a docstring) and 91 private definitions, which are helpers of one file and are not listed.
+The core has 296 modules with 704 definitions (0 of them without a docstring) and 91 private definitions, which are helpers of one file and are not listed.
 
 ## Numbers by folder
 
@@ -33,7 +33,7 @@ The core has 288 modules with 699 definitions (0 of them without a docstring) an
 | `LinearAlgebra/SVD` | 1 | 6 | 0 |
 | `Matrix` | 3 | 16 | 0 |
 | `Randomized` | 3 | 18 | 0 |
-| `Research` | 32 | 244 | 0 |
+| `Research` | 33 | 249 | 0 |
 | `Stability` | 2 | 13 | 0 |
 | `Stiff` | 2 | 27 | 0 |
 | `Stochastic` | 1 | 2 | 0 |
@@ -443,11 +443,11 @@ The core has 288 modules with 699 definitions (0 of them without a docstring) an
 | `LeanDLRA.DataDriven.drift` | def | [Research/DataDrivenErrorRecursion.lean:119](../LeanDLRA/Research/DataDrivenErrorRecursion.lean#L119) | The drift `s n = ‖Π (n + 1) (1 - Π n)‖` of consecutive Galerkin spaces. |
 | `LeanDLRA.DiscreteTurningLowerBoundExample.stepTanErr` | def | [Research/DiscreteTurningLowerBound.lean:71](../LeanDLRA/Research/DiscreteTurningLowerBound.lean#L71) | The tangential error `β_j` of the data: `β_0 = 0` and `β_{j+1} = cos h β_j + ε sin h + f (ε (1 - cos h) + β_j sin h)`. |
 | `LeanDLRA.DiscreteTurningLowerBoundExample.stepData` | def | [Research/DiscreteTurningLowerBound.lean:77](../LeanDLRA/Research/DiscreteTurningLowerBound.lean#L77) | The data `A j = Y(j h) + β_j B(j h) + ε N(j h)`. |
-| `LeanDLRA.DissipativeInformationBoundExample.feedField` | def | [Research/DissipativeInformationBound.lean:285](../LeanDLRA/Research/DissipativeInformationBound.lean#L285) | The field `F_c(t, Z) = μ a e₁e₁ᵀ + e₂e₂ᵀ - μ Z + c dist(Z, M_{≤ 1}) e₂e₂ᵀ`: the perturbation acts on the neglected mode. |
-| `LeanDLRA.DissipativeInformationBoundExample.feedY` | def | [Research/DissipativeInformationBound.lean:290](../LeanDLRA/Research/DissipativeInformationBound.lean#L290) | The solution `y(t) = (1 - e^{-νt}) / ν` of `y' = 1 - ν y`, `y(0) = 0`. |
-| `LeanDLRA.DissipativeInformationBoundExample.feedSol` | def | [Research/DissipativeInformationBound.lean:293](../LeanDLRA/Research/DissipativeInformationBound.lean#L293) | The curve `A_c(t) = diag(a, y_{μ-c}(t))`. |
-| `LeanDLRA.DissipativeInformationBoundExample.quarterTurn` | def | [Research/DissipativeInformationBound.lean:636](../LeanDLRA/Research/DissipativeInformationBound.lean#L636) | The rotation by a right angle of the plane, acting on rows of length two. |
-| `LeanDLRA.DissipativeInformationBoundExample.turnField` | def | [Research/DissipativeInformationBound.lean:639](../LeanDLRA/Research/DissipativeInformationBound.lean#L639) | The linear field `Z ↦ ℓ Z + c Z J` on `1 × 2` matrices, `J` the rotation by a right angle. |
+| `LeanDLRA.DissipativeInformationBoundExample.feedField` | def | [Research/DissipativeInformationBound.lean:293](../LeanDLRA/Research/DissipativeInformationBound.lean#L293) | The field `F_c(t, Z) = μ a e₁e₁ᵀ + e₂e₂ᵀ - μ Z + c dist(Z, M_{≤ 1}) e₂e₂ᵀ`: the perturbation acts on the neglected mode. |
+| `LeanDLRA.DissipativeInformationBoundExample.feedY` | def | [Research/DissipativeInformationBound.lean:298](../LeanDLRA/Research/DissipativeInformationBound.lean#L298) | The solution `y(t) = (1 - e^{-νt}) / ν` of `y' = 1 - ν y`, `y(0) = 0`. |
+| `LeanDLRA.DissipativeInformationBoundExample.feedSol` | def | [Research/DissipativeInformationBound.lean:301](../LeanDLRA/Research/DissipativeInformationBound.lean#L301) | The curve `A_c(t) = diag(a, y_{μ-c}(t))`. |
+| `LeanDLRA.DissipativeInformationBoundExample.quarterTurn` | def | [Research/DissipativeInformationBound.lean:684](../LeanDLRA/Research/DissipativeInformationBound.lean#L684) | The rotation by a right angle of the plane, acting on rows of length two. |
+| `LeanDLRA.DissipativeInformationBoundExample.turnField` | def | [Research/DissipativeInformationBound.lean:687](../LeanDLRA/Research/DissipativeInformationBound.lean#L687) | The linear field `Z ↦ ℓ Z + c Z J` on `1 × 2` matrices, `J` the rotation by a right angle. |
 | `LeanDLRA.ExponentialSumRankExample.lyapW` | def | [Research/ExponentialSumRank.lean:514](../LeanDLRA/Research/ExponentialSumRank.lean#L514) | The forcing factor `[1; 1]`. |
 | `LeanDLRA.ExponentialSumRankExample.lyapG` | def | [Research/ExponentialSumRank.lean:517](../LeanDLRA/Research/ExponentialSumRank.lean#L517) | The right-hand side `[[1, 1], [1, 1]]` of rank one. |
 | `LeanDLRA.ExponentialSumRankExample.lyapZ` | def | [Research/ExponentialSumRank.lean:521](../LeanDLRA/Research/ExponentialSumRank.lean#L521) | The solution of `P Z + Z P = G` for `P = diag(1, 2)`: the Cauchy matrix `Z_ij = 1 / (λ_i + λ_j)` with `λ = (1, 2)`. |
@@ -563,6 +563,11 @@ The core has 288 modules with 699 definitions (0 of them without a docstring) an
 | `LeanDLRA.StochasticDescent.SameBatchExample.Pd` | def | [Research/SameMinibatchAugmentation.lean:336](../LeanDLRA/Research/SameMinibatchAugmentation.lean#L336) | The projector onto `span{e₁, (e₂ + e₃)/√2}`. |
 | `LeanDLRA.StochasticDescent.SameBatchExample.loss` | def | [Research/SameMinibatchAugmentation.lean:459](../LeanDLRA/Research/SameMinibatchAugmentation.lean#L459) | The quadratic loss `ℒ(W) = ½ ‖W - W₀ + G‖²` (identity Hessian, `β = 1`). |
 | `LeanDLRA.StochasticDescent.SameBatchExample.grad` | def | [Research/SameMinibatchAugmentation.lean:462](../LeanDLRA/Research/SameMinibatchAugmentation.lean#L462) | Its gradient `∇ℒ(W) = W - W₀ + G`. |
+| `LeanDLRA.ShuttleKernelGrowthExample.scaledObliqueProj` | def | [Research/ShuttleKernelGrowth.lean:62](../LeanDLRA/Research/ShuttleKernelGrowth.lean#L62) | The method `Π_ω(Y) X = P(Y) X - ω P(Y) (L (X - P(Y) X) R)` with `P(Y)` the orthogonal tangent projector at `Y`, `L = leftTurn` and `R = rightTurn`. |
+| `LeanDLRA.ShuttleKernelGrowthExample.frameMat` | def | [Research/ShuttleKernelGrowth.lean:119](../LeanDLRA/Research/ShuttleKernelGrowth.lean#L119) | The matrix `u(θ) βᵀ + u⊥(θ) δᵀ` with `β = (β₁, β₂)` and `δ = (δ₁, δ₂)` in the last two columns: `β` is the tangential and `δ` the normal coefficient at `u(θ) e₁ᵀ`. |
+| `LeanDLRA.ShuttleKernelGrowthExample.shuttleAngle` | def | [Research/ShuttleKernelGrowth.lean:211](../LeanDLRA/Research/ShuttleKernelGrowth.lean#L211) | The angle `a (1 - cos t) / 2` of the state: from `0` to `a` and back in time `2π`. |
+| `LeanDLRA.ShuttleKernelGrowthExample.shuttleGain` | def | [Research/ShuttleKernelGrowth.lean:214](../LeanDLRA/Research/ShuttleKernelGrowth.lean#L214) | The gain `a (t - sin t cos t) / 4`, the integral of `θ'(t) sin t`. |
+| `LeanDLRA.ShuttleKernelGrowthExample.shuttleError` | def | [Research/ShuttleKernelGrowth.lean:218](../LeanDLRA/Research/ShuttleKernelGrowth.lean#L218) | The prescribed error `D(t)`: normal coefficient `ε sin t · E`, tangential coefficient `ε ((1 - ω²) G E + ω sin t · J E)` with `E = (cos ω θ, -sin ω θ)`. |
 | `LeanDLRA.StationaryDominationExample.exA` | def | [Research/StationaryDomination.lean:343](../LeanDLRA/Research/StationaryDomination.lean#L343) | The stacked vector `[1; 1]`. |
 | `LeanDLRA.StationaryDominationExample.exB` | def | [Research/StationaryDomination.lean:346](../LeanDLRA/Research/StationaryDomination.lean#L346) | The stacked vector `[1; -1]`. |
 | `LeanDLRA.StationaryDominationExample.exW₀` | def | [Research/StationaryDomination.lean:349](../LeanDLRA/Research/StationaryDomination.lean#L349) | The stacked factor `W₀ = [3 exA, 0]` of the start. |

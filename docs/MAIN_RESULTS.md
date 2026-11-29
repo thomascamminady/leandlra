@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit 4988ad7 (2026-11-30). A theorem is quoted from its
+files and were compared with them at commit 96cf93e (2026-11-30). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -2308,12 +2308,12 @@ do not depend on time the constant proved above is still `1`.
 For the upper side, two `L`-Lipschitz fields that agree on the matrices of rank at most `k` have
 solutions with, in [`Research/InformationPairBound.lean`](../LeanDLRA/Research/InformationPairBound.lean):
 
-`InformationPairBound.norm_sub_le_exp_mul_add_integral_min_distLR` in [`LeanDLRA/Research/InformationPairBound.lean`, lines 74–81](../LeanDLRA/Research/InformationPairBound.lean#L74-L81):
+`InformationPairBound.norm_sub_le_exp_mul_add_integral_min_distLR` in [`LeanDLRA/Research/InformationPairBound.lean`, lines 88–95](../LeanDLRA/Research/InformationPairBound.lean#L88-L95):
 
 ```lean
 theorem norm_sub_le_exp_mul_add_integral_min_distLR {F₁ F₂ : ℝ → Matrix m n ℝ → Matrix m n ℝ}
     {A₁ A₂ : ℝ → Matrix m n ℝ} {L T : ℝ} {k : ℕ} (hF₁ : IsLipschitzField F₁ L)
-    (hF₂ : IsLipschitzField F₂ L) (hL : 0 ≤ L)
+    (hF₂ : IsLipschitzField F₂ L)
     (heq : ∀ t (Y : Matrix m n ℝ), Y.rank ≤ k → F₁ t Y = F₂ t Y)
     (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T) :
     ‖A₁ T - A₂ T‖ ≤ Real.exp (L * T) * ‖A₁ 0 - A₂ 0‖ +
@@ -2325,7 +2325,7 @@ theorem norm_sub_le_exp_mul_add_integral_min_distLR {F₁ F₂ : ℝ → Matrix 
 Hence a method that returns the final value of the solution of some `L`-Lipschitz field with the
 same values on the matrices of rank at most `k` has the error at most `2 e^{LT} L ∫ distLR k (A)`:
 
-`InformationPairBound.exists_method_norm_sub_le_two_mul_exp_mul_integral_distLR` in [`LeanDLRA/Research/InformationPairBound.lean`, lines 261–268](../LeanDLRA/Research/InformationPairBound.lean#L261-L268):
+`InformationPairBound.exists_method_norm_sub_le_two_mul_exp_mul_integral_distLR` in [`LeanDLRA/Research/InformationPairBound.lean`, lines 217–224](../LeanDLRA/Research/InformationPairBound.lean#L217-L224):
 
 ```lean
 theorem exists_method_norm_sub_le_two_mul_exp_mul_integral_distLR (A₀ : Matrix m n ℝ) {L T : ℝ}
@@ -2357,7 +2357,7 @@ The explicit method of the full-state paragraph, Euler with the field evaluated 
 approximation of the state, is not shown to have the rate `L`. For evaluation points `W` with
 `‖W - Y‖ ≤ ρ ‖Z - Y‖` for all `Y` of rank at most `k`:
 
-`InformationPairBound.norm_sub_le_exp_mul_add_integral_of_eval_ratio` in [`LeanDLRA/Research/InformationPairBound.lean`, lines 303–312](../LeanDLRA/Research/InformationPairBound.lean#L303-L312):
+`InformationPairBound.norm_sub_le_exp_mul_add_integral_of_eval_ratio` in [`LeanDLRA/Research/InformationPairBound.lean`, lines 258–267](../LeanDLRA/Research/InformationPairBound.lean#L258-L267):
 
 ```lean
 theorem norm_sub_le_exp_mul_add_integral_of_eval_ratio
@@ -2414,12 +2414,12 @@ has the weight `e^{-μ (T - s)}`, which is not the weight of the one-sided const
 matrices of rank at most `k`, one of them one-sided Lipschitz with the constant `ℓ`, and differ by
 at most `c distLR k` everywhere:
 
-`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_oneSided` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 85–91](../LeanDLRA/Research/DissipativeInformationBound.lean#L85-L91):
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_oneSided` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 104–110](../LeanDLRA/Research/DissipativeInformationBound.lean#L104-L110):
 
 ```lean
 theorem norm_sub_le_exp_mul_add_integral_distLR_of_oneSided
     {F₁ F₂ : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A₁ A₂ : ℝ → Matrix m n ℝ} {ℓ c T : ℝ} {k : ℕ}
-    (hF₁ : IsOneSidedLipschitzField F₁ ℓ) (hc : 0 ≤ c)
+    (hF₁ : IsOneSidedLipschitzField F₁ ℓ)
     (hdiff : ∀ t Z, ‖F₁ t Z - F₂ t Z‖ ≤ c * distLR k Z)
     (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T) :
     ‖A₁ T - A₂ T‖ ≤ Real.exp (ℓ * T) * ‖A₁ 0 - A₂ 0‖ +
@@ -2428,7 +2428,7 @@ theorem norm_sub_le_exp_mul_add_integral_distLR_of_oneSided
 
 The pointwise hypothesis holds with `c = 2 L` when `F + μ·id` is `L`-Lipschitz:
 
-`DissipativeInformationBound.norm_sub_le_two_mul_distLR_of_shift` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 133–137](../LeanDLRA/Research/DissipativeInformationBound.lean#L133-L137):
+`DissipativeInformationBound.norm_sub_le_two_mul_distLR_of_shift` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 152–156](../LeanDLRA/Research/DissipativeInformationBound.lean#L152-L156):
 
 ```lean
 theorem norm_sub_le_two_mul_distLR_of_shift {f₁ f₂ : Matrix m n ℝ → Matrix m n ℝ} {L μ : ℝ}
@@ -2449,7 +2449,7 @@ and the rate are attained, for `2 × 2` matrices and rank one, by the feedback p
 `F_c(t, Z) = μ a e₁e₁ᵀ + e₂e₂ᵀ - μ Z + c distLR 1 Z · e₂e₂ᵀ`, `c = ± L`, `0 ≤ L < μ`,
 `1/(μ - L) ≤ a`:
 
-`DissipativeInformationBoundExample.norm_feedSol_sub_eq_integral` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 401–405](../LeanDLRA/Research/DissipativeInformationBound.lean#L401-L405):
+`DissipativeInformationBoundExample.norm_feedSol_sub_eq_integral` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 409–413](../LeanDLRA/Research/DissipativeInformationBound.lean#L409-L413):
 
 ```lean
 theorem norm_feedSol_sub_eq_integral {μ a L T : ℝ} (hL : 0 ≤ L) (hLμ : L < μ)
@@ -2481,12 +2481,12 @@ stationary regime up to the factor `|ℓ| / Λ`, which is near `1` only for `L �
 
 For a given curve `Z` the rate is `ℓ + L`:
 
-`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_defect` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 218–226](../LeanDLRA/Research/DissipativeInformationBound.lean#L218-L226):
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_defect` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 253–261](../LeanDLRA/Research/DissipativeInformationBound.lean#L253-L261):
 
 ```lean
 theorem norm_sub_le_exp_mul_add_integral_distLR_of_defect
     {F : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A Z Z' : ℝ → Matrix m n ℝ} {ℓ L T η : ℝ} {k : ℕ}
-    (hF : IsOneSidedLipschitzField F ℓ) (hL : 0 ≤ L) (hη : 0 ≤ η)
+    (hF : IsOneSidedLipschitzField F ℓ) (hL : 0 ≤ L)
     (hA : ODESolution F A 0 T) (hZc : ContinuousOn Z (Icc 0 T))
     (hZ : ∀ t ∈ Ico (0 : ℝ) T, HasDerivWithinAt Z (Z' t) (Ici t) t)
     (hdef : ∀ t ∈ Ico (0 : ℝ) T, ‖Z' t - F t (Z t)‖ ≤ L * distLR k (Z t) + η)

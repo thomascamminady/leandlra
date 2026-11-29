@@ -15,6 +15,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Foundations/Localization`](../../LeanDLRA/Foundations/Localization.lean) | Localisation: tube hypotheses, global extension, bootstrap and continuation | 67 |  |
 | [`Foundations/ODE`](../../LeanDLRA/Foundations/ODE.lean) | ODE toolkit for dynamical low-rank error analysis | 11 |  |
 | [`Foundations/OneSided`](../../LeanDLRA/Foundations/OneSided.lean) | One-sided Lipschitz vector fields: stability for stiff and dissipative problems | 45 |  |
+| [`Foundations/OneSidedComparison`](../../LeanDLRA/Foundations/OneSidedComparison.lean) | Two solutions of one-sided Lipschitz fields with a defect that depends on time | 3 | [2403.19234](https://arxiv.org/abs/2403.19234) |
 | [`Foundations/Projector`](../../LeanDLRA/Foundations/Projector.lean) | Orthogonal projectors and the tangent-space operator calculus | 22 |  |
 | [`Foundations/SweepAposteriori`](../../LeanDLRA/Foundations/SweepAposteriori.lean) | A posteriori error bound through a lagged sweep | 3 |  |
 
@@ -319,13 +320,15 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/CircleArcChords`](../../LeanDLRA/Research/CircleArcChords.lean) | Turning a complex number to a prescribed real part, and the chords of the arc | 9 |  |
 | [`Research/DataDrivenErrorRecursion`](../../LeanDLRA/Research/DataDrivenErrorRecursion.lean) | Pythagorean error recursion for data-driven BUG and KSL | 32 | [1507.07953](https://arxiv.org/abs/1507.07953) |
 | [`Research/DiscreteTurningLowerBound`](../../LeanDLRA/Research/DiscreteTurningLowerBound.lean) | One-step integrators on a turning frame: error `ε N h` after `N` steps of angle `h` | 33 |  |
-| [`Research/DissipativeInformationBound`](../../LeanDLRA/Research/DissipativeInformationBound.lean) | Upper bounds with the one-sided rate for fields known on low-rank matrices | 40 | [1902.09788](https://arxiv.org/abs/1902.09788), [2403.19234](https://arxiv.org/abs/2403.19234) |
+| [`Research/DissipativeInformationBound`](../../LeanDLRA/Research/DissipativeInformationBound.lean) | Upper bounds with the one-sided rate for fields known on low-rank matrices | 42 | [1902.09788](https://arxiv.org/abs/1902.09788), [2403.19234](https://arxiv.org/abs/2403.19234) |
 | [`Research/DynamicRecompression`](../../LeanDLRA/Research/DynamicRecompression.lean) | Tolerance truncation in time stepping: rank freeze and dynamic recompression | 10 | [1304.7796](https://arxiv.org/abs/1304.7796) |
 | [`Research/ExplicitMidpointCapture`](../../LeanDLRA/Research/ExplicitMidpointCapture.lean) | The capture defect of the explicit midpoint step | 38 |  |
 | [`Research/ExplicitMidpointGalerkin`](../../LeanDLRA/Research/ExplicitMidpointGalerkin.lean) | The explicit midpoint Galerkin step in augmented bases | 20 |  |
 | [`Research/ExplicitMidpointRun`](../../LeanDLRA/Research/ExplicitMidpointRun.lean) | Runs of the explicit midpoint method in augmented bases: existence and second-order error | 23 |  |
 | [`Research/ExponentialSumRank`](../../LeanDLRA/Research/ExponentialSumRank.lean) | Ranks of Lyapunov solutions from one scalar approximation of `1 / x` | 32 |  |
 | [`Research/ExtrapolatedEulerBUGStiff`](../../LeanDLRA/Research/ExtrapolatedEulerBUGStiff.lean) | Extrapolated backward Euler for a stiff row operator: contraction, run bound, defect estimator | 15 |  |
+| [`Research/ExtrapolatedEulerBUGStiffDefect`](../../LeanDLRA/Research/ExtrapolatedEulerBUGStiffDefect.lean) | Local error of Galerkin steps in two-level bases in terms of invariance defects | 27 |  |
+| [`Research/ExtrapolatedEulerDamping`](../../LeanDLRA/Research/ExtrapolatedEulerDamping.lean) | Extrapolated backward Euler: damping, and the distance to the implicit midpoint step | 10 |  |
 | [`Research/FederatedConvexThreshold`](../../LeanDLRA/Research/FederatedConvexThreshold.lean) | FeDLRT with convex clients: descent up to `s⋆ λ β < 2` | 5 |  |
 | [`Research/FederatedDescentThreshold`](../../LeanDLRA/Research/FederatedDescentThreshold.lean) | The descent threshold of the FeDLRT round | 23 | [2406.17887](https://arxiv.org/abs/2406.17887) |
 | [`Research/FederatedManySteps`](../../LeanDLRA/Research/FederatedManySteps.lean) | FeDLRT with averaged gradients: descent for every number of local steps | 5 |  |
@@ -356,6 +359,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/InformationLowerBoundGeneral`](../../LeanDLRA/Research/InformationLowerBoundGeneral.lean) | The two-field lower bound for low-rank information in every dimension and rank | 49 |  |
 | [`Research/InformationPairBound`](../../LeanDLRA/Research/InformationPairBound.lean) | Upper bounds with the rate `L` for fields known on low-rank matrices | 7 |  |
 | [`Research/IntegratorErrorOrder`](../../LeanDLRA/Research/IntegratorErrorOrder.lean) | An error partial order of KSL, BUG, augmented BUG and parallel BUG | 53 |  |
+| [`Research/KernelTurningBound`](../../LeanDLRA/Research/KernelTurningBound.lean) | The kernel of an oblique tangent projector must turn: a bound from below | 5 |  |
 | [`Research/LoewnerRank`](../../LeanDLRA/Research/LoewnerRank.lean) | Ranks of truncated backward Euler runs through the Loewner order | 9 | [1304.7796](https://arxiv.org/abs/1304.7796) |
 | [`Research/ObliqueProjectorLowerBound`](../../LeanDLRA/Research/ObliqueProjectorLowerBound.lean) | Oblique tangent projectors on `2 × 2` rank-one states: error `2π k ε` at normal component `ε` | 50 |  |
 | [`Research/ObliqueProjectorRankLowerBound`](../../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean) | Oblique tangent projectors of rank `r` on `m × n` matrices: error `2π k ε` at normal component `ε` | 52 |  |
@@ -370,6 +374,9 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/RankOneStateMatrix`](../../LeanDLRA/Research/RankOneStateMatrix.lean) | Antipodal collisions of the state map on `2 × 2` matrices: two data with the same state | 8 |  |
 | [`Research/RankStatePrice`](../../LeanDLRA/Research/RankStatePrice.lean) | The loss of a state of rank `r` along a turning frame, and buffer modes | 13 |  |
 | [`Research/SameMinibatchAugmentation`](../../LeanDLRA/Research/SameMinibatchAugmentation.lean) | Stochastic descent of DLRT: same-minibatch augmentation (draft) | 76 | [2410.18720](https://arxiv.org/abs/2410.18720) |
+| [`Research/ShuttleKernelGrowth`](../../LeanDLRA/Research/ShuttleKernelGrowth.lean) | Oblique tangent projectors on a there-and-back arc: error growth at the turning rate of the kernel | 18 |  |
+| [`Research/SplitIncrementGrowth`](../../LeanDLRA/Research/SplitIncrementGrowth.lean) | Normal kicks and exact moves: one data sequence for two integrators | 6 |  |
+| [`Research/SplittingContinuation`](../../LeanDLRA/Research/SplittingContinuation.lean) | Two data with one state: an exact common continuation from a splitting | 11 |  |
 | [`Research/StackedTruncation`](../../LeanDLRA/Research/StackedTruncation.lean) | Ranks of a rectangular low-rank backward Euler scheme with stacked-factor truncation | 12 |  |
 | [`Research/StationaryDomination`](../../LeanDLRA/Research/StationaryDomination.lean) | Domination of backward Euler runs by a stationary solution, and ranks free of the step count | 54 | [1407.6208](https://arxiv.org/abs/1407.6208) |
 | [`Research/StiffEnergyGalerkin`](../../LeanDLRA/Research/StiffEnergyGalerkin.lean) | Stiff problems: an energy bound for the Galerkin step without coupling numbers | 10 |  |
@@ -384,6 +391,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/SylvesterFlows`](../../LeanDLRA/Research/SylvesterFlows.lean) | The rank-adaptive BUG step on fields of Sylvester type: the auxiliary flows exist | 12 |  |
 | [`Research/SylvesterGlobal`](../../LeanDLRA/Research/SylvesterGlobal.lean) | The rank-adaptive BUG integrator is of global order two on fields of Sylvester type | 1 |  |
 | [`Research/TruncatedEvaluationGrowth`](../../LeanDLRA/Research/TruncatedEvaluationGrowth.lean) | Error growth of a full-state method that evaluates the field at truncations | 15 |  |
+| [`Research/TruncatedIncrementEnergy`](../../LeanDLRA/Research/TruncatedIncrementEnergy.lean) | Truncation after every increment as a Galerkin recursion with tangent projectors | 6 |  |
 | [`Research/TurningFrameConstantRank`](../../LeanDLRA/Research/TurningFrameConstantRank.lean) | The error of the projected equation in frame speed times normal part: constant rank suffices | 15 |  |
 | [`Research/TurningFrameFactored`](../../LeanDLRA/Research/TurningFrameFactored.lean) | The error of the projected equation in frame speed times normal part, for factored solutions | 32 |  |
 | [`Research/TurningFrameGrowth`](../../LeanDLRA/Research/TurningFrameGrowth.lean) | A state-dependent instance of the frame-speed bound: growth rate `c` on a turning frame | 16 |  |
