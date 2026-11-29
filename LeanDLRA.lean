@@ -140,6 +140,7 @@ import LeanDLRA.Randomized.DRSVDRun
 import LeanDLRA.Randomized.DRSVDStep
 import LeanDLRA.Randomized.ObliqueBUG
 import LeanDLRA.Randomized.RandomizedBUG
+import LeanDLRA.Research.ADIShiftRank
 import LeanDLRA.Research.AugmentationRank
 import LeanDLRA.Research.DataDrivenErrorRecursion
 import LeanDLRA.Research.DynamicRecompression
