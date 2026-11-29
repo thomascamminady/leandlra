@@ -51,11 +51,16 @@ with the opposite sign, the minus sign is part of `Ψ`.
   value.
 * `MatrixBUG.exists_odeSolution_conj_of_lipschitz`: the same for a field `F` that is Lipschitz
   and continuous in time on `[a, b]` and need not be bounded, for example a linear field.
+* `MatrixBUG.odeSolution_affine`: the affine function `t ↦ y₀ + (t - a) c` solves the
+  differential equation with the constant field `c`. With a constant `F` every substep of the
+  matrix integrators is such an equation, which makes their satisfiability examples explicit.
 
 ## Implementation notes
 
 The declarations are in the namespace `MatrixBUG`, under the names by which the matrix
-integrators refer to them. Nothing in this file depends on matrices.
+integrators refer to them. Nothing in this file depends on matrices. The matrix integrators
+(BUG, projector-splitting, parallel BUG, and the symmetry-preservation results) use the lifting,
+Lipschitz and affine-solution statements of this file and do not restate them.
 
 `exists_odeSolution_conj_of_lipschitz` asks for an inner product on the space `E'` of the
 factor, because the existence theorem for Lipschitz fields without a bound,
@@ -128,6 +133,21 @@ theorem exists_odeSolution_conj [CompleteSpace E'] {F : ℝ → E → E} {L B : 
     (isBoundedField_conj hB Φ Ψ) (fun x => Ψ.continuous.comp (hc (Φ x))) hab y₀
 
 end Conj
+
+/-! ### Affine solutions of constant fields -/
+
+section Affine
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- The affine function `t ↦ y₀ + (t - a) c` solves the ODE with the constant field `c` (used in
+the satisfiability examples, where `F` is constant and all substeps are explicit). -/
+theorem odeSolution_affine (y₀ c : E) (a b : ℝ) :
+    ODESolution (fun _ _ => c) (fun t => y₀ + (t - a) • c) a b :=
+  .of_hasDerivAt (fun t => by
+    simpa using (((hasDerivAt_id t).sub_const a).smul_const c).const_add y₀) a b
+
+end Affine
 
 /-! ### Existence without a bound on the field -/
 

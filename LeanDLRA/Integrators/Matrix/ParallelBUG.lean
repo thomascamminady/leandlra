@@ -43,9 +43,10 @@ which is then truncated to `Y₁` with `‖Y₁ - Ŷ₁‖ ≤ ϑ`.
   `[t₀, t₁)`, then `‖Û Ŝ₁ V̂ᵀ - A(t₁)‖ ≤ h (7 L B h + ε)`; `IsStep.local_error_truncated` adds the
   truncation error `ϑ`; `IsStep.local_error_of_timeLipschitz` needs the bound only at `(t₀, Y₀)`.
 * `IsStep.orthonormal_capture`: with orthonormal `Ũ₁`, the augmented basis `Û` is orthonormal
-  and spans `K(t₁)` and `U₀` (as in the paper); `exists_compl_capture`: such `Ũ₁` with `r`
-  columns exist if `2 r ≤ m`; `compl_capture_proj`: for every `m`, `Ũ₁ = I - U₀U₀ᵀ` is an
-  admissible choice of new directions.
+  and spans `K(t₁)` and `U₀` (as in the paper); such `Ũ₁` with `r` columns exist if `2 r ≤ m`
+  (`exists_orthonormal_capture_compl_fin` of `Matrix/Orthonormal.lean`, applied to `U₀`,
+  `K(t₁)` and likewise to `V₀`, `L(t₁)`); `compl_capture_proj`: for every `m`,
+  `Ũ₁ = I - U₀U₀ᵀ` is an admissible choice of new directions.
 * `global_error_paper` (**Theorem 4.1** of [CerutiKuschLubich2024], verbatim form): for the
   rank-adaptive parallel integrator with ranks `rₖ` changing from step to step, truncation
   tolerance `ϑ` and Assumption 2 of the paper exactly as stated,
@@ -90,8 +91,8 @@ namespace LeanDLRA
 
 namespace MatrixParallelBUG
 
-open MatrixKSL (kField lField odeSolution_kField odeSolution_lField odeSolution_comp_clm
-  odeSolution_affine)
+open MatrixKSL (kField lField odeSolution_kField odeSolution_lField)
+open MatrixBUG (odeSolution_comp_clm odeSolution_affine)
 
 /-! ### The S-step field -/
 
@@ -376,19 +377,13 @@ end IsStep
 
 end Step
 
-/-! ### Existence of the new directions -/
+/-! ### Existence of the new directions
 
-/-- **Existence of orthonormal new directions** ([CerutiKuschLubich2024, §3.1], "orthonormal basis
-of the range of `(U₀, K(t₁))`"): for `U₀ ∈ ℝ^{m×r}` with orthonormal columns, `K₁ ∈ ℝ^{m×r}` and
-`2 r ≤ m`, there is `Ũ₁ ∈ ℝ^{m×r}` with orthonormal columns, `Ũ₁ᵀ U₀ = 0`, capturing
-`(I - U₀U₀ᵀ) K₁`. (The same lemma applied to `V₀`, `L(t₁)` gives `Ṽ₁`.) Without `2 r ≤ m`, see
-`compl_capture_proj`. -/
-theorem exists_compl_capture {m : Type*} [Fintype m] [DecidableEq m] {r : ℕ}
-    (U₀ : Matrix m (Fin r) ℝ) (hU₀ : U₀ᵀ * U₀ = 1) (K₁ : Matrix m (Fin r) ℝ)
-    (hr : r + r ≤ Fintype.card m) :
-    ∃ U₁ : Matrix m (Fin r) ℝ, U₁ᵀ * U₁ = 1 ∧ U₁ᵀ * U₀ = 0 ∧
-      U₁ * U₁ᵀ * ((1 - U₀ * U₀ᵀ) * K₁) = (1 - U₀ * U₀ᵀ) * K₁ :=
-  exists_orthonormal_capture_compl_fin U₀ hU₀ K₁ hr
+For `U₀` with orthonormal columns, `K(t₁)` with `r` columns and `2 r ≤ m`, orthonormal new
+directions `Ũ₁` with `r` columns, `Ũ₁ᵀ U₀ = 0`, capturing `(I - U₀U₀ᵀ) K(t₁)` exist by
+`exists_orthonormal_capture_compl_fin` ([CerutiKuschLubich2024, §3.1]); the same statement for
+`V₀`, `L(t₁)` gives `Ṽ₁`. Without a condition on `m`, `compl_capture_proj` below gives an
+admissible choice. -/
 
 /-- **Admissible new directions in every dimension.**  For any `U₀` with orthonormal columns
 (no condition on `m`), `Ũ₁ = I - U₀U₀ᵀ` (with `m` columns) satisfies `Ũ₁ᵀ U₀ = 0`, captures

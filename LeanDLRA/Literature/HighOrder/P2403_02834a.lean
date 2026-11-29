@@ -1292,7 +1292,7 @@ theorem odeSolution_sFieldAug {F : ℝ → Matrix m n ℝ → Matrix m n ℝ} {U
     (hS : ODESolution (sFieldAug Uh Vh F) S t₀ t₁) :
     ODESolution (fun t x => leftProj Uh (rightProj Vh (F t x))) (fun t => Uh * S t * Vhᵀ)
       t₀ t₁ :=
-  MatrixKSL.odeSolution_comp_clm hS
+  MatrixBUG.odeSolution_comp_clm hS
     ((Frobenius.rightMulCLM Vhᵀ).comp (Frobenius.leftMulCLM Uh)) fun t x => by
       simp only [ContinuousLinearMap.comp_apply, Frobenius.leftMulCLM_apply,
         Frobenius.rightMulCLM_apply, leftProj_rightProj_apply, sFieldAug]

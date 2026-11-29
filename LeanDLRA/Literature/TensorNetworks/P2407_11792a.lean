@@ -263,7 +263,7 @@ example : MatrixKSL.IsStep (r := Unit) (cmeField (R := Fin 0) (X₀ := Unit) (X�
     (fun _ => id) (fun _ => id) 0 0) 0 1 1 1 1 1 1 (fun _ => 1) (fun _ => 1) (fun _ => 1) := by
   have hc : ODESolution (fun _ (_ : Matrix Unit Unit ℝ) => (0 : Matrix Unit Unit ℝ))
       (fun _ => 1) 0 1 := by
-    simpa using MatrixKSL.odeSolution_affine (1 : Matrix Unit Unit ℝ) 0 0 1
+    simpa using MatrixBUG.odeSolution_affine (1 : Matrix Unit Unit ℝ) 0 0 1
   have hk : ∀ (c d : Fin 0 → Unit → Unit → Unit → ℝ),
       (fun (_ : ℝ) => kStepRHS (fun _ => id) c d) = fun _ _ => 0 :=
     fun c d => funext fun _ => funext fun K => by ext; simp [kStepRHS]

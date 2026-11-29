@@ -1060,7 +1060,7 @@ theorem isKSLStep (hs : IsAlg1Step D 0 t₀ t₁ X₀ S₀ V₀ K X₁ Ŝ S Lf V
       (fun t => liftL D.Mx D.Mv X₁ (Lf t)) where
   projP₁ := isOrthProj_massLeft hs.orthX₁
   projQ₀ := isOrthProj_massRight hs.orthV₀
-  kSol := MatrixKSL.odeSolution_comp_clm hs.kSol (liftK D.Mx D.Mv V₀) fun t x => by
+  kSol := MatrixBUG.odeSolution_comp_clm hs.kSol (liftK D.Mx D.Mv V₀) fun t x => by
     rw [D.liftK_kField]; simp
   kStart := by
     change ofMat D.Mx D.Mv (K t₀ * V₀ᵀ) = _
@@ -1073,12 +1073,12 @@ theorem isKSLStep (hs : IsAlg1Step D 0 t₀ t₁ X₀ S₀ V₀ K X₁ Ŝ S Lf V
           simp only [Matrix.mul_assoc]
       _ = X₁ * Ŝ * V₀ᵀ := by rw [hs.orthX₁, Matrix.mul_one]
   kNormal := hε
-  sSol := MatrixKSL.odeSolution_comp_clm hs.sSol (liftS D.Mx D.Mv X₁ V₀) fun t x => by
+  sSol := MatrixBUG.odeSolution_comp_clm hs.sSol (liftS D.Mx D.Mv X₁ V₀) fun t x => by
     rw [D.liftS_sRhs]
   sStart := by
     change ofMat D.Mx D.Mv (X₁ * S t₀ * V₀ᵀ) = ofMat D.Mx D.Mv (K t₁ * V₀ᵀ)
     rw [hs.sStart, hs.kQR]
-  lSol := MatrixKSL.odeSolution_comp_clm hs.lSol (liftL D.Mx D.Mv X₁) fun t x => by
+  lSol := MatrixBUG.odeSolution_comp_clm hs.lSol (liftL D.Mx D.Mv X₁) fun t x => by
     rw [D.liftL_lField]; simp
   lStart := by
     change ofMat D.Mx D.Mv (X₁ * (Lf t₀)ᵀ) = ofMat D.Mx D.Mv (X₁ * S t₁ * V₀ᵀ)
@@ -1359,7 +1359,7 @@ theorem liftL_start (hs : IsAlg2Step D δ ϑ t₀ t₁ X₀ S₀ V₀ K Lf Xa Va
 theorem sSol_lift (hs : IsAlg2Step D δ ϑ t₀ t₁ X₀ S₀ V₀ K Lf Xa Va Rx Rx' Rv Rv' Ŝ Qx Qv σ r₁) :
     ODESolution (fun t x => massLeft Xa (massRight Va (D.field t x)))
       (fun t => liftS D.Mx D.Mv Xa Va (Ŝ t)) t₀ t₁ :=
-  MatrixKSL.odeSolution_comp_clm hs.sSol (liftS D.Mx D.Mv Xa Va) fun t x => by
+  MatrixBUG.odeSolution_comp_clm hs.sSol (liftS D.Mx D.Mv Xa Va) fun t x => by
     rw [map_neg, D.liftS_sRhs, neg_neg]
 
 /-- arXiv 2303.01856, Alg. 2: for `δ = 0`, Algorithm 2 is a step of the rank-adaptive BUG
@@ -1381,12 +1381,12 @@ theorem isRankAdaptiveBUGStep
       projP₁ := isOrthProj_massLeft hs.orthXa
       projQ₁ := isOrthProj_massRight hs.orthVa
       comm₁ := massLeft_massRight_comm Xa Va
-      kSol := MatrixKSL.odeSolution_comp_clm hs.kSol (liftK D.Mx D.Mv V₀) fun t x => by
+      kSol := MatrixBUG.odeSolution_comp_clm hs.kSol (liftK D.Mx D.Mv V₀) fun t x => by
         rw [D.liftK_kField]; simp
       kStart := hs.liftK_start
       kCap := hs.kCap
       kNormal := hK
-      lSol := MatrixKSL.odeSolution_comp_clm hs.lSol (liftL D.Mx D.Mv X₀) fun t x => by
+      lSol := MatrixBUG.odeSolution_comp_clm hs.lSol (liftL D.Mx D.Mv X₀) fun t x => by
         rw [D.liftL_lField]; simp
       lStart := hs.liftL_start
       lCap := hs.lCap
@@ -1454,9 +1454,9 @@ theorem local_error_stabilised
     (isOrthProj_massLeft hs.orthX₀) (isOrthProj_massRight hs.orthV₀)
     (isOrthProj_massLeft hs.orthXa) (isOrthProj_massRight hs.orthVa)
     (massLeft_massRight_comm Xa Va) ht₁ hh hA hA₀
-    (MatrixKSL.odeSolution_comp_clm hs.kSol (liftK D.Mx D.Mv V₀) fun t x => by
+    (MatrixBUG.odeSolution_comp_clm hs.kSol (liftK D.Mx D.Mv V₀) fun t x => by
       rw [D.liftK_kField, sub_eq_add_neg]) hs.liftK_start hs.kCap hK
-    (MatrixKSL.odeSolution_comp_clm hs.lSol (liftL D.Mx D.Mv X₀) fun t x => by
+    (MatrixBUG.odeSolution_comp_clm hs.lSol (liftL D.Mx D.Mv X₀) fun t x => by
       rw [D.liftL_lField, sub_eq_add_neg]) hs.liftL_start hs.lCap hL
     hs.sSol_lift hs.start_eq (by rw [hs.augQ, hs.augP]) hsmall
   have h1 := norm_sub_le_norm_sub_add_norm_sub (output D hs.rank_le Xa Va Qx Qv σ)
@@ -1500,15 +1500,15 @@ theorem local_error_stabilised (hs : IsAlg1Step D δ t₀ t₁ X₀ S₀ V₀ K 
     simpa only [← hs.kQR, Matrix.mul_assoc] using this
   have hKs : ODESolution (fun t x => massRight V₀ (D.field t x) + -(δ • D.stabX x))
       (fun t => liftK D.Mx D.Mv V₀ (K t)) t₀ t₁ :=
-    MatrixKSL.odeSolution_comp_clm hs.kSol (liftK D.Mx D.Mv V₀) fun t x => by
+    MatrixBUG.odeSolution_comp_clm hs.kSol (liftK D.Mx D.Mv V₀) fun t x => by
       rw [D.liftK_kField, sub_eq_add_neg]
   have hSs : ODESolution (fun t x => -massLeft X₁ (massRight V₀ (D.field t x)))
       (fun t => liftS D.Mx D.Mv X₁ V₀ (S t)) t₀ t₁ :=
-    MatrixKSL.odeSolution_comp_clm hs.sSol (liftS D.Mx D.Mv X₁ V₀) fun t x => by
+    MatrixBUG.odeSolution_comp_clm hs.sSol (liftS D.Mx D.Mv X₁ V₀) fun t x => by
       rw [D.liftS_sRhs]
   have hLs : ODESolution (fun t x => massLeft X₁ (D.field t x) + -(δ • D.stabV x))
       (fun t => liftL D.Mx D.Mv X₁ (Lf t)) t₀ t₁ :=
-    MatrixKSL.odeSolution_comp_clm hs.lSol (liftL D.Mx D.Mv X₁) fun t x => by
+    MatrixBUG.odeSolution_comp_clm hs.lSol (liftL D.Mx D.Mv X₁) fun t x => by
       rw [D.liftL_lField, sub_eq_add_neg]
   have hS0 : liftS D.Mx D.Mv X₁ V₀ (S t₀) = liftK D.Mx D.Mv V₀ (K t₁) := by
     change ofMat D.Mx D.Mv (X₁ * S t₀ * V₀ᵀ) = ofMat D.Mx D.Mv (K t₁ * V₀ᵀ)
@@ -2943,7 +2943,7 @@ S-step creates the singular value `1`, and the tolerance `ϑ = 2` discards it, s
 2`. -/
 theorem exists_isAlg2Step : ∃ K Lf Rx Rx' Rv Rv' Ŝ σ,
     IsAlg2Step exData 0 2 0 1 exE exS exE K Lf (N := 2) 1 1 Rx Rx' Rv Rv' Ŝ 1 1 σ 1 := by
-  have hSol := MatrixKSL.odeSolution_affine (exE * exS * exEᵀ)
+  have hSol := MatrixBUG.odeSolution_affine (exE * exS * exEᵀ)
     (Matrix.diagonal ![0, 1] : Matrix (Fin 2) (Fin 2) ℝ) 0 1
   refine ⟨fun _ => exE * exS, fun _ => exE * exSᵀ, exE, exE * exS, exE, exE * exSᵀ,
     fun t => exE * exS * exEᵀ + (t - 0) • Matrix.diagonal ![0, 1], ![2, 1], ?_⟩

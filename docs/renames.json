@@ -263,5 +263,12 @@
   "LeanDLRA.PlainTruncationRank.distLR_diagonal_le_of_abs_le": "LeanDLRA.distLR_diagonal_le_of_abs_le",
   "LeanDLRA.PlainTruncationRank.epsRank_diagonal_le_of_abs_le": "LeanDLRA.epsRank_diagonal_le_of_abs_le",
   "LeanDLRA.EckartYoung.rank_eq_finrank_range": "LeanDLRA.SVD.rank_eq_finrank_range",
-  "LeanDLRA.WeylSingular.norm_toEuclideanLin_of_transpose_mul_eq_one": "LeanDLRA.SVD.norm_toEuclideanLin_of_transpose_mul_eq_one"
+  "LeanDLRA.WeylSingular.norm_toEuclideanLin_of_transpose_mul_eq_one": "LeanDLRA.SVD.norm_toEuclideanLin_of_transpose_mul_eq_one",
+  "LeanDLRA.MatrixKSL.odeSolution_comp_clm": "LeanDLRA.MatrixBUG.odeSolution_comp_clm",
+  "LeanDLRA.Symmetry.odeSolution_map": "LeanDLRA.MatrixBUG.odeSolution_comp_clm",
+  "LeanDLRA.MatrixKSL.odeSolution_affine": "LeanDLRA.MatrixBUG.odeSolution_affine",
+  "LeanDLRA.Symmetry.odeSolution_affine": "LeanDLRA.MatrixBUG.odeSolution_affine",
+  "LeanDLRA.Symmetry.lipschitzField_comp_clm": "LeanDLRA.MatrixBUG.isLipschitzField_conj",
+  "LeanDLRA.Symmetry.lipschitzField_max_zero": "LeanDLRA.InexactSubsteps.isLipschitzField_max_zero",
+  "LeanDLRA.MatrixParallelBUG.exists_compl_capture": "LeanDLRA.exists_orthonormal_capture_compl_fin"
 }

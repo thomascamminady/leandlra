@@ -1,5 +1,7 @@
 import LeanDLRA.Matrix.Projectors
 import LeanDLRA.Foundations.ODE
+import LeanDLRA.Foundations.ConjugatedField
+import LeanDLRA.Integrators.InexactSubsteps
 
 /-!
 # Preservation of symmetry and skew-symmetry by the BUG integrator
@@ -117,69 +119,38 @@ namespace LeanDLRA
 
 namespace Symmetry
 
-/-! ### Abstract ODE tools -/
+/-! ### Abstract ODE tools
+
+The lifting of solutions along continuous linear maps (`MatrixBUG.odeSolution_comp_clm`), the
+Lipschitz constant of a conjugated field (`MatrixBUG.isLipschitzField_conj`) and the affine
+solutions of constant fields (`MatrixBUG.odeSolution_affine`) are those of
+`Foundations/ConjugatedField.lean`; the passage from a Lipschitz constant `L` to `max L 0` is
+`InexactSubsteps.isLipschitzField_max_zero`. -/
+
+open MatrixBUG (odeSolution_comp_clm isLipschitzField_conj odeSolution_affine)
 
 section Abstract
 
 variable {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E']
   [NormedSpace ℝ E']
 
-omit [NormedSpace ℝ E] in
-/-- An `L`-Lipschitz field is also `max L 0`-Lipschitz (so the sign of `L` never matters). -/
-theorem lipschitzField_max_zero {F : ℝ → E → E} {L : ℝ} (hF : IsLipschitzField F L) :
-    IsLipschitzField F (max L 0) := fun t x y =>
-  (hF t x y).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
-
-/-- Conjugating a Lipschitz field by continuous linear maps, `x ↦ Ψ (F t (Φ x))`, gives a
-Lipschitz field with constant `‖Ψ‖ L ‖Φ‖`. -/
-theorem lipschitzField_comp_clm {F : ℝ → E → E} {L : ℝ} (hF : IsLipschitzField F L)
-    (hL : 0 ≤ L) (Φ : E' →L[ℝ] E) (Ψ : E →L[ℝ] E') :
-    IsLipschitzField (fun t x => Ψ (F t (Φ x))) (‖Ψ‖ * L * ‖Φ‖) := fun t x y => by
-  calc ‖Ψ (F t (Φ x)) - Ψ (F t (Φ y))‖ = ‖Ψ (F t (Φ x) - F t (Φ y))‖ := by rw [map_sub]
-    _ ≤ ‖Ψ‖ * ‖F t (Φ x) - F t (Φ y)‖ := Ψ.le_opNorm _
-    _ ≤ ‖Ψ‖ * (L * ‖Φ x - Φ y‖) := mul_le_mul_of_nonneg_left (hF t _ _) (norm_nonneg _)
-    _ = ‖Ψ‖ * (L * ‖Φ (x - y)‖) := by rw [map_sub]
-    _ ≤ ‖Ψ‖ * (L * (‖Φ‖ * ‖x - y‖)) := by
-        gcongr
-        exact Φ.le_opNorm _
-    _ = ‖Ψ‖ * L * ‖Φ‖ * ‖x - y‖ := by ring
-
 /-- A conjugated Lipschitz field `x ↦ Ψ (F t (Φ x))` is Lipschitz for some constant. -/
 theorem exists_lipschitzField_comp_clm {F : ℝ → E → E} {L : ℝ} (hF : IsLipschitzField F L)
     (Φ : E' →L[ℝ] E) (Ψ : E →L[ℝ] E') :
     ∃ L', IsLipschitzField (fun t x => Ψ (F t (Φ x))) L' :=
-  ⟨_, lipschitzField_comp_clm (lipschitzField_max_zero hF) (le_max_right _ _) Φ Ψ⟩
-
-/-- **Intertwining.**  If a continuous linear map `Φ` satisfies `g t (Φ x) = Φ (f t x)`, then it
-maps solutions of `y' = f(t, y)` to solutions of `z' = g(t, z)`. -/
-theorem odeSolution_map {f : ℝ → E → E} {g : ℝ → E' → E'} {y : ℝ → E} {a b : ℝ}
-    (hy : ODESolution f y a b) (Φ : E →L[ℝ] E') (h : ∀ t x, g t (Φ x) = Φ (f t x)) :
-    ODESolution g (fun t => Φ (y t)) a b where
-  cont := Φ.continuous.comp_continuousOn hy.cont
-  deriv t ht := by
-    rw [h]
-    exact Φ.hasFDerivAt.comp_hasDerivWithinAt t (hy.deriv t ht)
+  ⟨_, isLipschitzField_conj (InexactSubsteps.isLipschitzField_max_zero hF) (le_max_right _ _) Φ Ψ⟩
 
 /-- Uniqueness for a Lipschitz field with an arbitrary (possibly negative) constant. -/
 theorem eqOn_of_lipschitzField {f : ℝ → E → E} {L : ℝ} (hf : IsLipschitzField f L)
     {y z : ℝ → E} {a b : ℝ} (hy : ODESolution f y a b) (hz : ODESolution f z a b)
     (h0 : y a = z a) : EqOn y z (Icc a b) :=
-  hy.eqOn hz (lipschitzField_max_zero hf) (le_max_right _ _) h0
+  hy.eqOn hz (InexactSubsteps.isLipschitzField_max_zero hf) (le_max_right _ _) h0
 
 /-- Uniqueness for a field that is Lipschitz with some constant. -/
 theorem eqOn_of_exists_lipschitzField {f : ℝ → E → E} (hf : ∃ L, IsLipschitzField f L)
     {y z : ℝ → E} {a b : ℝ} (hy : ODESolution f y a b) (hz : ODESolution f z a b)
     (h0 : y a = z a) : EqOn y z (Icc a b) :=
   eqOn_of_lipschitzField hf.choose_spec hy hz h0
-
-/-- An affine function `t ↦ y₀ + (t - a) c` solves the ODE with constant field `c`. -/
-theorem odeSolution_affine (y₀ c : E) (a b : ℝ) :
-    ODESolution (fun _ _ => c) (fun t => y₀ + (t - a) • c) a b where
-  cont := by fun_prop
-  deriv t _ := by
-    have h : HasDerivAt (fun t : ℝ => y₀ + (t - a) • c) c t := by
-      simpa using (((hasDerivAt_id t).sub_const a).smul_const c).const_add y₀
-    exact h.hasDerivWithinAt
 
 /-- Every solution of the ODE with constant field `c` is affine: `y(b) = y(a) + (b - a) c`. -/
 theorem odeSolution_const_eq {c : E} {y : ℝ → E} {a b : ℝ}
@@ -258,7 +229,7 @@ theorem isTwistSymm_of_odeSolution [Fintype n] {σ L : ℝ} (hσ : σ * σ = 1)
     ∀ t ∈ Icc t₀ t₁, IsTwistSymm σ (A t) := by
   let Φ : Matrix n n ℝ →L[ℝ] Matrix n n ℝ := σ • Frobenius.transposeCLM
   have hΦ : ∀ X, Φ X = σ • Xᵀ := fun X => rfl
-  have hB := odeSolution_map hA Φ (g := F) fun t x => by rw [hΦ, hΦ, hF]
+  have hB := odeSolution_comp_clm hA Φ (g := F) fun t x => by rw [hΦ, hΦ, hF]
   have heq := eqOn_of_lipschitzField hL hA hB (by
     change A t₀ = Φ (A t₀)
     rw [hΦ, h0, smul_smul, hσ, one_smul])
@@ -326,7 +297,7 @@ theorem exists_lipschitzField_galField (hF : IsLipschitzField F L) (P : Matrix m
 theorem odeSolution_galField_of_sField {U₁ : Matrix m k ℝ} {V₁ : Matrix n k' ℝ}
     {S : ℝ → Matrix k k' ℝ} {t₀ t₁ : ℝ} (hS : ODESolution (sField U₁ V₁ F) S t₀ t₁) :
     ODESolution (galField (U₁ * U₁ᵀ) (V₁ * V₁ᵀ) F) (fun t => U₁ * S t * V₁ᵀ) t₀ t₁ :=
-  odeSolution_map hS ((Frobenius.rightMulCLM V₁ᵀ).comp (Frobenius.leftMulCLM U₁)) fun t X => by
+  odeSolution_comp_clm hS ((Frobenius.rightMulCLM V₁ᵀ).comp (Frobenius.leftMulCLM U₁)) fun t X => by
     simp only [ContinuousLinearMap.comp_apply, Frobenius.leftMulCLM_apply,
       Frobenius.rightMulCLM_apply, galField, sField, Matrix.mul_assoc]
 
@@ -353,7 +324,7 @@ theorem lField_smul (hF : IsTwistEquivariant σ F) (U₀ : Matrix n r ℝ) (t : 
 theorem odeSolution_lField_smul (hF : IsTwistEquivariant σ F) {U₀ : Matrix n r ℝ}
     {K : ℝ → Matrix n r ℝ} (hK : ODESolution (kField U₀ F) K t₀ t₁) :
     ODESolution (lField U₀ F) (fun t => σ • K t) t₀ t₁ :=
-  odeSolution_map hK (σ • ContinuousLinearMap.id ℝ (Matrix n r ℝ)) fun t x =>
+  odeSolution_comp_clm hK (σ • ContinuousLinearMap.id ℝ (Matrix n r ℝ)) fun t x =>
     lField_smul hF U₀ t x
 
 /-- **The L-step coincides with the K-step** (proof of Ceruti–Lubich, [CerutiLubich2022, Thm. 5]).

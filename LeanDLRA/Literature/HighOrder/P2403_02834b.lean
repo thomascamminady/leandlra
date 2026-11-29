@@ -649,7 +649,8 @@ end Matrix
 section Example
 
 open scoped LeanDLRA.Frobenius
-open LeanDLRA.MatrixKSL (kField lField odeSolution_affine)
+open LeanDLRA.MatrixKSL (kField lField)
+open LeanDLRA.MatrixBUG (odeSolution_affine)
 
 /-- `U₀ = V₀ = e₁ ∈ ℝ^{2×1}` for the example. -/
 private def exU : Matrix (Fin 2) (Fin 1) ℝ := !![1; 0]

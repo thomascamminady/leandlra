@@ -1,6 +1,7 @@
 import LeanDLRA.Matrix.Projectors
 import LeanDLRA.Matrix.Orthonormal
 import LeanDLRA.Integrators.ProjectorSplitting
+import LeanDLRA.Foundations.ConjugatedField
 
 /-!
 # The projector-splitting (KSL) integrator for matrices
@@ -97,37 +98,10 @@ namespace LeanDLRA
 
 namespace MatrixKSL
 
-/-! ### Lifting factor trajectories along continuous linear maps -/
-
-section Lift
-
-variable {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E']
-  [NormedSpace ℝ E']
-
-/-- **Lifting a solution.**  If a continuous linear map `Φ` intertwines two vector fields,
-`g t (Φ x) = Φ (f t x)`, then it maps solutions of `y' = f(t, y)` to solutions of
-`z' = g(t, z)`.  With `Φ K = K V₀ᵀ` etc. this lifts the factor ODEs of an integrator to the
-full-space trajectories of the abstract theory. -/
-theorem odeSolution_comp_clm {f : ℝ → E → E} {g : ℝ → E' → E'} {y : ℝ → E} {a b : ℝ}
-    (hy : ODESolution f y a b) (Φ : E →L[ℝ] E') (h : ∀ t x, g t (Φ x) = Φ (f t x)) :
-    ODESolution g (fun t => Φ (y t)) a b where
-  cont := Φ.continuous.comp_continuousOn hy.cont
-  deriv t ht := by
-    rw [h]
-    exact Φ.hasFDerivAt.comp_hasDerivWithinAt t (hy.deriv t ht)
-
-omit [NormedAddCommGroup E'] [NormedSpace ℝ E'] in
-/-- The affine function `t ↦ y₀ + (t - a) c` solves the ODE with the constant field `c` (used
-in the satisfiability examples, where `F` is constant and all substeps are explicit). -/
-theorem odeSolution_affine (y₀ c : E) (a b : ℝ) :
-    ODESolution (fun _ _ => c) (fun t => y₀ + (t - a) • c) a b where
-  cont := by fun_prop
-  deriv t _ := by
-    have h : HasDerivAt (fun t : ℝ => y₀ + (t - a) • c) c t := by
-      simpa using (((hasDerivAt_id t).sub_const a).smul_const c).const_add y₀
-    exact h.hasDerivWithinAt
-
-end Lift
+-- The lifting along continuous linear maps and the affine solutions of constant fields are
+-- `MatrixBUG.odeSolution_comp_clm` and `MatrixBUG.odeSolution_affine`
+-- (`Foundations/ConjugatedField.lean`).
+open MatrixBUG (odeSolution_comp_clm odeSolution_affine)
 
 /-! ### Normal components of matrices -/
 

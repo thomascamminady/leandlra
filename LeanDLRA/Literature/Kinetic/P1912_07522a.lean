@@ -444,7 +444,7 @@ theorem IsPNStep.isStep (hs : IsPNStep P t₀ t₁ U₀ S₀ V₀ U₁ Ŝ₁ K S
   kQR := hs.kQR
   sSol := by rw [sField_eq P U₁ hs.orthV₀]; exact hs.sSol
   sStart := hs.sStart
-  lSol := odeSolution_comp_clm hs.lSol Frobenius.transposeCLM fun t x => by
+  lSol := MatrixBUG.odeSolution_comp_clm hs.lSol Frobenius.transposeCLM fun t x => by
     simp only [Frobenius.transposeCLM_apply, lField, Matrix.transpose_transpose,
       PNData.field_spatial, Matrix.transpose_mul]
   lStart := by rw [hs.lStart, Matrix.transpose_mul, Matrix.transpose_transpose]

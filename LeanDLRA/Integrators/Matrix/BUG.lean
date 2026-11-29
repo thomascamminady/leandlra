@@ -100,21 +100,6 @@ namespace LeanDLRA
 
 namespace MatrixBUG
 
-/-! ### Affine solutions of constant fields -/
-
-section Affine
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- The affine function `t ↦ y₀ + (t - a) c` solves the ODE with the constant field `c` (used in
-the satisfiability examples, where `F` is constant and all substeps are explicit). -/
-theorem odeSolution_affine (y₀ c : E) (a b : ℝ) :
-    ODESolution (fun _ _ => c) (fun t => y₀ + (t - a) • c) a b :=
-  .of_hasDerivAt (fun t => by
-    simpa using (((hasDerivAt_id t).sub_const a).smul_const c).const_add y₀) a b
-
-end Affine
-
 /-! ### The factor fields of the BUG integrator -/
 
 section Fields
