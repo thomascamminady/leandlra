@@ -1417,10 +1417,19 @@ one step. Literature: the ingredients are classical, namely the positivity of th
 Lyapunov operator and of the backward Euler resolvent, the comparison with a stationary
 supersolution, the embedding of a Sylvester equation as a block of a Lyapunov equation, and the
 approximability of the inverse of the Lyapunov operator by exponential sums for a right-hand side
-of low rank. The composition, a bound of the rank of the computed iterates of a truncated backward
-Euler scheme by `rank_θ(S)` for every step size, tolerance and number of steps, was not found in
-the sources read; the monotone-iteration literature for Lyapunov and Riccati equations was not
-read. No claim of novelty is made.
+of low rank. The nearest statement read is [DolbeaultSachsenmaierZoccolan2026, Thm. 1.1, Remark
+1.2, Prop. 4.1]: for explicit Runge–Kutta step truncation with a Lipschitz right-hand side, the
+ranks are comparable to the best-approximation ranks of the exact solution up to a factor `1 / h`,
+and the source shows that this factor is necessary for its algorithm. The class and the reference ranks differ from the ones
+here: the files above treat the backward Euler scheme with `P ⪰ (a/2) I`, `a > 0`, and constant
+low-rank forcing, and compare the ranks with the `θ`-rank of the untruncated run and of one
+stationary matrix, through the Loewner order, for every step size. The counterexamples of the
+source have start `0` and a forcing that does not depend on the state and whose range changes at
+every step; they lie outside this class. The composition, a bound of the rank of the computed
+iterates of a truncated backward Euler scheme by `rank_θ(S)` for every step size, tolerance and
+number of steps, was not found in the sources read, which include that paper; Kressner and
+Sirković 2015 and Shank, Simoncini and Szyld 2016 were not read, and the monotone-iteration
+literature for Lyapunov and Riccati equations was not read. No claim of novelty is made.
 
 **Ranks of Lyapunov solutions from one scalar bound.** The previous paragraph leaves `rank_θ(S)`
 to a citation. In @file(LeanDLRA/Research/ExponentialSumRank.lean) let `P` be symmetric with
@@ -1446,29 +1455,82 @@ a Sylvester equation through the shifted lift
 (`ExponentialSumRank.rank_le_mul_of_stacked_sylvester_run_of_expSum`). The exponential sum is a
 hypothesis: sums with `δ = C e^{-π √k}` on `[1, ∞)` exist [DahmenDeVoreGrasedyckSuli2014, Lemma
 5], which attributes the bound to Braess and Hackbusch; that scalar statement is cited and not
-proved, so `k = O(ln²(1 / θ))` is not a statement of the core. A rational function of `x + y` is
-not separable: for `s(x) = 1 / x` the error vanishes, and the Cauchy matrix
+proved, so `k = O(ln²(1 / θ))` for exponential sums is not a statement of the core (for the
+geometric shifts of the next paragraph the count `k = m d` is explicit). A rational function of
+`x + y` is not separable: for `s(x) = 1 / x` the error vanishes, and the Cauchy matrix
 `Z = [[1/2, 1/3], [1/3, 1/4]]` (`P = diag(1, 2)`, `G = 𝟙 𝟙ᵀ`) has rank two against `rank G = 1`
 (`ExponentialSumRankExample.not_exists_rank_le_of_rational`). The kernel of the alternating
 direction implicit iteration with shifts `p_0, …, p_{k-1} ≥ 0`, namely `(1 - r(x) r(y)) / (x + y)`
 with `r(x) = ∏_j (x - p_j) / (x + p_j)`, is separable with `k` terms
 (`ExponentialSumRank.mul_sum_adi_kernel`), and the scalar bound `|r| ≤ η` on `[c, Λ]` gives
 `‖Z - Z_k‖ ≤ η² ‖Z‖` with `rank Z_k ≤ k rank G`
-(`ExponentialSumRank.exists_rank_le_norm_sub_le_of_adi`).
+(`ExponentialSumRank.exists_rank_le_norm_sub_le_of_adi`); for geometric shifts the next paragraph
+proves that bound.
 
-What is not shown: the scalar bounds (exponential sums, shifts of the alternating direction
-implicit iteration) are hypotheses. The statements are for exact solves of the resolvent; inexact
-solves with residuals, the error part and the work count are not treated. The approximant `Z_k` is
-an existential, not identified with `∑_l ω_l e^{-γ_l P} G e^{-γ_l P}` or with the iterate of the
-alternating direction implicit iteration. Only the Lyapunov operator `X ↦ P X + X P` with one
-symmetric `P` is covered (it covers the lifted Sylvester problem), in the Frobenius norm. The run
-statements use one `t` in `t W₀ W₀ᵀ + t⁻¹ (P W₀)(P W₀)ᵀ`; a version with one `t` per column and an
-explicit `k` are not in the core. The examples are `2 × 2` (and `1 × 1` blocks), and the
-exponential-sum examples use `γ = 0`, a constant sum, because inequalities with `Real.exp` at
-other exponents were not verified. The reduction to a kernel is the classical argument for
-Sylvester and Lyapunov solutions (Grasedyck 2004; Penzl 2000 and Beckermann and Townsend 2019 for
-the alternating direction implicit iteration; none of them read for this page), and no claim of
-novelty is made.
+What is not shown: in this file the scalar bounds (exponential sums, shifts of the alternating
+direction implicit iteration) are hypotheses; the next paragraph proves the second for geometric
+shifts. The statements are for exact solves of the resolvent; inexact solves with residuals, the
+error part and the work count are not treated. The approximant `Z_k` is an existential, not
+identified with `∑_l ω_l e^{-γ_l P} G e^{-γ_l P}` or with the iterate of the alternating direction
+implicit iteration. Only the Lyapunov operator `X ↦ P X + X P` with one symmetric `P` is covered
+(it covers the lifted Sylvester problem), in the Frobenius norm. The run statements use one `t` in
+`t W₀ W₀ᵀ + t⁻¹ (P W₀)(P W₀)ᵀ`; a version with one `t` per column and an explicit `k` are not in
+this file (the next paragraph has both, for the shifts of the alternating direction implicit
+iteration; for exponential sums `k` stays a hypothesis). The examples are `2 × 2` (and `1 × 1`
+blocks), and the exponential-sum examples use `γ = 0`, a constant sum, because inequalities with
+`Real.exp` at other exponents were not verified. The reduction to a kernel is the classical
+argument for Sylvester and Lyapunov solutions (Grasedyck 2004; Penzl 2000 and Beckermann and
+Townsend 2019 for the alternating direction implicit iteration; none of them read for this page),
+and no claim of novelty is made.
+
+**Ranks with explicit shift counts and no analytic hypothesis.** The previous paragraph keeps the
+scalar bound as a hypothesis. In @file(LeanDLRA/Research/ADIShiftRank.lean) it is proved for the
+shifts of the alternating direction implicit iteration chosen geometrically. Let `P` be symmetric
+with `c ≤ P ≤ Λ`, `c > 0`, let `q ≥ 1` and `d > 0` with `Λ ≤ c q^(2 d)`, and let the shifts be
+`p_i = c q^(2 i + 1)`, `i < d`, repeated `m` times, so that `k = m d`. For `x > 0` and `p ≥ 0` one
+has `|x - p| / (x + p) ≤ 1`, and for `x ∈ [p / q, p q]` one has `|x - p| / (x + p) ≤ ρ` with
+`ρ = (q - 1) / (q + 1)` (`ADIShiftRank.abs_sub_div_add_le`). Every `x ∈ [c, c q^(2 d)]` lies in
+`[p_i / q, p_i q]` for one `i < d`, so one sweep of the `d` shifts has `|r(x)| ≤ ρ`, and `m`
+sweeps have `|r(x)| ≤ ρ^m` (`ADIShiftRank.abs_prod_repeated_geometric_shifts_le`). With
+`‖Z‖ ≤ ‖G‖ / (2 c)` (`ADIShiftRank.norm_le_of_lyapunov`):
+
+@stmt LeanDLRA/Research/ADIShiftRank.lean epsRank_le_of_repeated_geometric_shifts ADIShiftRank.epsRank_le_of_repeated_geometric_shifts
+
+For the truncated backward Euler run of the stationary-domination paragraph, with forcing `Wf Wfᵀ`
+and start `W₀ W₀ᵀ` (`r₀` and `r_f` columns), the rank bound has an explicit `k`:
+
+@stmt LeanDLRA/Research/ADIShiftRank.lean rank_le_mul_of_truncated_lyapunov_run ADIShiftRank.rank_le_mul_of_truncated_lyapunov_run
+
+The numbers satisfy only `1 ≤ q`, `0 < d`, `Λ ≤ c q^(2 d)` and the tolerance condition on `m`;
+the hypotheses on the run are those of the previous paragraphs (exact solves, truncated iterates
+positive semidefinite and below the untruncated step, rank at most the `θ`-rank). For `q = 2`
+the count is explicit in logarithms, `⌈log₉(‖·‖ / (2 c θ))⌉₊ · ⌈log₄(Λ / c)⌉₊ · (2 r₀ + r_f)`
+(`ADIShiftRank.rank_le_ceil_logb_mul_of_truncated_lyapunov_run`), that is `k` of the order
+`ln(Λ / c) ln(1 / θ)`. The same file has a version with one weight per column of the start factor
+(`ADIShiftRank.rank_le_mul_of_truncated_lyapunov_run_of_diagonal`) and the stacked-factor scheme
+of a Sylvester equation (`ADIShiftRank.rank_le_mul_of_stacked_sylvester_run`).
+
+The argument is the classical one for the alternating direction implicit iteration with geometric
+shifts. With the optimal shifts the relative error is at most a Zolotarev number (spectral norm;
+[BeckermannTownsend2016, Thm. 2.1, Cor. 3.2]), which gives a bound of the same kind with a smaller
+constant in `k`. The loss was measured, not proved: for `P` diagonal with `n = 400` and
+log-spaced eigenvalues in `[1, κ]`, `κ` from `10` to `10⁶`, a rank-one `G` and
+`θ / ‖G‖` from `10⁻²` to `10⁻¹⁰`, the count `m d` for `q = 2` is between `2.00` and `3.24` times
+the count of the Zolotarev bound at the same accuracy (median `2.59`; the limit for large `κ`
+and small `θ` is `π² / (ln 4 · ln 9) ≈ 3.24`), and the observed `θ`-rank is at most the Zolotarev
+count in all 30 of these cases. The two counts compare numbers of shifts at one accuracy; the
+norms differ (Frobenius, relative to `‖Z‖` and then absolute, against the spectral norm relative
+to a singular value).
+
+What is not shown: no optimal (Zolotarev) shifts and no lower bound, so nothing shows that
+`m d rank G` or any multiple of `ln κ ln(1 / θ)` is needed; the numerics only measure the gap for
+one spectrum shape in double precision. The statements are for the Frobenius norm, for symmetric
+`P` with `c ≤ P ≤ Λ` (the Sylvester case is the stacked lift with `P ⪰ α`, `Q ⪰ β`, symmetric, not
+two spectral intervals with two shift sequences), for exact solves, and not for nonnormal `P`. The
+logarithmic form is for `q = 2` and the single weight `t`. That a choice of one weight per column
+makes the norm in the tolerance condition independent of the grid is not shown. The examples of
+the file are small (the run example in dimension four has bound `3` and an iterate of rank one),
+so none has an iterate whose rank comes near `m d (2 r₀ + r_f)`. No claim of novelty is made.
 
 **The plain truncation does not obey a fixed fraction of the tolerance.** Let `Ŷ_{j+1}` be the
 backward Euler step of `A' = -(P A + A Q) + F` from `Y_j`, let `Y_{j+1} = T_θ(Ŷ_{j+1})` be the
@@ -4053,7 +4115,11 @@ in `ℝ^{2 × 2 × 2}` with `ρ = 1`:
 @stmt LeanDLRA/Tensor/Tucker/ProjectorLowerBound.lean exists_mul_le_norm_tuckerTangentProj_sub Tensor.exists_mul_le_norm_tuckerTangentProj_sub
 
 So every constant `c` in `‖P(Y) B - P(X) B‖ ≤ c ρ⁻¹ ‖Y - X‖ ‖B‖` for three modes satisfies
-`c ≥ 23/20`, while `norm_tuckerTangentProj_sub_le` has `c = √3`. The example is
+`c ≥ 23/20`, while `norm_tuckerTangentProj_sub_le` has `c = √3`. The sharpness theorem for
+rank-one tensors below gives more: for three modes every such constant is at least `2 / √3 ≈
+1.1547 > 23/20` (rank-one data in `ℝ^{2 × 2 × 2}` with `ρ = ‖X‖`, the one nonzero singular value of
+every matricization, meet the hypotheses of the three-mode statement; this step is on paper, and
+is not a statement of the core). The example is
 `X = e₁ ⊗ e₁ ⊗ e₁`, `Y = v ⊗ v ⊗ v` with `v = (840/841, 41/841)` and the tangent vector
 `B = e₂ ⊗ e₁ ⊗ e₁ + e₁ ⊗ e₂ ⊗ e₁ + e₁ ⊗ e₁ ⊗ e₂` at `X`; the quotient `|⟪B, N⟫|/(‖Y - X‖ ‖B‖ ‖N‖)`
 for the normal vector `N` at `Y` tends to `2 / √3` as the angle tends to zero, the norm of the
@@ -4067,9 +4133,12 @@ with `d ≥ 2` modes the constant is `√(2 (d - 1)/d)`, in
 @stmt LeanDLRA/Tensor/Tucker/ProjectorLipschitzRankOne.lean norm_tuckerTangentProj_sub_le_of_unique Tensor.norm_tuckerTangentProj_sub_le_of_unique
 
 Here `‖X‖` is the nonzero singular value of every matricization of `X`, and the constant
-`√(2 (d - 1)/d) < √2` replaces `√d`; for `d = 2` it is `1`. The value is the maximal curvature of
-the geodesics of the Segre manifold in the unit sphere (Breiding and Eggleston, arXiv 2307.04224,
-Theorem 1.2). The proof has three parts: the distance `(1 - ∏ₖ cₖ²) ‖X‖² ≤ ‖Y - X‖²` with the
+`√(2 (d - 1)/d) < √2` replaces `√d`; for `d = 2` it is `1`. The value is published as the maximal
+curvature of the geodesics of the Segre manifold in the unit sphere ([BreidingEggleston2023, Thm.
+1.2]), an infinitesimal quantity that equals the normal curvature of the cone at norm one. The
+statement above is a global bound at finite distance with that constant, and the sharpness
+statement below says that every valid constant is at least it; that global bound was not found in
+the sources read. The proof has three parts: the distance `(1 - ∏ₖ cₖ²) ‖X‖² ≤ ‖Y - X‖²` with the
 cosines `cₖ` of the angles of the factors; the inequality `‖Z - P(Y) Z‖² ≤ 2 (d - 1)/d
 (1 - ∏ₖ cₖ²) ‖Z‖²` for `Z` tangent at `X`; and the bound of the difference of two orthogonal
 projectors by the two one-sided bounds. The constant cannot be lowered
@@ -4081,7 +4150,8 @@ For every `d ≥ 2` and every `q < √(2 (d - 1)/d)` there are such tensors in `
 tensor `B` with `q ‖X‖⁻¹ ‖Y - X‖ ‖B‖ < ‖P(Y) B - P(X) B‖`
 (`Tensor.sqrt_le_of_forall_norm_tuckerTangentProj_sub_le` says that every valid constant is at
 least `√(2 (d - 1)/d)`). Not shown: the optimal constant for `d ≥ 3` over all multilinear
-ranks; for `d = 3` it lies between `23 / 20` and `√3`.
+ranks, and whether `√d` is sharp; for `d = 3` the optimal constant lies between `2 / √3` and
+`√3`.
 
 **The normal component of a nearby Tucker tensor.** With `ρ` a lower bound of the smallest
 nonzero singular values of the matricizations of `Y` and `e = ‖X - Y‖`, in

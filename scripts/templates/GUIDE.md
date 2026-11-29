@@ -252,7 +252,8 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   @file(LeanDLRA/Research/StackedTruncation.lean) (stacked-factor truncation),
   @file(LeanDLRA/Research/StationaryDomination.lean) (ranks that do not depend on the number of
   steps), @file(LeanDLRA/Research/ExponentialSumRank.lean) (their bound from one scalar
-  hypothesis), @file(LeanDLRA/Research/PlainTruncationRank.lean) (the plain truncation: where a
+  hypothesis), @file(LeanDLRA/Research/ADIShiftRank.lean) (the same with explicit shift
+  counts), @file(LeanDLRA/Research/PlainTruncationRank.lean) (the plain truncation: where a
   comparison with the untruncated run fails and where it holds) and
   @file(LeanDLRA/Research/PlainCommutingRank.lean) (two classes with ranks bounded by the data
   ranks) ([Main results, section
