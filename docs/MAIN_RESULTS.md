@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit 798e38d (2026-11-30). A theorem is quoted from its
+files and were compared with them at commit 4b2bb3a (2026-11-30). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -105,20 +105,20 @@ noncomputable def truncation (A : Matrix m n ℝ) (r : ℕ) : Matrix m n ℝ :=
   A * topRightSingularVectors A r * (topRightSingularVectors A r)ᵀ
 ```
 
-`EckartYoung.rank_truncation_le` in [`LeanDLRA/Classical/EckartYoung.lean`, line 309](../LeanDLRA/Classical/EckartYoung.lean#L309):
+`EckartYoung.rank_truncation_le` in [`LeanDLRA/Classical/EckartYoung.lean`, line 302](../LeanDLRA/Classical/EckartYoung.lean#L302):
 
 ```lean
 theorem rank_truncation_le (A : Matrix m n ℝ) (r : ℕ) : (truncation A r).rank ≤ r
 ```
 
-`EckartYoung.sum_sq_singularValues_le_sq_norm_sub` in [`LeanDLRA/Classical/EckartYoung.lean`, lines 397–398](../LeanDLRA/Classical/EckartYoung.lean#L397-L398):
+`EckartYoung.sum_sq_singularValues_le_sq_norm_sub` in [`LeanDLRA/Classical/EckartYoung.lean`, lines 390–391](../LeanDLRA/Classical/EckartYoung.lean#L390-L391):
 
 ```lean
 theorem sum_sq_singularValues_le_sq_norm_sub (A B : Matrix m n ℝ) {r : ℕ} (hB : B.rank ≤ r) :
     ∑ i ∈ Ico r (Fintype.card n), (toEuclideanLin A).singularValues i ^ 2 ≤ ‖A - B‖ ^ 2
 ```
 
-`EckartYoung.sq_norm_sub_truncation` in [`LeanDLRA/Classical/EckartYoung.lean`, lines 433–435](../LeanDLRA/Classical/EckartYoung.lean#L433-L435):
+`EckartYoung.sq_norm_sub_truncation` in [`LeanDLRA/Classical/EckartYoung.lean`, lines 426–428](../LeanDLRA/Classical/EckartYoung.lean#L426-L428):
 
 ```lean
 theorem sq_norm_sub_truncation (A : Matrix m n ℝ) (r : ℕ) :
@@ -126,7 +126,7 @@ theorem sq_norm_sub_truncation (A : Matrix m n ℝ) (r : ℕ) :
       ∑ i ∈ Ico r (Fintype.card n), (toEuclideanLin A).singularValues i ^ 2
 ```
 
-`EckartYoung.infDist_setOf_rank_le` in [`LeanDLRA/Classical/EckartYoung.lean`, lines 466–468](../LeanDLRA/Classical/EckartYoung.lean#L466-L468):
+`EckartYoung.infDist_setOf_rank_le` in [`LeanDLRA/Classical/EckartYoung.lean`, lines 459–461](../LeanDLRA/Classical/EckartYoung.lean#L459-L461):
 
 ```lean
 theorem infDist_setOf_rank_le (A : Matrix m n ℝ) (r : ℕ) :
@@ -1440,7 +1440,7 @@ Since `‖·‖₂ ≤ ‖·‖` the bounds of the Frobenius norm follow, and th
 
 For the truncated singular value decomposition the tail has a closed form,
 
-`specNorm_sub_truncation` in [`LeanDLRA/Classical/EckartYoung.lean`, lines 554–555](../LeanDLRA/Classical/EckartYoung.lean#L554-L555):
+`specNorm_sub_truncation` in [`LeanDLRA/Classical/EckartYoung.lean`, lines 547–548](../LeanDLRA/Classical/EckartYoung.lean#L547-L548):
 
 ```lean
 theorem specNorm_sub_truncation (A : Matrix m n ℝ) (r : ℕ) :

@@ -60,10 +60,10 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Classical/BestApproximation`](../../LeanDLRA/Classical/BestApproximation.lean) | Best rank-`≤ r` approximation without the singular value decomposition | 19 |  |
 | [`Classical/CommutingProjectorTelescoping`](../../LeanDLRA/Classical/CommutingProjectorTelescoping.lean) | Pythagorean telescoping for orthogonal mode projectors: `√d` instead of `d` | 26 |  |
 | [`Classical/CourantFischer`](../../LeanDLRA/Classical/CourantFischer.lean) | Courant–Fischer min-max, Weyl's inequalities and Loewner monotonicity | 30 |  |
-| [`Classical/EckartYoung`](../../LeanDLRA/Classical/EckartYoung.lean) | The Eckart–Young–Mirsky theorem for real matrices | 44 |  |
+| [`Classical/EckartYoung`](../../LeanDLRA/Classical/EckartYoung.lean) | The Eckart–Young–Mirsky theorem for real matrices | 43 |  |
 | [`Classical/KyFan`](../../LeanDLRA/Classical/KyFan.lean) | Ky Fan's maximum principle and the optimality of POD bases | 31 |  |
 | [`Classical/SVD`](../../LeanDLRA/Classical/SVD.lean) | The thin singular value decomposition | 29 |  |
-| [`Classical/WeylSingular`](../../LeanDLRA/Classical/WeylSingular.lean) | Weyl's inequality for singular values | 25 | [2104.05247](https://arxiv.org/abs/2104.05247) |
+| [`Classical/WeylSingular`](../../LeanDLRA/Classical/WeylSingular.lean) | Weyl's inequality for singular values | 24 | [2104.05247](https://arxiv.org/abs/2104.05247) |
 
 ## The fixed-rank manifold
 
