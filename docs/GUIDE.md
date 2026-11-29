@@ -6,7 +6,7 @@ read the first two sections of [Getting started](GETTING_STARTED.md); the pages 
 core proves are [Main results](MAIN_RESULTS.md) and [Definitions](DEFINITIONS.md).
 
 Every block of code on this page is copied from a file of the repository; the line above the
-block links to the lines. The blocks were compared with the files at commit 466ede9 (2026-11-30).
+block links to the lines. The blocks were compared with the files at commit 4814d14 (2026-11-30).
 
 ## Contents
 
@@ -320,7 +320,18 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   [`Research/ObliqueProjectorLowerBound.lean`](../LeanDLRA/Research/ObliqueProjectorLowerBound.lean) and
   [`Research/ObliqueProjectorRankLowerBound.lean`](../LeanDLRA/Research/ObliqueProjectorRankLowerBound.lean) (the upper bound of the
   projected equation along a turning tangent space in
-  [`Research/TurningFrameUpperBound.lean`](../LeanDLRA/Research/TurningFrameUpperBound.lean)); the rank of a tolerance
+  [`Research/TurningFrameUpperBound.lean`](../LeanDLRA/Research/TurningFrameUpperBound.lean), and for Lipschitz fields with the
+  projector derivative derived in [`Research/TurningFrameConstantRank.lean`](../LeanDLRA/Research/TurningFrameConstantRank.lean),
+  [`Research/TurningFrameFactored.lean`](../LeanDLRA/Research/TurningFrameFactored.lean) and
+  [`Research/TurningFrameGrowth.lean`](../LeanDLRA/Research/TurningFrameGrowth.lean)); an oblique projector whose discarded part
+  stays in one subspace in [`Research/ParallelKernelErrorBound.lean`](../LeanDLRA/Research/ParallelKernelErrorBound.lean); collisions of
+  a continuous state in [`Research/AntipodalStateGrowth.lean`](../LeanDLRA/Research/AntipodalStateGrowth.lean) and discrete one-step
+  methods in [`Research/DiscreteTurningLowerBound.lean`](../LeanDLRA/Research/DiscreteTurningLowerBound.lean); the weight of the
+  information bound and a method within a factor two in
+  [`Research/InformationExponentialPair.lean`](../LeanDLRA/Research/InformationExponentialPair.lean),
+  [`Research/InformationPairBound.lean`](../LeanDLRA/Research/InformationPairBound.lean) and
+  [`Research/TruncatedEvaluationGrowth.lean`](../LeanDLRA/Research/TruncatedEvaluationGrowth.lean); one-sided Lipschitz fields in
+  [`Research/DissipativeInformationBound.lean`](../LeanDLRA/Research/DissipativeInformationBound.lean); the rank of a tolerance
   truncation in time stepping in [`Research/DynamicRecompression.lean`](../LeanDLRA/Research/DynamicRecompression.lean) and, for
   Lyapunov and Sylvester equations, in [`Research/LoewnerRank.lean`](../LeanDLRA/Research/LoewnerRank.lean),
   [`Research/StackedTruncation.lean`](../LeanDLRA/Research/StackedTruncation.lean) (stacked-factor truncation),
@@ -330,7 +341,8 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   counts), [`Research/PlainTruncationRank.lean`](../LeanDLRA/Research/PlainTruncationRank.lean) (the plain truncation: where a
   comparison with the untruncated run fails and where it holds) and
   [`Research/PlainCommutingRank.lean`](../LeanDLRA/Research/PlainCommutingRank.lean) (two classes with ranks bounded by the data
-  ranks) ([Main results, section
+  ranks) and [`Research/PlainRankOneForcing.lean`](../LeanDLRA/Research/PlainRankOneForcing.lean) (rank-one forcing in `2 × 2`)
+  ([Main results, section
   3.9](MAIN_RESULTS.md#39-optimality-of-low-rank-time-integration)). The factor `√(s - 1)` in the
   error bound of the BUG integrator on tree tensor networks is in
   [`Tensor/TTN/BUGSqrtNodes.lean`](../LeanDLRA/Tensor/TTN/BUGSqrtNodes.lean).
@@ -341,7 +353,10 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   Implicit midpoint Galerkin steps for `M Z - Z CᵀC` have run bounds with the factor one ([section
   7.8](MAIN_RESULTS.md#78-implicit-midpoint-galerkin-steps-for-a-stiff-row-operator)); a companion
   run with a certified bound encloses the error of a run from both sides ([section
-  7.9](MAIN_RESULTS.md#79-a-certified-companion-encloses-the-error-of-a-run)).
+  7.9](MAIN_RESULTS.md#79-a-certified-companion-encloses-the-error-of-a-run)); an extrapolated
+  backward Euler step has a contraction, a run bound and an a posteriori local error in
+  [`Research/ExtrapolatedEulerBUGStiff.lean`](../LeanDLRA/Research/ExtrapolatedEulerBUGStiff.lean) ([section
+  7.10](MAIN_RESULTS.md#710-an-extrapolated-backward-euler-step)).
   the descent thresholds of federated rounds are in section 10.1 of the same page.
 * **By paper:** [PROVEN.md](catalogue/PROVEN.md) lists every module with the papers it cites.
 * **By shape:** names say what a theorem bounds or states (`norm_sub_le`, `exists_run`, an ending iff);
