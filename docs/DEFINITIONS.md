@@ -377,14 +377,14 @@ The core has 296 modules with 704 definitions (0 of them without a docstring) an
 
 | Name | Kind | File and line | First sentence of the docstring |
 |---|---|---|---|
-| `LeanDLRA.GaugeODEExample.u₁` | def | [Matrix/GaugeODE.lean:749](../LeanDLRA/Matrix/GaugeODE.lean#L749) | The first standard basis vector of `ℝ²`, as a `2 × 1` matrix. |
-| `LeanDLRA.GaugeODEExample.u₂` | def | [Matrix/GaugeODE.lean:752](../LeanDLRA/Matrix/GaugeODE.lean#L752) | The second standard basis vector of `ℝ²`, as a `2 × 1` matrix. |
-| `LeanDLRA.GaugeODEExample.Uf` | def | [Matrix/GaugeODE.lean:755](../LeanDLRA/Matrix/GaugeODE.lean#L755) | The rotating left factor `U(t) = (cos t, sin t)ᵀ`. |
-| `LeanDLRA.GaugeODEExample.Ud` | def | [Matrix/GaugeODE.lean:758](../LeanDLRA/Matrix/GaugeODE.lean#L758) | The derivative `U̇(t) = (-sin t, cos t)ᵀ`. |
-| `LeanDLRA.GaugeODEExample.V0` | def | [Matrix/GaugeODE.lean:761](../LeanDLRA/Matrix/GaugeODE.lean#L761) | The constant right factor `V = e₁`. |
-| `LeanDLRA.GaugeODEExample.Sf` | def | [Matrix/GaugeODE.lean:764](../LeanDLRA/Matrix/GaugeODE.lean#L764) | The core `S(t) = eᵗ`. |
-| `LeanDLRA.GaugeODEExample.Adf` | def | [Matrix/GaugeODE.lean:767](../LeanDLRA/Matrix/GaugeODE.lean#L767) | `Ȧ(t)` for `A(t) = eᵗ U(t) V0ᵀ`, of rank one in `ℝ^{2 × 2}`. |
-| `LeanDLRA.GaugeODEExample.E₂₂` | def | [Matrix/GaugeODE.lean:770](../LeanDLRA/Matrix/GaugeODE.lean#L770) | The matrix `e₂ e₂ᵀ`. |
+| `LeanDLRA.GaugeODEExample.u₁` | def | [Matrix/GaugeODE.lean:758](../LeanDLRA/Matrix/GaugeODE.lean#L758) | The first standard basis vector of `ℝ²`, as a `2 × 1` matrix. |
+| `LeanDLRA.GaugeODEExample.u₂` | def | [Matrix/GaugeODE.lean:761](../LeanDLRA/Matrix/GaugeODE.lean#L761) | The second standard basis vector of `ℝ²`, as a `2 × 1` matrix. |
+| `LeanDLRA.GaugeODEExample.Uf` | def | [Matrix/GaugeODE.lean:764](../LeanDLRA/Matrix/GaugeODE.lean#L764) | The rotating left factor `U(t) = (cos t, sin t)ᵀ`. |
+| `LeanDLRA.GaugeODEExample.Ud` | def | [Matrix/GaugeODE.lean:767](../LeanDLRA/Matrix/GaugeODE.lean#L767) | The derivative `U̇(t) = (-sin t, cos t)ᵀ`. |
+| `LeanDLRA.GaugeODEExample.V0` | def | [Matrix/GaugeODE.lean:770](../LeanDLRA/Matrix/GaugeODE.lean#L770) | The constant right factor `V = e₁`. |
+| `LeanDLRA.GaugeODEExample.Sf` | def | [Matrix/GaugeODE.lean:773](../LeanDLRA/Matrix/GaugeODE.lean#L773) | The core `S(t) = eᵗ`. |
+| `LeanDLRA.GaugeODEExample.Adf` | def | [Matrix/GaugeODE.lean:776](../LeanDLRA/Matrix/GaugeODE.lean#L776) | `Ȧ(t)` for `A(t) = eᵗ U(t) V0ᵀ`, of rank one in `ℝ^{2 × 2}`. |
+| `LeanDLRA.GaugeODEExample.E₂₂` | def | [Matrix/GaugeODE.lean:779](../LeanDLRA/Matrix/GaugeODE.lean#L779) | The matrix `e₂ e₂ᵀ`. |
 | `LeanDLRA.sketchCLM` | def | [Matrix/Interpolation.lean:1431](../LeanDLRA/Matrix/Interpolation.lean#L1431) | The two-sided sketch `Z ↦ Θ Z Ωᵀ` as a continuous linear map (Frobenius norms). |
 | `LeanDLRA.swapMat` | def | [Matrix/LowRankDistance.lean:1009](../LeanDLRA/Matrix/LowRankDistance.lean#L1009) | The constant field `F ≡ [[0, 1], [1, 0]]` of the counterexample (`L = 0`). |
 | `LeanDLRA.cxY₀` | def | [Matrix/LowRankDistance.lean:1012](../LeanDLRA/Matrix/LowRankDistance.lean#L1012) | The starting value `Y₀ = diag(δ, 0) = e₁ (δ) e₁ᵀ` of rank `≤ 1`. |

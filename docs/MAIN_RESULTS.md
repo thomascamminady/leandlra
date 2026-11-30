@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit b2c8047 (2026-11-30). A theorem is quoted from its
+files and were compared with them at commit 4a9b9a5 (2026-11-30). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -225,7 +225,7 @@ Source: [KochLubich2007, §2.1 and Lemma 4.1], as cited in the module docstring 
 
 ### 2.4 Curvature: the tangent projector depends on the point with constant 1/ρ
 
-`Curvature.koch_lubich_tangent_frob` in [`LeanDLRA/Matrix/Curvature.lean`, lines 1182–1187](../LeanDLRA/Matrix/Curvature.lean#L1182-L1187):
+`Curvature.koch_lubich_tangent_frob` in [`LeanDLRA/Matrix/Curvature.lean`, lines 1212–1217](../LeanDLRA/Matrix/Curvature.lean#L1212-L1217):
 
 ```lean
 theorem koch_lubich_tangent_frob {U U' : Matrix m k ℝ} {V V' : Matrix n k ℝ}
