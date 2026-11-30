@@ -2558,11 +2558,5 @@
   "LeanDLRA.Training.ProjectorSplittingDescent:LeanDLRA.Novel.OpSB64.psiTrainStep_eq_kslEulerStep",
   "LeanDLRA.Training.ProjectorSplittingDescent:LeanDLRA.Novel.OpSB64.tangent_apply_mul"
  ],
- "mathlib": [
-  "LeanDLRA.Foundations.Projector",
-  "LeanDLRA.Matrix.Curvature",
-  "LeanDLRA.Matrix.Frobenius",
-  "LeanDLRA.Matrix.GaugeODE",
-  "LeanDLRA.Matrix.Orthonormal"
- ]
+ "mathlib": []
 }
