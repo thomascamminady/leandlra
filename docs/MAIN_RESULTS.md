@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit 96cf93e (2026-11-30). A theorem is quoted from its
+files and were compared with them at commit b2c8047 (2026-11-30). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -2522,6 +2522,102 @@ state-independent perturbation and no weight. A relaxed evaluation on a full sta
 either. Kacewicz and Przybyłowicz (2016) and Söderlind (2006) were not read. No claim of novelty
 is made.
 
+**One comparison theorem behind the bounds for one-sided fields.** The weighted information bound
+and the bounds for one-sided Lipschitz fields of the two preceding paragraphs are corollaries of
+one statement. In [`Foundations/OneSidedComparison.lean`](../LeanDLRA/Foundations/OneSidedComparison.lean), let `F₁`, `F₂` be fields
+that are one-sided Lipschitz with the same constant `ℓ`, `A₁`, `A₂` solutions, and suppose that at
+each time the values of the fields at one of the two current states, the choice being allowed to
+change with the time, differ by at most `a ‖A₁ - A₂‖ + d(t)`:
+
+`norm_sub_le_exp_mul_add_integral_of_oneSided` in [`LeanDLRA/Foundations/OneSidedComparison.lean`, lines 130–139](../LeanDLRA/Foundations/OneSidedComparison.lean#L130-L139):
+
+```lean
+theorem norm_sub_le_exp_mul_add_integral_of_oneSided {F₁ F₂ : ℝ → E → E} {A₁ A₂ : ℝ → E}
+    {d : ℝ → ℝ} {ℓ a T : ℝ} (hF₁ : IsOneSidedLipschitzField F₁ ℓ)
+    (hF₂ : IsOneSidedLipschitzField F₂ ℓ) (hA₁ : ODESolution F₁ A₁ 0 T)
+    (hA₂ : ODESolution F₂ A₂ 0 T) (hd : ContinuousOn d (Icc 0 T))
+    (hdiff : ∀ t ∈ Ico (0 : ℝ) T,
+      ‖F₁ t (A₁ t) - F₂ t (A₁ t)‖ ≤ a * ‖A₁ t - A₂ t‖ + d t ∨
+        ‖F₁ t (A₂ t) - F₂ t (A₂ t)‖ ≤ a * ‖A₁ t - A₂ t‖ + d t)
+    (hT : 0 ≤ T) :
+    ‖A₁ T - A₂ T‖ ≤ Real.exp ((ℓ + a) * T) * ‖A₁ 0 - A₂ 0‖ +
+      ∫ s in (0 : ℝ)..T, Real.exp ((ℓ + a) * (T - s)) * d s
+```
+
+No sign condition on `ℓ`, `a` or `d` is needed. The proof goes through the right Dini derivative
+of `‖A₁ - A₂‖`: at a time at which the solutions meet, the hypothesis bounds the whole velocity of
+the error, and elsewhere the one-sided constants bound `⟪e, e'⟫ / ‖e‖`. The scalar Grönwall
+inequality for a right Dini derivative, with a source that is continuous and of any sign, is
+`le_exp_mul_mul_add_integral_of_liminf_slope_right_le`. For a curve `Z` with a defect, the
+statement is applied to the field `X ↦ Z'(t) + F(t, X) - F(t, Z(t))`, which is one-sided with the
+constant of `F`:
+
+`norm_sub_le_exp_mul_add_integral_of_oneSided_of_defect` in [`LeanDLRA/Foundations/OneSidedComparison.lean`, lines 198–205](../LeanDLRA/Foundations/OneSidedComparison.lean#L198-L205):
+
+```lean
+theorem norm_sub_le_exp_mul_add_integral_of_oneSided_of_defect {F : ℝ → E → E}
+    {A Z Z' : ℝ → E} {δ : ℝ → ℝ} {ℓ a T : ℝ} (hF : IsOneSidedLipschitzField F ℓ)
+    (hA : ODESolution F A 0 T) (hZc : ContinuousOn Z (Icc 0 T))
+    (hZ : ∀ t ∈ Ico (0 : ℝ) T, HasDerivWithinAt Z (Z' t) (Ici t) t)
+    (hδ : ContinuousOn δ (Icc 0 T))
+    (hdef : ∀ t ∈ Ico (0 : ℝ) T, ‖Z' t - F t (Z t)‖ ≤ a * ‖Z t - A t‖ + δ t) (hT : 0 ≤ T) :
+    ‖Z T - A T‖ ≤ Real.exp ((ℓ + a) * T) * ‖Z 0 - A 0‖ +
+      ∫ s in (0 : ℝ)..T, Real.exp ((ℓ + a) * (T - s)) * δ s
+```
+
+The `example`s of the file have equality in the bound (a negative source in the scalar form, the
+fields `0` and `1` on `ℝ`, the curve `e^t - 1` with the extra rate `a = 1`). For matrices,
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_oneSided` is the curve
+form with `a = 0` and the source `c distLR k (A₂)`, and
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_defect` has `a = L` and
+the source `L distLR k + η`. The two-solution form with the smaller of the two distances in the
+integral is the statement of the file for one-sided fields with `a = 0` and
+`d = c min(distLR k (A₁), distLR k (A₂))`, the state being chosen by cases:
+
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_min_distLR_of_oneSided` in [`LeanDLRA/Research/DissipativeInformationBound.lean`, lines 126–133](../LeanDLRA/Research/DissipativeInformationBound.lean#L126-L133):
+
+```lean
+theorem norm_sub_le_exp_mul_add_integral_min_distLR_of_oneSided
+    {F₁ F₂ : ℝ → Matrix m n ℝ → Matrix m n ℝ} {A₁ A₂ : ℝ → Matrix m n ℝ} {ℓ c T : ℝ} {k : ℕ}
+    (hF₁ : IsOneSidedLipschitzField F₁ ℓ) (hF₂ : IsOneSidedLipschitzField F₂ ℓ)
+    (hdiff : ∀ t Z, ‖F₁ t Z - F₂ t Z‖ ≤ c * distLR k Z)
+    (hA₁ : ODESolution F₁ A₁ 0 T) (hA₂ : ODESolution F₂ A₂ 0 T) (hT : 0 ≤ T) :
+    ‖A₁ T - A₂ T‖ ≤ Real.exp (ℓ * T) * ‖A₁ 0 - A₂ 0‖ +
+      ∫ s in (0 : ℝ)..T, Real.exp (ℓ * (T - s)) *
+        (c * min (distLR k (A₁ s)) (distLR k (A₂ s)))
+```
+
+and `DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_min_distLR_of_shift` is its case
+`c = 2 L`, `ℓ = L - μ` for fields with `F + μ·id` `L`-Lipschitz; the example of that file is the
+feedback pair with `μ = 2`, `L = 1`. The bound of the paragraph on the weighted information bound,
+`InformationPairBound.norm_sub_le_exp_mul_add_integral_min_distLR`, is the case `μ = 0`; the curve
+bounds with the source `2 L distLR k + η`, with `L distLR k (Z) + η` and with the evaluation ratio
+`ρ` (`InformationPairBound.norm_sub_le_exp_mul_add_integral_two_mul_distLR`,
+`InformationPairBound.norm_sub_le_exp_mul_add_integral_distLR_self`,
+`InformationPairBound.norm_sub_le_exp_mul_add_integral_of_eval_ratio`) are the curve form (in the
+bounds with the source `2 L distLR k + η` and with `ρ` the roles of curve and solution are
+exchanged, since the field `X ↦ Z'(t)` is one-sided with the constant `0`).
+
+Because the comparison has no sign condition, five hypotheses of statements quoted in the
+preceding paragraphs are not needed and are not there: `0 ≤ c` in
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_oneSided`, `0 ≤ L` in
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_shift`, `0 ≤ η` in
+`DissipativeInformationBound.norm_sub_le_exp_mul_add_integral_distLR_of_defect`, and `0 ≤ L` in
+`InformationPairBound.norm_sub_le_mul_norm_sub_add_two_mul_distLR` and in
+`InformationPairBound.norm_sub_le_exp_mul_add_integral_min_distLR`. Dropping `0 ≤ η` admits a
+source of either sign. For `c` and for `L` the removed hypothesis only excluded degenerate cases
+(a negative `L` forces a trivial matrix space, a negative `c` forces equal fields), so these four
+statements have the same content and lose an unused argument.
+
+What is not shown: existence of solutions (they are assumed); the two copies of the same wrapper
+in the core, `InformationLowerBound.norm_sub_affine_le_integral_distLR` and
+`RankInformationUpperBound.norm_sub_le_exp_mul_add_integral_distLR`, follow from the curve form in
+the same way, but are not derived from it in the core. Literature: the perturbation bound for
+one-sided Lipschitz fields with a defect and the rate of a curve with a defect are
+[FeischlLasserLubichNick2024, Proposition 3.1 and Lemma 3.1]; the form with the two fields
+compared at one of the two current states, without a sign condition on the source, was not found
+in the sources read. No claim of novelty is made.
+
 **The price of a state of rank `r`.** For a field without dependence on the state,
 `F(t, Z) = Ȧ(t)` (Lipschitz constant `0`), a method that integrates `Ȧ` and truncates has the
 error `distLR r (A(T))`. The projected equation `Ẏ = P(Y) Ȧ` of rank `r` loses the part of `Ȧ`
@@ -2748,18 +2844,136 @@ least `c k ε` after `k` loops, with `c` depending on the method and the loop, f
 bound that depends on `k`.
 
 What is not shown: a constant independent of the method (on the turning circle there is none, and
-for `Π_J` the constant is `0` there); whether a method can make the loop constants small at the
-price of a large `‖τ‖` is open. Lean does not state that `Y ↦ Π_J(Y)` is continuous on the
-rank-one matrices (so that the method has the regularity of the class is on paper), that the
-kernel along the circle equals the subspace (only that the discarded parts lie in it), an upper
-bound of the normal part between the loop ends, or anything about the best-approximation error.
-The statements are for solutions of the method in the sense that the prescribed state is a
-solution; uniqueness is not formalised. Literature: the abstract bound is the form of
-[CarrelEtAl2025, Lemma 4 and Theorem 10] (an upper bound that accumulates in time); a failure of
-an oblique method on a problem with a large perpendicular residual is reported in
+for `Π_J` the constant is `0` there); the next paragraph has a constant that depends on the
+method, `2 / (π √(1 + K²))` for `‖τ‖ ≤ K`; whether a method can make the loop constants small at
+the price of a large `‖τ‖` is not examined there. Lean does not state that `Y ↦ Π_J(Y)` is
+continuous on the rank-one matrices (so that the method has the regularity of the class is on
+paper), that the kernel along the circle equals the subspace (only that the discarded parts lie in
+it), an upper bound of the normal part between the loop ends, or anything about the
+best-approximation error. The statements are for solutions of the method in the sense that the
+prescribed state is a solution; uniqueness is not formalised. Literature: the abstract bound is
+the form of [CarrelEtAl2025, Lemma 4 and Theorem 10] (an upper bound that accumulates in time); a
+failure of an oblique method on a problem with a large perpendicular residual is reported in
 [CarrelGrigori2026, section 6.3], and the explicit kernel is in the proof of [CarrelEtAl2025,
 Lemma 4] and in [CarrelGrigori2026, Proposition 4.4]. For the loop theorem and the counting
 argument no published statement was found in the searches made. No claim of novelty is made.
+
+**The kernel of an oblique projector must turn, with a constant that depends on the method.** The
+paragraph above ends with the question whether a method can make the loop constants small. A
+method of the class is `Ẏ = Π(Y) Ȧ`, `Π(Y) = P(Y) - τ(Y) (1 - P(Y))`, with `P` the orthogonal
+tangent projector and `τ(Y)` a linear map from the normal space to the tangent space; the kernel
+`K(Y) = ker Π(Y)` is a complement of the tangent space. The error `D = A - Y` has the normal part
+`d = (1 - P(Y)) D` and the tangential part `e = Π(Y) D`. In the parameter in which the tangent
+space turns with unit speed, the turning rate of the kernel at a state `Y` in a direction `V` is
+`κ_F(Y; V) = ‖D_V Π(Y) (1 - Π(Y))‖ / ‖D_V P(Y)‖`, a quantity of the field at one state and one
+direction; for DLRA (`τ = 0`) it is `1`, as an identity. The analytic half of the statement that
+the kernel must turn is in [`Research/KernelTurningBound.lean`](../LeanDLRA/Research/KernelTurningBound.lean). Let `Π` be a
+differentiable curve of operators on a real inner product space, `Q(s)` orthogonal projectors with
+`Π Q = 0` and `Q (1 - Π) = 1 - Π` (so `Q` projects onto the kernel when `Π` is a projector), and
+`κ` a continuous rate with `‖Π' z‖ ≤ κ ‖z‖` on the kernel. Then the part of a vector outside the
+range of `Q` moves at most by the integral of the rate:
+
+`KernelTurningBound.norm_sub_apply_le_add_integral_mul` in [`LeanDLRA/Research/KernelTurningBound.lean`, lines 96–102](../LeanDLRA/Research/KernelTurningBound.lean#L96-L102):
+
+```lean
+theorem norm_sub_apply_le_add_integral_mul {Pi Pi' Q Q' : ℝ → E →L[ℝ] E} {κ : ℝ → ℝ} {a b : ℝ}
+    (hab : a ≤ b) (hQ : ∀ s, IsOrthProj (Q s)) (hQ' : ∀ s, HasDerivAt Q (Q' s) s)
+    (hPi' : ∀ s, HasDerivAt Pi (Pi' s) s) (hPiQ : ∀ s x, Pi s (Q s x) = 0)
+    (hQPi : ∀ s x, Q s (x - Pi s x) = x - Pi s x) (hκc : Continuous κ)
+    (hκ0 : ∀ s ∈ Ico a b, 0 ≤ κ s)
+    (hκ : ∀ s ∈ Ico a b, ∀ z, Pi s z = 0 → ‖Pi' s z‖ ≤ κ s * ‖z‖) (X : E) :
+    ‖X - Q b X‖ ≤ ‖X - Q a X‖ + (∫ s in a..b, κ s) * ‖X‖
+```
+
+If a vector `X ≠ 0` is in the kernel at `a` and in the range of `Π` at `b`, and
+`‖Π(b) z‖ ≤ C ‖z‖`:
+
+`KernelTurningBound.one_le_mul_integral_turning_of_ker_of_range` in [`LeanDLRA/Research/KernelTurningBound.lean`, lines 150–157](../LeanDLRA/Research/KernelTurningBound.lean#L150-L157):
+
+```lean
+theorem one_le_mul_integral_turning_of_ker_of_range {Pi Pi' Q Q' : ℝ → E →L[ℝ] E} {κ : ℝ → ℝ}
+    {a b C : ℝ} (hab : a ≤ b) (hQ : ∀ s, IsOrthProj (Q s)) (hQ' : ∀ s, HasDerivAt Q (Q' s) s)
+    (hPi' : ∀ s, HasDerivAt Pi (Pi' s) s) (hPiQ : ∀ s x, Pi s (Q s x) = 0)
+    (hQPi : ∀ s x, Q s (x - Pi s x) = x - Pi s x) (hκc : Continuous κ)
+    (hκ0 : ∀ s ∈ Ico a b, 0 ≤ κ s)
+    (hκ : ∀ s ∈ Ico a b, ∀ z, Pi s z = 0 → ‖Pi' s z‖ ≤ κ s * ‖z‖) {X : E} (hX : X ≠ 0)
+    (hXa : Pi a X = 0) (hXb : Pi b X = X) (hC : ∀ z, ‖Pi b z‖ ≤ C * ‖z‖) :
+    1 ≤ C * ∫ s in a..b, κ s
+```
+
+so the kernel cannot turn at a rate below `1 / (C (b - a))` on all of `[a, b)`
+(`KernelTurningBound.one_le_mul_turning_mul_of_ker_of_range`). The `example` of the file is the
+quarter circle of `2 × 2` matrices of rank one with `κ = 1`, `C = 1`.
+
+On paper, with this inequality as the last step: for every method of the class that is `C¹` on all
+matrices of rank `r`, `1 ≤ r < min(m, n)`, there are a state and a direction with
+`κ_F ≥ 2 / (π C)`, `C = sup ‖Π(Y)‖ = sup √(1 + ‖τ(Y)‖²)`, the supremum over the states with one
+fixed row space if `m > n - r` and with one fixed column space otherwise. A dimension count gives
+a nonzero element of the kernel at a state that is tangent at another state, a Grassmann geodesic
+of turning at most `π / 2` joins the two states, and the inequality gives `1 ≤ C ∫ κ_F`. For
+`‖τ‖ ≤ K` the constant is `2 / (π √(1 + K²))`: it depends on the method through `K`.
+
+In the other direction, on a short arc through `Y` in the direction `V` the state goes along the
+arc and comes back. The monodromy of a there-and-back path is the identity, so no condition on a
+monodromy enters, and with the same normal parts in every pass the error at the ends of the passes
+grows by the same amount in every pass. On paper: for every `η > 0` there are data with zero
+initial error, normal part at most `ε` and error at least `(κ_F - η) ε Θ` at the ends of the
+passes, `Θ` the turning travelled; the rate comes within `η` of `κ_F` only for a short arc and a
+window of the normal part that is close to an indicator, and with the profile `sin t` it is
+`(π/4) κ_F`. One instance is in Lean, in [`Research/ShuttleKernelGrowth.lean`](../LeanDLRA/Research/ShuttleKernelGrowth.lean), for
+`3 × 3` matrices of rank one and the methods `Π_ω(Y) X = P(Y) X - ω P(Y) (L (X - P(Y) X) R)` with
+the matrices `L`, `R` of the paragraph above (`ω = 0` is DLRA, `ω = 1` is `Π_J`):
+
+`ShuttleKernelGrowthExample.exists_data_shuttle` in [`LeanDLRA/Research/ShuttleKernelGrowth.lean`, lines 281–288](../LeanDLRA/Research/ShuttleKernelGrowth.lean#L281-L288):
+
+```lean
+theorem exists_data_shuttle (ω a : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
+    ∃ A A' Y : ℝ → Matrix (Fin 3) (Fin 3) ℝ,
+      (∀ t, Y t = circleState (a / 2 * (1 - cos t))) ∧ (∀ t, HasDerivAt A (A' t) t) ∧
+      (∀ t, HasDerivAt Y (scaledObliqueProj ω (Y t) (A' t)) t) ∧ A 0 = Y 0 ∧
+      (∀ t, ‖A t - Y t - tangentProjAt (Y t) (A t - Y t)‖ = ε * |sin t|) ∧
+      (∀ t, ‖A t - Y t - tangentProjAt (Y t) (A t - Y t)‖ ≤ ε) ∧
+      ∀ k : ℕ, ‖A (k * (2 * π)) - Y (k * (2 * π))‖ =
+        π / 4 * |1 - ω ^ 2| * ε * (2 * |a| * k)
+```
+
+The solution is the state on the circle moved by `a/2 (1 - cos t)`; the data have zero initial
+error, the full normal part `ε |sin t|`, and at `t = 2π k` the error `(π/4) |1 - ω²| ε 2|a| k`.
+The statement is one of existence (the data are built in the proof). That `2|a|k` is the turning
+of the tangent space and that `|1 - ω²|` is `κ_F` on the circle is on paper and measured
+(`κ_F = 0.75, 0.19, 0, 3, 15` at `ω = 0.5, 0.9, 1, 2, 4`); for `ω = ±1` the error at the ends of
+the passes is zero.
+
+For the stationary data (error `ε ‖Π(Y)‖` at turning zero) together with the shuttles, on paper:
+for every method of the class and every `Θ` there are data with normal part at most `ε`
+throughout, zero initial error, turning at most `Θ` and error at least `(1 - η) ε √(2Θ / π)`. This
+does not depend on the method, but it is of order `√Θ` and not `Θ`; stationary data alone give
+`ε ‖Π‖ ≥ ε`, so the statement says more than that only for `Θ > π/2`.
+
+What is not shown: a bound `c ε Θ` with `c` independent of the method. It would follow from
+`sup κ_F ≥ c₀` for every `C¹` method; for `2 × 2` and rank one this holds with `c₀ = 1`. Whether
+the factor `1 / C` can be attained by a family with `‖τ‖ → ∞` was not examined. On `3 × 3`
+matrices of rank one, a minimisation of a smooth maximum of `κ_F` over the `81` entries of a
+matrix that defines a family of methods, from four starts, ended with a maximum of `κ_F` between
+`1.09` and `1.16` over `600` fresh directions; no method with a maximum below `1` was met, which
+is evidence and no proof. The constant, the shuttle theorem and the corollary are paper proofs;
+Lean has the inequality above with the differentiability of the kernel projector as a hypothesis,
+and one family of shuttles. Not in Lean: the dimension count, the geodesic, the formula for `κ_F`
+through the Weingarten map and `τ`, and `κ_F` as a definition. The statements are in the normal
+part along the state of the method; with the distance of the data from the rank-`r` matrices in
+its place the constant obtained depends on the method and on `Θ`, and a uniform bound is neither
+shown nor excluded. No upper bound is stated: on loops the error can grow geometrically. Methods
+that are not defined on all rank-`r` matrices (DEIM, fixed-index CUR) are outside the class.
+Literature: the block `D_V P` from the normal to the tangent space is the Weingarten map of the
+fixed-rank manifold ([FepponLermusiaux2018, (22) and (31)]); `Π' Π + Π Π' = Π'` and `Π Π' Π = 0`
+for every differentiable family of projections, and the transport of the error on the range of
+`Π`, are [Schmid2018, Proposition 2.17 and (2.22)]; the expression `B_V - ∇_V τ + τ B_Vᵀ τ` for
+`κ_F` is the defect of `τ` from the matrix Riccati equation that graph coordinates of a moving
+subspace obey ([BeckEtAl2017, (4)]); `‖Π‖ = √(1 + ‖τ‖²)` is the norm formula for oblique
+projections ([CorachEtAl2000, proof of Proposition 7.2]); the test for membership in a tangent
+space is in the proof of [CarrelEtAl2025, Lemma 4]. A lower bound over a class of oblique
+projector methods, in terms of the turning of the kernel, was not found in the sources read. No
+claim of novelty is made.
 
 **Discrete one-step methods: the lower bound with the constant one at every step angle.** The
 lower bounds above are in continuous time. In
@@ -2843,14 +3057,16 @@ for large `j`: on this family of data the error saturates. On paper the closed f
 `ε Θ (1 - Θ h / 4 - h² / 8)` as a lower bound at the turning `Θ = j h`, so the loss is a term of
 the order `ε Θ² h`; it is one family of data, a lower bound for the worst case only.
 
-For truncating after each increment (any size, any rank), the error of a run is bounded on paper
-by the normal parts at the computed states: `‖D_N‖² ≤ ‖D₀‖² + Σ_{j=1}^{N} δ_j²`. With `δ_j ≤ ε`
-and `‖D₀‖ ≤ ε` the error is at most `ε √(N + 1)`, whatever the turning is, and the bound is
+For truncating after each increment (any size, any rank), the error of a run is bounded by the
+normal parts at the computed states: `‖D_N‖² ≤ ‖D₀‖² + Σ_{j=1}^{N} δ_j²`, which is in Lean as an
+energy identity (the paragraph on truncating after the increment, below). With `δ_j ≤ ε` and
+`‖D₀‖ ≤ ε` the error is at most `ε √(N + 1)`, whatever the turning is, and on paper the bound is
 attained with step angles `atan(ε / β_j)`, `β_j` the tangential component, at the turning
 `≈ 2 √N`. So a lower bound of the form `c ε Θ - C h` with `C` independent of `Θ` is false for this
-method when `ε` bounds the normal parts at the states and `h` is the mean step angle `Θ / N`. This
-is a paper statement; it is not shown when `ε` only bounds the distance of the data from the
-rank-`r` matrices. This bound is not a statement of the core.
+method when `ε` bounds the normal parts at the states and `h` is the mean step angle `Θ / N`. The
+attainment and this consequence are paper statements. They are not shown when `ε` only bounds the
+distance of the data from the rank-`r` matrices; the paragraph below treats that reading at the
+nodes.
 
 What is not shown: the Lean statements are for `2 × 2`, rank one, the circle `u(θ) e₁ᵀ` and its
 transpose, a uniform step angle and one direction of turning. In Lean `ε` is the normal component
@@ -2869,6 +3085,118 @@ solution ([CerutiLubich2022, Theorems 2 and 4]; [LubichVandereyckenWalach2018, T
 on these data is of the size of the tangential component at the computed state, so there is no
 conflict with them; divergence of oblique variants is reported in numerical experiments
 [CarrelGrigori2026]. No claim of novelty is made.
+
+**Truncating after the increment: an energy identity, one frame against two frames, split data.**
+The scheme `Y_{j+1} =` a best approximation of rank at most `r` of `Y_j + (A_{j+1} - A_j)` sees
+only the increments of the data. In [`Research/TruncatedIncrementEnergy.lean`](../LeanDLRA/Research/TruncatedIncrementEnergy.lean), for
+`m × n` matrices and every `r`, a best approximation `Z` of `X` satisfies `Z = P(Z) X`
+(`TruncatedIncrementEnergy.eq_tangentProjAt_add_sub`), so the scheme is an instance of the
+data-driven Galerkin recursion of the core (`DataDriven.norm_sq_err_add_sum`) with the projectors
+`P(Y_j)`. With `D_j = A_j - Y_j`:
+
+`TruncatedIncrementEnergy.norm_sub_sq_add_sum_eq` in [`LeanDLRA/Research/TruncatedIncrementEnergy.lean`, lines 70–77](../LeanDLRA/Research/TruncatedIncrementEnergy.lean#L70-L77):
+
+```lean
+theorem norm_sub_sq_add_sum_eq {r : ℕ} {A Y : ℕ → Matrix m n ℝ}
+    (hr : ∀ j, (Y (j + 1)).rank ≤ r)
+    (hbest : ∀ j, ∀ Z : Matrix m n ℝ, Z.rank ≤ r →
+      ‖Y j + (A (j + 1) - A j) - Y (j + 1)‖ ≤ ‖Y j + (A (j + 1) - A j) - Z‖) (N : ℕ) :
+    ‖A N - Y N‖ ^ 2 +
+        ∑ j ∈ Finset.range N, ‖A j - Y j - tangentProjAt (Y (j + 1)) (A j - Y j)‖ ^ 2 =
+      ‖A 0 - Y 0‖ ^ 2 +
+        ∑ j ∈ Finset.range N, ‖A (j + 1) - tangentProjAt (Y (j + 1)) (A (j + 1))‖ ^ 2
+```
+
+The squared error is at most the initial squared error plus the sum of the squared normal parts of
+the data at the computed states (`TruncatedIncrementEnergy.norm_sub_sq_le_add_sum`), which is
+`‖D₀‖² + N ε²` when the normal parts are at most `ε`
+(`TruncatedIncrementEnergy.norm_sub_sq_le_add_mul`), with equality when every error is tangent at
+the next state (`TruncatedIncrementEnergy.norm_sub_sq_eq_add_sum_of_tangent`); for all data and
+every start such a run exists (`TruncatedIncrementEnergy.exists_run_norm_sub_sq_le_add_sum`). The
+bounds that add the norms of the discarded parts add them linearly
+([DolbeaultSachsenmaierZoccolan2026, section 4.3]; [RodgersDektorVenturi2022, Theorem 1]); here
+the normal parts of the data add in squares, as the discarded parts do for incremental singular
+value decompositions with appended columns ([ZhangY2022, Theorem 4.5]; [Staykov2026, Proposition
+1]). The `example`s of the file include one with a nonzero normal part (one step, a state that
+does not move).
+
+On paper and in numerics, for `2 × 2` matrices, rank one and `L = 0`: let `δ_j` be the normal
+component of the error at the state `Y_j`, and `a_j`, `b_j` the angles by which the column and the
+row frame turn in step `j`. The scheme leaves the next state free: for every rank-one `Y_{j+1}`
+and `|ρ| < σ_{j+1}` the increment `Y_{j+1} - Y_j + ρ N_{j+1}` leads to `Y_{j+1}`, and the kick
+`ρ N_{j+1}` is added to the error. Whether the bound `ε √(N + 1)` of the previous paragraph is
+attained depends on how many frames turn. With the row frame fixed, `|δ_j| ≤ ε`, column step
+angles `h ≤ |a_j| ≤ π/2` and `D₀ = δ₀ N₀`, the error is at most `ε / sin(h/2)` for all `j`,
+independently of `N`; the restriction `|a_j| ≤ π/2` is needed, since for larger angles the error
+`ε √(N + 1)` occurs with one frame. With both frames turning, for any prescribed column frames
+`u_j`, the row frame `v_{j+1} ∥ D_jᵀ u_{j+1}^⊥` and the kick `ε`, `0 < ε < 1`, give `δ_j = ε` and
+the error exactly `ε √(N + 1)` for every `N`: the bound is attained at every prescribed column
+turning, and the row frame is forced up to sign. At a uniform column angle the data of this family
+are not within `ε` of the rank-one matrices (`σ₂(A_j) ≈ ε (1 + ε j/2)`), so the statement is about
+the normal component; at alternating column angles `(-1)^j h` the nodes stay within `1.0025 ε` of
+rank one in the runs made (`h = 0.1`, `N ε = 60`), without a proof.
+
+For the reading `σ₂(A_j) ≤ ε` at the nodes, with `σ_j = 1`, `σ₁(A_j) ≤ 1.2` and
+`‖D₀‖ ≤ ε ≤ 0.005`, the recursion gives on paper `‖D_N‖ ≤ 2.45 ε √(N + 1)` for `N ≤ 0.33 / ε`.
+Beyond `N ≈ 1/ε` the bound `ε √(N + 1)` with the constant one fails in the runs: with one kick
+rule the error reaches `0.25` at `N ≈ 2/ε` to `2.7 / ε` for `ε = 10⁻³, 10⁻⁴`. For a fixed constant
+this is a trend over `ε = 10⁻², 10⁻³, 10⁻⁴` and not a proof, and only the nodes are near rank one;
+along the segments the question is open.
+
+The basis update and Galerkin integrator, the projector-splitting integrator, the parallel
+integrator and truncation after the increment are state machines of the class of the plane model
+below, with the collision `±η N(Y)` on which the state does not move. The basis update and
+Galerkin integrator, the projector-splitting integrator and truncation are exact on every rank-one
+move, the parallel integrator only on moves with one frame fixed. If kicks and moves are given as
+separate steps, one datum serves all four. In [`Research/SplitIncrementGrowth.lean`](../LeanDLRA/Research/SplitIncrementGrowth.lean),
+with `β_{j+1} cos(θ_{j+1} - θ_j) = β_j`, `β_{j+1} sin(θ_{j+1} - θ_j) = ε` and `c > 0`:
+
+`SplitIncrementGrowth.exists_split_run` in [`LeanDLRA/Research/SplitIncrementGrowth.lean`, lines 119–138](../LeanDLRA/Research/SplitIncrementGrowth.lean#L119-L138):
+
+```lean
+theorem exists_split_run {ε c : ℝ} (hε : 0 ≤ ε) (hc : 0 < c) :
+    ∃ (θ β : ℕ → ℝ) (P Q : ℕ → Matrix (Fin 2) (Fin 2) ℝ), θ 0 = 0 ∧ β 0 = c ∧
+      (∀ j : ℕ, 0 < β j ∧ β (j + 1) * cos (θ (j + 1) - θ j) = β j ∧
+        β (j + 1) * sin (θ (j + 1) - θ j) = ε) ∧
+      (∀ j : ℕ, P j - involuteState (θ j) = β j • loopSide (θ j) + ε • loopNormal (θ j)) ∧
+      (∀ j : ℕ, Q j - P j = involuteState (θ (j + 1)) - involuteState (θ j)) ∧
+      (∀ j : ℕ, P (j + 1) - Q j = ε • loopNormal (θ (j + 1))) ∧
+      (∀ j : ℕ,
+        Exactness.IsBUGIncrementStep (P j) (Q j) (rotCol (θ j))
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) (rotCol 0) (rotCol (θ (j + 1))) 1 (rotCol 0) ∧
+        Exactness.IsKSLIncrementStep (P j) (Q j) (rotCol (θ j))
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) (rotCol 0) (rotCol (θ (j + 1))) 1 1 (rotCol 0)) ∧
+      (∀ j : ℕ,
+        Exactness.IsBUGIncrementStep (Q j) (P (j + 1)) (rotCol (θ (j + 1)))
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) (rotCol 0) (rotCol (θ (j + 1))) 1 (rotCol 0) ∧
+        Exactness.IsKSLIncrementStep (Q j) (P (j + 1)) (rotCol (θ (j + 1)))
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) (rotCol 0) (rotCol (θ (j + 1))) 1 1 (rotCol 0)) ∧
+      (∀ j : ℕ, distLR 1 (P j) ≤ ε ∧ distLR 1 (Q j) ≤ ε) ∧
+      (∀ j : ℕ, ⟪loopNormal (θ j), P j - involuteState (θ j)⟫ = ε) ∧
+      ∀ j : ℕ, ‖P j - involuteState (θ j)‖ ^ 2 = c ^ 2 + (j + 1) * ε ^ 2
+```
+
+The data `P_j` (after the kick at the state `Y(θ_j)`) and `Q_j` (after the move to `Y(θ_{j+1})`)
+are within `ε` of the rank-one matrices, the normal component at the state is `ε`, the squared
+error at `P_j` is `c² + (j + 1) ε²`, and the step predicates of the basis update and Galerkin
+integrator and of the projector-splitting integrator hold on every kick and every move with the
+factors given. On paper and in numerics: that the QR factors of the factor-based integrators are
+these factors, the parallel integrator and truncation, `σ₂ ≤ ε` along the whole polygon, the
+turning `Θ_J ≤ π/2 + 2 √J`, the path length `Λ_J ≤ Θ_J + J ε` and the limit of `error / (ε Λ)`,
+which is `1 / 2`, for `c → 0`, `ε √J → 0`, `J ε ≪ √J` (measured between `0.478` and `0.535`). On
+paper, two data with the mirrored kicks have the same states, so every output has an error of at
+least half their distance on one of them; for `c > 0` the two data do not start at one point.
+
+What is not shown: rank `r > 1` and other shapes; the bounds for one frame and for two frames in
+Lean (the abstract equality case is Lean, the `2 × 2` runs are not); the strong reading along the
+segments; a bound for every discrete integrator (a map that does not leave the next state free is
+not covered). The theorem on methods with a continuous state, below, gives nothing at a uniform
+step angle. Literature: the scheme and its linear accumulation are in
+[DolbeaultSachsenmaierZoccolan2026] and [RodgersDektorVenturi2022]; the attainment of the `√n` law
+for incremental singular value decompositions is in [ZhangY2022, section 5.2] and [Staykov2026,
+section 4.5]; the principal directions of the error are those of [FepponLermusiaux2018, Theorem
+24]. The statements on one frame against two frames, on the strong reading at the nodes and on a
+common datum for the four methods were not found in the sources read. No claim of novelty is made.
 
 **Methods with a continuous state: repeated collisions, a plane model.** The classes above fix the
 form of the method. For `2 × 2` matrices, rank one and a field without dependence on the state
@@ -2933,42 +3261,248 @@ near the circle between the nodes. The `example` of the file is the full conclus
 but uses no declaration of it; it is a model next to the theory, not a statement about the
 matrices.
 
-On paper, for `2 × 2` matrices and rank one: for every method of the class with a state of three
-continuous parameters and a state map that depends continuously on the increment of a segment,
-every `ε ≤ ε₀` and every `J` with `ε √J ≤ 1/4` there are two data with `σ₂ ≤ ε`, `0.8 ≤ σ₁ ≤ 1.2`
-at all times, path length at most `C √J`, the same state at the end and distance at least `ε √J`,
-so that the error of every output is at least `c ε Λ` on one of them, for `Λ ≥ C` and `ε Λ ≤ c₀`
-(`C` of the order `10³` in the proof). The proof needs the Borsuk–Ulam theorem for `S³ → ℝ³`,
-which the installed Mathlib does not have, and a continuation in coordinates `z = p + i s`,
-`w = q + i r` with `σ₁ = |z| + |w|`, `σ₂ = ||z| - |w||` that tilts the component with the larger
-perpendicular part and resets the other only when needed. A continuation that re-centres after
-every round was run against one opponent (three values of `J`) and costs a path length that is
-consistent with growth like `J` in these runs (not a proof), which would give only the exponent
-`1 / 2` for that continuation; nothing is said about other continuations. The rule as proved, run
-by an independent implementation, has `Λ / √J` up to `51` against a turning opponent, the variant
-with threshold `6 η` at most `4.6`; five methods (projected Euler, the projected equation with
-Runge–Kutta, an observer, an oblique projector, a nonlinear update) have error at least `0.34 ε Λ`
-for `J` from `16` to `1024` at `ε = 10⁻³`. These runs check the mechanism and not the constants.
-The upper side is on paper: for `Λ ≤ c ε^{-1/2}` the projected equation has error at most
-`C ε (1 + Λ)` on all data of the class (a bootstrap, constants not computed), so the exponent of
-`Λ` cannot be raised; for larger `Λ` no upper bound of the order `ε Λ` is shown for any method,
-and a two-sided (minimax) statement is not made.
+The form of the statement in the paper, for `2 × 2` matrices and rank one (the next paragraph has
+a Lean form with the collision as a hypothesis): for every method of the class with a state of
+three continuous parameters and a state map that depends continuously on the increment of a
+segment, every `ε ≤ ε₀` and every `J` with `ε √J ≤ 1/4` there are two data with `σ₂ ≤ ε`,
+`0.8 ≤ σ₁ ≤ 1.2` at all times, path length at most `C √J`, the same state at the end and distance
+at least `ε √J`, so that the error of every output is at least `c ε Λ` on one of them, for `Λ ≥ C`
+and `ε Λ ≤ c₀` (`C` of the order `10³` in the proof). The proof needs the Borsuk–Ulam theorem for
+`S³ → ℝ³`, which the installed Mathlib does not have (in Lean it is the hypothesis (BU) of the
+next paragraph), and a continuation in coordinates `z = p + i s`, `w = q + i r` with
+`σ₁ = |z| + |w|`, `σ₂ = ||z| - |w||` that tilts the component with the larger perpendicular part
+and resets the other only when needed. A continuation that re-centres after every round was run
+against one opponent (three values of `J`) and costs a path length that is consistent with growth
+like `J` in these runs (not a proof), which would give only the exponent `1 / 2` for that
+continuation; nothing is said about other continuations. The rule as proved, run by an independent
+implementation, has `Λ / √J` up to `51` against a turning opponent, the variant with threshold
+`6 η` at most `4.6`; five methods (projected Euler, the projected equation with Runge–Kutta, an
+observer, an oblique projector, a nonlinear update) have error at least `0.34 ε Λ` for `J` from
+`16` to `1024` at `ε = 10⁻³`. These runs check the mechanism and not the constants. The upper side
+is on paper: for `Λ ≤ c ε^{-1/2}` the projected equation has error at most `C ε (1 + Λ)` on all
+data of the class (a bootstrap, constants not computed), so the exponent of `Λ` cannot be raised;
+for larger `Λ` no upper bound of the order `ε Λ` is shown for any method, and a two-sided
+(minimax) statement is not made.
 
-What is not shown: the statement for `2 × 2` is not in Lean; the state of a method with more than
-three continuous parameters (buffer modes, a full matrix), a discontinuous update, and a method
-that takes internal steps whose composition is not continuous in the increment are outside the
-class (three adaptive continuous measurements recover `ℝ⁴` to any accuracy,
-[KriegNovakUllrich2024, Theorem 1]); the data depend on the method and are piecewise linear with
-kicks of length `ε / 2`; nothing is said about smooth data, general `m`, `n`, `r`, `L > 0`, or the
-turning of the state's frame instead of the path length. Literature: the one-sphere collision of a
-continuous state is [AnderssonYehudayoff2025, Lemma 7], for online algorithms; the case of a state
-in a surface: the Borsuk–Ulam property of maps from the sphere `S³` into the torus is
-[GoncalvesGuaschi2010, Proposition 4], and the lift to the universal cover of the nonzero rank-one
-matrices is a standard step that was not found stated. The repetition of the collision in every
-round with a choice of sign, the common continuation, and an error proportional to `ε Λ` for a
-class of time-dependent low-rank methods were not found in the searches made (restricted to arXiv
-and the local texts). The upper bound of [FepponLermusiaux2018, Theorem 32] carries an exponential
-weight and a gap hypothesis and does not give the upper side stated here.
+What is not shown in the paper form: the state of a method with more than three continuous
+parameters (buffer modes, a full matrix), a discontinuous update, and a method that takes internal
+steps whose composition is not continuous in the increment are outside the class (three adaptive
+continuous measurements recover `ℝ⁴` to any accuracy, [KriegNovakUllrich2024, Theorem 1]); the
+data depend on the method and are piecewise linear with kicks of length `ε / 2`; nothing is said
+about smooth data, `L > 0`, or the turning of the state's frame instead of the path length, and
+general `m`, `n`, `r` are in the paragraph on rank `r`, below, on paper. Literature: the
+one-sphere collision of a continuous state is [AnderssonYehudayoff2025, Lemma 7], for online
+algorithms; the case of a state in a surface: the Borsuk–Ulam property of maps from the sphere
+`S³` into the torus is [GoncalvesGuaschi2010, Proposition 4], and the lift to the universal cover
+of the nonzero rank-one matrices is a standard step that was not found stated. The repetition of
+the collision in every round with a choice of sign, the common continuation, and an error
+proportional to `ε Λ` for a class of time-dependent low-rank methods were not found in the
+searches made (restricted to arXiv and the local texts). The upper bound of [FepponLermusiaux2018,
+Theorem 32] carries an exponential weight and a gap hypothesis and does not give the upper side
+stated here.
+
+**The accumulation theorem for `2 × 2` matrices in Lean, with the antipodal collision as a
+hypothesis.** The paragraph above states the `2 × 2` theorem on paper. It is in Lean for every
+method whose state map over one data segment has an antipodal collision, with another continuation
+and other constants. A method is a map `Ψ : S → ℝ^{2 × 2} → S` from a state of an arbitrary type
+and an increment of the data to the next state (the field does not depend on the state, so the
+method sees increments only). The hypothesis (BU) is: for every state `Y` there is `Z` with
+`‖Z‖² = 2 η²` and `Ψ Y Z = Ψ Y (-Z)`. It is not derived in Lean. For a state with three continuous
+real parameters, that is, a continuous injection into `ℝ³`, and a map `Ψ Y` that is continuous on
+the sphere `{‖Z‖² = 2 η²} ≅ S³` of `ℝ⁴`, it follows from the Borsuk–Ulam theorem for maps
+`S³ → ℝ³`, which the installed Mathlib does not have (in dimension one it is
+`AntipodalStateGrowth.exists_norm_eq_and_eq_neg`). The nonzero real `2 × 2` matrices of rank one
+are homeomorphic to a torus times a half line, which embeds in `ℝ³` as a thickened torus (a
+remark, not in Lean). For the projected equation, a fixed-rank basis update and Galerkin step and
+a projector-splitting step over a segment, (BU) holds without continuity at a nonzero rank-one
+state `Y = s u vᵀ`: the increment `c u' v'ᵀ` with `u' ⊥ u`, `v' ⊥ v` is normal, the exact flow is
+stationary under it, and the step returns `Y` for `±` it (by hand, not in Lean). It can fail for
+maps that are not continuous in the increment ([KriegNovakUllrich2024, Theorem 1]). With the real
+matrix `[[p + q, r + s], [r - s, p - q]]` written as the pair `z = p + i s`, `w = q + i r`, one
+has `σ₁ = |z| + |w|`, `σ₂ = ||z| - |w||` and `det = |z|² - |w|²`; these are the stretch factors of
+`ζ ↦ z̄ ζ + w ζ̄` ([LyuChoi2026, (18) and (19)], for the affine map `A z + B z̄`). In
+[`Research/RankOneStateMatrix.lean`](../LeanDLRA/Research/RankOneStateMatrix.lean):
+
+`RankOneStateMatrix.exists_runs_matrix` in [`LeanDLRA/Research/RankOneStateMatrix.lean`, lines 86–109](../LeanDLRA/Research/RankOneStateMatrix.lean#L86-L109):
+
+```lean
+theorem exists_runs_matrix (Ψ : S → Matrix (Fin 2) (Fin 2) ℝ → S) {η : ℝ} (hη : 0 < η)
+    (hη' : η ≤ 1 / 100) {m : ℕ} (hm : 4 ≤ η * m)
+    (hBU : ∀ Y : S, ∃ Z : Matrix (Fin 2) (Fin 2) ℝ, ‖Z‖ ^ 2 = 2 * η ^ 2 ∧ Ψ Y Z = Ψ Y (-Z))
+    (Y₀ : S) {A₀ : Matrix (Fin 2) (Fin 2) ℝ} (hdet : A₀.det = 0) (hnorm : ‖A₀‖ = 1) (J : ℕ) :
+    ∃ (n : ℕ) (A B : ℕ → ℕ → Matrix (Fin 2) (Fin 2) ℝ) (y : ℕ → ℕ → S), n ≤ J ∧
+      A 0 0 = A₀ ∧ B 0 0 = A₀ ∧ y 0 0 = Y₀ ∧
+      (∀ j, A (j + 1) 0 = A j (m + 2) ∧ B (j + 1) 0 = B j (m + 2) ∧
+        y (j + 1) 0 = y j (m + 2)) ∧
+      (∀ j k, y j (k + 1) = Ψ (y j k) (A j (k + 1) - A j k) ∧
+        y j (k + 1) = Ψ (y j k) (B j (k + 1) - B j k)) ∧
+      (∀ j < n, ∀ k < m + 2, ∀ t ∈ Icc (0 : ℝ) 1,
+        (|(A j k + t • (A j (k + 1) - A j k)).det| ≤ 62 / 10 * η ∧
+          3 / 4 ≤ ‖A j k + t • (A j (k + 1) - A j k)‖ ∧
+          ‖A j k + t • (A j (k + 1) - A j k)‖ ≤ 9 / 5 ∧
+          ∃ R : Matrix (Fin 2) (Fin 2) ℝ, R.det = 0 ∧
+            ‖A j k + t • (A j (k + 1) - A j k) - R‖ ≤ 124 / 15 * η) ∧
+        (|(B j k + t • (B j (k + 1) - B j k)).det| ≤ 62 / 10 * η ∧
+          3 / 4 ≤ ‖B j k + t • (B j (k + 1) - B j k)‖ ∧
+          ‖B j k + t • (B j (k + 1) - B j k)‖ ≤ 9 / 5 ∧
+          ∃ R : Matrix (Fin 2) (Fin 2) ℝ, R.det = 0 ∧
+            ‖B j k + t • (B j (k + 1) - B j k) - R‖ ≤ 124 / 15 * η)) ∧
+      ∑ j ∈ Finset.range n, ∑ k ∈ Finset.range (m + 2), ‖A j (k + 1) - A j k‖ ≤ 61 * √n ∧
+      ∑ j ∈ Finset.range n, ∑ k ∈ Finset.range (m + 2), ‖B j (k + 1) - B j k‖ ≤ 61 * √n ∧
+      √2 * min (2 * η * √J) (1 / 4 - 2 * η) ≤ ‖A n 0 - B n 0‖
+```
+
+The two data `A`, `B` have `m + 2` nodes in every round: the increment `±ζ` of (BU), a radial
+segment and `m` chords; the sign is the one for which the distance grows (parallelogram law, as in
+the paragraph above). The states `y` agree along both data in all rounds. In rounds `0` to `n - 1`
+every point of every segment of both data has `|det| ≤ 6.2 η`, `3/4 ≤ ‖·‖ ≤ 9/5` and distance at
+most `(124/15) η` from a matrix of determinant zero, so `σ₂ ≤ (124/15) η`; the path length of each
+datum is at most `61 √n`; at the end the distance is at least `√2 min(2 η √J, 1/4 - 2 η)`. Every
+output that is a function of the state has an error of at least half of it on one of the two. With
+`ε = (124/15) η` and `Λ = 61 √J` the error is at least `ε Λ / 357` while this is at most
+`1/8 - η`; the form in `ℂ × ℂ`, `RankOneStateGrowth.exists_runs_rankOne_state`, has the path
+length `43 √n` and `ε Λ / 356` in the norm of pairs (Frobenius divided by `√2`). The constant of
+the paper form of the previous paragraph, `ε Λ / (2 C)` with `C` of the order `10³`, is better
+here by a factor between `2.5` and `5.6`.
+
+The continuation keeps three invariants after every round: `|z|² = (1 - |d|²)/4` and
+`|w|² = (1 - |e|²)/4` for the difference `(d, e)`, `Re X = Re Y` for `X = z d̄`, `Y = w ē` (both
+data of rank one), and side conditions that keep `X`, `Y` away from the radial configuration, in
+which `Re X - Re Y` has a saddle and restoring the balance costs `(η / |D|)^{1/2}` instead of
+`η / |D|`. Then every round costs `O(η / |D|)` by itself, with no reset and no threshold, and the
+rounds add to `42 √n` because the distance is at least `2 η √j` in round `j`. The rotation of a
+complex number to a prescribed real part along an arc with monotone real part is
+`CircleArcChords.exists_rotation_re`; the length of an arc by the length of its chord, for a
+quarter turn and for three eighths of a turn, is `CircleArcChords.abs_mul_norm_le_of_sq_norm_le`
+and `CircleArcChords.abs_mul_norm_le_of_sq_norm_le_add` (Jordan-type bounds with the constants
+`1.1108` and `1.2752`); the steering of the pair is
+`BalancedPairContinuation.exists_steering_amount` and
+`BalancedPairContinuation.exists_rotations_balanced`; and one round is
+`BalancedPairContinuation.exists_common_path`.
+
+In runs against seven opponents (not methods) with `η = 10⁻³`, one seed, the observed sizes were
+`|det| / η ≤ 1.5` against `6.2` proved and `Λ / √J ≤ 1.94` against `43`; evaluating the proved
+bound `η √J` with them gives between `0.26 ε Λ` and `0.35 ε Λ`. No error of a method was measured.
+
+What is not shown: (BU) is a hypothesis, derived from continuity only on paper. The theorem is for
+`2 × 2`, rank one, a field without dependence on the state, polygonal data built after the method,
+kicks of norm `η` and `m ≥ 4/η` chords per round; nothing about smooth data, data that do not
+depend on the method, `L > 0`, or rank `r` and `m × n` (the next paragraph). Methods whose map
+over a segment is not continuous in the increment (adaptive sub-steps), states of rank one
+including `0`, and updates that depend on more than the state and one increment per segment are
+not covered. A two-sided statement is not obtained: the upper bound
+`TurningFrameConstantRank.norm_sub_le_of_isDLRASolution` applies to the projected equation on
+these data segment by segment, but it bounds the error by the normal part along the computed
+state, not by `σ₂` of the data, and the step from one to the other (the bootstrap of the paper
+form) is not formal. Literature: the collision of a continuous state in one round, for online
+algorithms, is [AnderssonYehudayoff2025, Lemma 7], and for a static encoder of rank-one data
+[JenkinsonAlvarez2026, Proposition 27]; the growth of a signed sum by `√t` against any sign rule,
+by orthogonality, is [BansalEtAl2019, (1)]. The repetition of the collision in every round with a
+choice of sign, the common continuation and a lower bound that grows with the number of rounds for
+a class of continuous-state methods, in terms of the path length, were not found in the sources
+read (the searches are restricted to arXiv and the local texts). No claim of novelty is made.
+
+**Rank `r` and all shapes: the exact continuation in Lean, the full statement on paper.** For
+`m × n` matrices of rank `r`, `1 ≤ r < min(m, n)`, `d = r (m + n - r)` is the dimension of the
+rank-`r` matrices. On paper: for every method whose state after a data segment does not separate
+some increment `ζ` from `-ζ` in any linear space of increments of dimension `d + 1` (the
+assumption (BU⁺); it follows from the Borsuk–Ulam theorem when the state has `d` continuous
+parameters and the map of the whole segment is continuous, and it holds for every method that does
+not see increments normal to its state, as long as its states have rank exactly `r` with
+`σ_r > η`), every `ε ≤ 1/50` and every `J` there are two data with `σ_{r+1} ≤ ε` and all other
+singular values in `[0.85, 1.16]` at all times, path length at most `C_{r,m} √J + 2`, the same
+state at the end and distance at least `2 η √J`, `η = ε / (8 √(r (m - r)))` (`m ≤ n`), so that the
+error of every output is at least `min(η √J, 1/8 - η)` on one of them, that is,
+`min(c_{r,m} ε Λ, 1/8 - ε)` for `Λ ≥ 2 C_{r,m} + 4`, with
+`C_{r,m} = 8.2 √(r (m - r)) + 39 √r + 20` and `c_{r,m} = 1 / (16 √(r (m - r)) C_{r,m})`, which is
+`3.4 · 10⁻⁴` for `4 × 4` and `r = 2`. The constant decreases with the shape. The continuation
+charts pairs of matrices of rank `r` with a given difference `D` by a partial isometry at which
+`D` is tangent; after a kick the tangency is restored exactly by turning one row of the centre,
+provided the kick lies in a space of dimension `d + 1 + |n - m|`, which is just enough for the
+antipodal collision; when `D` drifts into the column space of the centre, one column is swapped,
+at most `O(√J)` times. A variant for data confined to `r + 1` rows allows kicks without
+restriction there, any `η < ε` and the path length `(39 √(r + 1) + 21) √J`; its hypothesis follows
+from continuity when `max(m, n) ≥ r (min(m, n) - r) + 1`, in particular for `r = 1`. For `2 × 2`
+and `r = 1` it contains the paper form of the previous paragraphs, with the path length constant
+`39 √2 + 21 ≤ 77` in place of one of the order `10³`; both are paper proofs.
+
+In [`Research/SplittingContinuation.lean`](../LeanDLRA/Research/SplittingContinuation.lean) the exact linear rebalancing for `r + 1`
+rows with a fixed splitting, and the identity that charts the pairs, are in Lean. For every method
+with an antipodal collision of Frobenius norm `η` at every state (a hypothesis), a matrix `M` and
+vectors `lX`, `lY` with `lX ᵥ* M = -lX`, `lY ᵥ* M = lY`, started at data with `lX ᵥ* A₀ = 0`,
+`lY ᵥ* B₀ = 0`:
+
+`SplittingContinuation.exists_runs_rank_le` in [`LeanDLRA/Research/SplittingContinuation.lean`, lines 238–250](../LeanDLRA/Research/SplittingContinuation.lean#L238-L250):
+
+```lean
+theorem exists_runs_rank_le {r : ℕ} (Φ : S → Matrix (Fin (r + 1)) (Fin n) ℝ → S) {η : ℝ}
+    (hBU : ∀ Y : S, ∃ ζ : Matrix (Fin (r + 1)) (Fin n) ℝ, ‖ζ‖ = η ∧ Φ Y ζ = Φ Y (-ζ))
+    (M : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ) {lX lY : Fin (r + 1) → ℝ} (hlX : lX ≠ 0)
+    (hlY : lY ≠ 0) (hX : lX ᵥ* M = -lX) (hY : lY ᵥ* M = lY) (Y₀ : S)
+    {A₀ B₀ : Matrix (Fin (r + 1)) (Fin n) ℝ} (hA : lX ᵥ* A₀ = 0) (hB : lY ᵥ* B₀ = 0) :
+    ∃ (a a' b b' : ℕ → Matrix (Fin (r + 1)) (Fin n) ℝ) (y y' : ℕ → S),
+      a 0 = A₀ ∧ b 0 = B₀ ∧ y 0 = Y₀ ∧
+      (∀ j, ‖a' j - a j‖ = η ∧ b' j - b j = -(a' j - a j) ∧
+        y' j = Φ (y j) (a' j - a j) ∧ y' j = Φ (y j) (b' j - b j) ∧
+        a (j + 1) - a' j = M * (a' j - a j) ∧ b (j + 1) - b' j = M * (a' j - a j) ∧
+        y (j + 1) = Φ (y' j) (a (j + 1) - a' j) ∧ y (j + 1) = Φ (y' j) (b (j + 1) - b' j) ∧
+        ‖a (j + 1) - a' j‖ ≤ ‖M‖ * η ∧ (a j).rank ≤ r ∧ (b j).rank ≤ r) ∧
+      ∀ j : ℕ, ‖A₀ - B₀‖ ^ 2 + 4 * η ^ 2 * j ≤ ‖a j - b j‖ ^ 2
+```
+
+There are data `a j`, `b j` of rank at most `r` at all nodes with the same states, the common
+increment `M ζ` of norm at most `‖M‖ η` in every round and the distance at least `2 η √j` after
+`j` rounds. Its core is `SplittingContinuation.exists_runs_exact_continuation`, which has the
+rounds for any continuation `T` with `‖T ζ‖ ≤ C ‖ζ‖` that keeps two predicates `GX`, `GY` of the
+data true. On the common-increment segment both data stay within `(1 - t) ‖lX ᵥ* ζ‖` of matrices
+annihilated by `lX` (`SplittingContinuation.exists_vecMul_eq_zero_norm_sub_sq_eq_of_segment`), and
+a matrix annihilated by a nonzero left vector has rank below the number of rows
+(`SplittingContinuation.rank_lt_of_vecMul_eq_zero`). For any shape, with frames `H`, `R` (no
+orthonormality needed) and a difference `D` tangent at `H R`:
+
+`SplittingContinuation.rank_le_and_mul_sub_mul_eq_of_tangent` in [`LeanDLRA/Research/SplittingContinuation.lean`, lines 292–298](../LeanDLRA/Research/SplittingContinuation.lean#L292-L298):
+
+```lean
+theorem rank_le_and_mul_sub_mul_eq_of_tangent {m r : ℕ} (H : Matrix (Fin m) (Fin r) ℝ)
+    (R : Matrix (Fin r) (Fin n) ℝ) (D : Matrix (Fin m) (Fin n) ℝ)
+    (h : (1 - H * Hᵀ) * D * Rᵀ * R = (1 - H * Hᵀ) * D) :
+    ((H + (2 : ℝ)⁻¹ • ((1 - H * Hᵀ) * D * Rᵀ)) * (R + (2 : ℝ)⁻¹ • (Hᵀ * D))).rank ≤ r ∧
+      ((H - (2 : ℝ)⁻¹ • ((1 - H * Hᵀ) * D * Rᵀ)) * (R - (2 : ℝ)⁻¹ • (Hᵀ * D))).rank ≤ r ∧
+      (H + (2 : ℝ)⁻¹ • ((1 - H * Hᵀ) * D * Rᵀ)) * (R + (2 : ℝ)⁻¹ • (Hᵀ * D)) -
+        (H - (2 : ℝ)⁻¹ • ((1 - H * Hᵀ) * D * Rᵀ)) * (R - (2 : ℝ)⁻¹ • (Hᵀ * D)) = D
+```
+
+the two products have rank at most `r` and differ by `D`. The theorems for all shapes and for
+`r + 1` rows are not in Lean. With the splitting fixed, the centre leaves the well-conditioned
+matrices as `D` grows, and the Lean theorem bounds no singular value from below; its cost per
+round is `‖M‖ η`, which is of the order `2 η / |Dᵀ g|` for the canonical splitting. The canonical
+pair and the dependence of the splitting on `D`, the transport of the kernel and the reset with
+its count, the polygons, the start round, the Borsuk–Ulam theorem in dimension `d`, the labels of
+the restricted kick space and the swap of columns are on paper.
+
+Runs of the variant with `r + 1` rows, `η = 0.9 ε` (`2 × 2`, `2 × 5`, `3 × 3`, `3 × 6`, `4 × 7`),
+have `Λ / √J ≤ 8.5` against seven opponents and `σ_{r+1} ≤ 0.9 ε`; runs for all shapes (`2 × 2` to
+`6 × 6` and `4 × 6`, `η = ε / (8 √(r (m - r)))`) have `Λ / √J ≤ 9.96` against nine opponents and
+`σ_{r+1} ≤ 0.53 ε`. Methods that do not see normal increments (projected Euler, the projected
+equation with Runge–Kutta, the basis update and Galerkin step, projector splitting, an observer
+with feedback), run on these data, end in the same state; their error is between `0.45 ε Λ` and
+`0.47 ε Λ` for the variant with `J ≥ 64`, and at least `0.57 η Λ` and at least `0.025 ε Λ` for the
+shapes `4 × 4`, `5 × 5`, `6 × 6` with `J ≥ 256` (two minima, over different rows). The runs check
+the mechanism and the formulas, not the constants of the proofs.
+
+What is not shown: the theorem for all shapes and the variant, a method-independent constant (it
+decays with the shape), `L > 0`, smooth data, methods with adaptive sub-steps, and an upper bound
+for rank `r`. With unrestricted kicks and `m - r ≥ 2` an opponent can reach pairs whose normal
+spaces meet, and an exact common rebalancing after a kick there costs at least `√(s η) - 1.5 η`
+for `σ_r ≥ s`, instead of the order `η / ‖D‖`; this bounds exact rebalancing only and is not a
+lower bound for constructions with unrestricted kicks. Data confined to `r + 1` rows give nothing
+for the whole class when `max(m, n) < r (min(m, n) - r) + 1`, because an exact encoding method
+exists on such a data space. Literature: the collision of a continuous state is
+[AnderssonYehudayoff2025, Lemma 7]; the factor velocities of the curve of pairs are those of
+[KochLubich2007, Proposition 2.1], and the curvature quantities are those of
+[FepponLermusiaux2018, Proposition 22 and Theorem 24]. The accumulation for rank `r` and every
+shape, with the restricted kick space and the continuation, was not found in the sources read
+(arXiv and the local texts). No claim of novelty is made.
 
 **The error of the projected equation along a turning tangent space.** For a field without
 dependence on the state, `F(t, Z) = Ȧ(t)`, the error `D = A - Y` of a solution of `Ẏ = P(Y) Ȧ`
@@ -8801,17 +9335,189 @@ sums is between `1.03` and `12.0`, the effectivity of the run bound reaches `629
 stiffness `10¹⁰` at the larger angles the method itself is of order one in these runs. With the
 start in the smooth columns the stiff part is inert and the problem is a non-stiff `12 × 4` one.
 
+The contraction above uses no lower bound of the operator. If `⟪F v, v⟫ ≤ -κ ‖v‖²` with `κ > 0`,
+which for `F = τ 𝓛` holds with `κ = τ λ` when `λ ‖Z‖² ≤ ‖Z Cᵀ‖²` for all matrices `Z` (the stiff
+factor `CᵀC ≥ λ > 0` on the whole space), the step damps. In
+[`Research/ExtrapolatedEulerDamping.lean`](../LeanDLRA/Research/ExtrapolatedEulerDamping.lean), for the values `u`, `w₁`, `w₂` of the step
+from `y`:
+
+`ExtrapolatedEulerDamping.sq_norm_extrapolatedEuler_mul_le_of_coercive` in [`LeanDLRA/Research/ExtrapolatedEulerDamping.lean`, lines 130–133](../LeanDLRA/Research/ExtrapolatedEulerDamping.lean#L130-L133):
+
+```lean
+theorem sq_norm_extrapolatedEuler_mul_le_of_coercive (F : E →ₗ[ℝ] E) {κ : ℝ} (hκ : 0 ≤ κ)
+    (hF : ∀ v, ⟪F v, v⟫ ≤ -(κ * ‖v‖ ^ 2)) {y u w₁ w₂ : E} (hu : u - (2 : ℝ) • F u = y)
+    (h1 : w₁ - F w₁ = y) (h2 : w₂ - F w₂ = w₁) :
+    (1 + 12 * κ / 7) * ‖(2 : ℝ) • w₂ - u‖ ^ 2 ≤ ‖y‖ ^ 2
+```
+
+`ExtrapolatedEulerDamping.sq_norm_extrapolatedEuler_mul_le_of_coercive_of_stiff` in [`LeanDLRA/Research/ExtrapolatedEulerDamping.lean`, lines 160–163](../LeanDLRA/Research/ExtrapolatedEulerDamping.lean#L160-L163):
+
+```lean
+theorem sq_norm_extrapolatedEuler_mul_le_of_coercive_of_stiff (F : E →ₗ[ℝ] E) {κ : ℝ}
+    (hκ : 0 ≤ κ) (hF : ∀ v, ⟪F v, v⟫ ≤ -(κ * ‖v‖ ^ 2)) {y u w₁ w₂ : E}
+    (hu : u - (2 : ℝ) • F u = y) (h1 : w₁ - F w₁ = y) (h2 : w₂ - F w₂ = w₁) :
+    ((1 + κ) ^ 3 + 4 * κ ^ 4 * (κ + 2)) * ‖(2 : ℝ) • w₂ - u‖ ^ 2 ≤ (1 + κ) ^ 3 * ‖y‖ ^ 2
+```
+
+The second factor has the decay `1 / (2 κ)` of the scalar step as `κ → ∞`. For two runs with the
+same field the difference obeys a run bound with the weights `q^{N-1-j}` on the local errors, for
+`q ≥ 0` with `1 ≤ q² (1 + 12 κ / 7)`:
+
+`ExtrapolatedEulerDamping.norm_sub_le_pow_mul_add_sum_of_coercive` in [`LeanDLRA/Research/ExtrapolatedEulerDamping.lean`, lines 232–240](../LeanDLRA/Research/ExtrapolatedEulerDamping.lean#L232-L240):
+
+```lean
+theorem norm_sub_le_pow_mul_add_sum_of_coercive (F : E →ₗ[ℝ] E) {κ q : ℝ} (hκ : 0 ≤ κ)
+    (hF : ∀ v, ⟪F v, v⟫ ≤ -(κ * ‖v‖ ^ 2)) (hq : 0 ≤ q) (hqκ : 1 ≤ q ^ 2 * (1 + 12 * κ / 7))
+    {N : ℕ} {Y U W₁ W₂ X XU XW₁ XW₂ : ℕ → E}
+    (hY : ∀ j < N, U j - (2 : ℝ) • F (U j) = Y j ∧ W₁ j - F (W₁ j) = Y j ∧
+      W₂ j - F (W₂ j) = W₁ j)
+    (hX : ∀ j < N, XU j - (2 : ℝ) • F (XU j) = X j ∧ XW₁ j - F (XW₁ j) = X j ∧
+      XW₂ j - F (XW₂ j) = XW₁ j) :
+    ‖Y N - X N‖ ≤ q ^ N * ‖Y 0 - X 0‖ + ∑ j ∈ range N, q ^ (N - 1 - j) *
+      (‖X (j + 1) - ((2 : ℝ) • XW₂ j - XU j)‖ + ‖Y (j + 1) - ((2 : ℝ) • W₂ j - U j)‖)
+```
+
+The run bound with the second factor, and with the smaller of the two, follows by linearity and is
+on paper. The matrix forms
+`ExtrapolatedEulerBUGStiffDefect.sq_norm_extrapolation_mul_le_of_gram_ge` and
+`ExtrapolatedEulerBUGStiffDefect.sq_norm_extrapolation_mul_le_of_gram_ge_of_stiff` take `κ = τ λ`
+from `λ ‖Z‖² ≤ ‖Z Cᵀ‖²` (`ExtrapolatedEulerBUGStiffDefect.exists_linearMap_inner_le_neg`). The
+factors are not the smallest possible. The classical bound is that of a rational function of an
+operator whose numerical range lies in a half plane, `φ(κ) = sup_{Re w ≤ -κ} |r(w)|`, by von
+Neumann's theorem ([RobertsEtAl2025, Theorem 1]); the proved factors lie between `1.001` and about
+`4.1` times `φ(κ)`, the second is asymptotically optimal for `κ → ∞`, and for `κ → 0` the proved
+rate is `6 / 7` per unit `κ` against the optimal `2`, so that a run bound decays like
+`exp(-(3/7) λ T)` and not like `exp(-λ T)`. For `κ = 0` (a dissipative `M` only) the bounds say
+that the step is nonexpansive. Nothing is proved about the damping of the low-rank step.
+
+The local error of a low-rank step against the step of the full problem is bounded in the
+invariance defects of the bases the method builds. The extrapolated step is the implicit midpoint
+step minus a term of third order, and the same holds for every dissipative map `G` in place of `F`
+(for example a compression to a subspace); for the same `y`:
+
+`ExtrapolatedEulerDamping.norm_extrapolatedEuler_sub_le_midpoint_add` in [`LeanDLRA/Research/ExtrapolatedEulerDamping.lean`, lines 94–99](../LeanDLRA/Research/ExtrapolatedEulerDamping.lean#L94-L99):
+
+```lean
+theorem norm_extrapolatedEuler_sub_le_midpoint_add (F G : E →ₗ[ℝ] E)
+    (hF : ∀ x, ⟪F x, x⟫ ≤ 0) (hG : ∀ x, ⟪G x, x⟫ ≤ 0) {y u w₁ w₂ ug w₁g w₂g : E}
+    (hu : u - (2 : ℝ) • F u = y) (h1 : w₁ - F w₁ = y) (h2 : w₂ - F w₂ = w₁)
+    (gu : ug - (2 : ℝ) • G ug = y) (g1 : w₁g - G w₁g = y) (g2 : w₂g - G w₂g = w₁g) :
+    ‖(2 : ℝ) • w₂g - ug - ((2 : ℝ) • w₂ - u)‖ ≤
+      2 * ‖w₁g - w₁‖ + 2 * ‖G (G (G y))‖ + 2 * ‖F (F (F y))‖
+```
+
+Let `W₁g`, `W₂g`, `Ug` be the three backward Euler values as Galerkin steps in the two-level space
+`{P Z Q}` of the BUG integrator (level one: K-step with `Q₀`, L-step with `P₀`; level two: K-step
+with `Q₁`, L-step with `P₁`; the final space `P = P₂`, `Q = Q₂`), `A = CᵀC`, `μ` a bound of
+`‖M‖₂`. The Galerkin backward Euler error is bounded by the defects `α₀`, `α₁` of the row spaces,
+`‖Z A Q₁ - Z A Q₀‖ ≤ α₀ ‖Z‖` for `Z = Z Q₀` and `‖Z A - Z A Q₁‖ ≤ α₁ ‖Z‖` for `Z = Z Q₁`
+(`ExtrapolatedEulerBUGStiffDefect.norm_galerkin_sub_backwardEuler_le_of_defect`, a
+quasi-optimality argument with the combination `Y_K + Y_L - Y₁` of the K-step, the L-step and the
+Galerkin step of level two, the mixed-difference residual, and four energy estimates between the
+steps of the two levels). With `E₃ = 𝓛³ Y₀` and `D₃` the third derivative of the compressed
+operator `Z ↦ P 𝓛(P Z Q) Q`:
+
+`ExtrapolatedEulerBUGStiffDefect.norm_galerkinExtrapolation_sub_le_of_defect` in [`LeanDLRA/Research/ExtrapolatedEulerBUGStiffDefect.lean`, lines 433–469](../LeanDLRA/Research/ExtrapolatedEulerBUGStiffDefect.lean#L433-L469):
+
+```lean
+theorem norm_galerkinExtrapolation_sub_le_of_defect {P₀ P₁ : Matrix m m ℝ}
+    {Q₀ Q₁ : Matrix n n ℝ}
+    {Y₀ YK1 YL1 YK YL Y₁ U W₁ W₂ Ug W₁g W₂g E₁ E₂ E₃ D₁ D₂ D₃ : Matrix m n ℝ}
+    (hdiss : ∀ x : m → ℝ, x ⬝ᵥ M *ᵥ x ≤ 0) (hμ0 : 0 ≤ μ)
+    (hμ : ∀ x : m → ℝ, M *ᵥ x ⬝ᵥ M *ᵥ x ≤ μ ^ 2 * (x ⬝ᵥ x)) (hτ : 0 ≤ τ)
+    (hP₀ : P₀ * P₀ = P₀) (hP₀t : P₀ᵀ = P₀) (hP₁ : P₁ * P₁ = P₁) (hP₁t : P₁ᵀ = P₁)
+    (hQ₀t : Q₀ᵀ = Q₀) (hQ₁t : Q₁ᵀ = Q₁) (hα₀0 : 0 ≤ α₀) (hα₁0 : 0 ≤ α₁)
+    (hα₀ : ∀ Z : Matrix m n ℝ, Z * Q₀ = Z →
+      ‖Z * (Cᵀ * C) * Q₁ - Z * (Cᵀ * C) * Q₀‖ ≤ α₀ * ‖Z‖)
+    (hα₁ : ∀ Z : Matrix m n ℝ, Z * Q₁ = Z → ‖Z * (Cᵀ * C) - Z * (Cᵀ * C) * Q₁‖ ≤ α₁ * ‖Z‖)
+    (k1Eq : YK1 = Y₀ + τ • ((M * YK1 - YK1 * (Cᵀ * C)) * Q₀)) (k1Q : YK1 * Q₀ = YK1)
+    (l1Eq : YL1 = Y₀ + τ • (P₀ * (M * YL1 - YL1 * (Cᵀ * C)))) (l1P : P₀ * YL1 = YL1)
+    (k1P₁ : P₁ * YK1 = YK1) (k1Q₁ : YK1 * Q₁ = YK1) (l1P₁ : P₁ * YL1 = YL1)
+    (l1Q₁ : YL1 * Q₁ = YL1) (yP₁ : P₁ * Y₀ = Y₀) (yQ₁ : Y₀ * Q₁ = Y₀)
+    (kEq : YK = Y₀ + τ • ((M * YK - YK * (Cᵀ * C)) * Q₁)) (kQ : YK * Q₁ = YK)
+    (lEq : YL = Y₀ + τ • (P₁ * (M * YL - YL * (Cᵀ * C)))) (lP : P₁ * YL = YL)
+    (sEq : Y₁ = P₁ * (Y₀ + τ • (M * Y₁ - Y₁ * (Cᵀ * C))) * Q₁) (sP : P₁ * Y₁ = Y₁)
+    (sQ : Y₁ * Q₁ = Y₁)
+    (hP : P * P = P) (hPt : Pᵀ = P) (hQ : Q * Q = Q) (hQt : Qᵀ = Q)
+    (hcap : P * YK = YK ∧ P * YL = YL ∧ P * Y₁ = Y₁ ∧ YK * Q = YK ∧ YL * Q = YL ∧ Y₁ * Q = Y₁)
+    (yP : P * Y₀ = Y₀) (yQ : Y₀ * Q = Y₀)
+    (hU : U - (2 * τ) • (M * U) + (2 * τ) • (U * (Cᵀ * C)) = Y₀)
+    (h1 : W₁ - τ • (M * W₁) + τ • (W₁ * (Cᵀ * C)) = Y₀)
+    (h2 : W₂ - τ • (M * W₂) + τ • (W₂ * (Cᵀ * C)) = W₁)
+    (gU : Ug = P * (Y₀ + (2 * τ) • (M * Ug - Ug * (Cᵀ * C))) * Q) (gUP : P * Ug = Ug)
+    (gUQ : Ug * Q = Ug)
+    (g1 : W₁g = P * (Y₀ + τ • (M * W₁g - W₁g * (Cᵀ * C))) * Q) (g1P : P * W₁g = W₁g)
+    (g1Q : W₁g * Q = W₁g)
+    (g2 : W₂g = P * (W₁g + τ • (M * W₂g - W₂g * (Cᵀ * C))) * Q) (g2P : P * W₂g = W₂g)
+    (g2Q : W₂g * Q = W₂g)
+    (hE₁ : E₁ = M * Y₀ - Y₀ * (Cᵀ * C)) (hE₂ : E₂ = M * E₁ - E₁ * (Cᵀ * C))
+    (hE₃ : E₃ = M * E₂ - E₂ * (Cᵀ * C))
+    (hD₁ : D₁ = P * (M * Y₀ - Y₀ * (Cᵀ * C)) * Q) (hD₂ : D₂ = P * (M * D₁ - D₁ * (Cᵀ * C)) * Q)
+    (hD₃ : D₃ = P * (M * D₂ - D₂ * (Cᵀ * C)) * Q) :
+    ‖(2 : ℝ) • W₂g - Ug - ((2 : ℝ) • W₂ - U)‖ ≤
+      2 * ((2 + τ * μ) * (τ * μ * (τ * α₁) * (2 * (τ * μ) + τ * α₀) * ‖Y₀‖)) +
+        2 * (τ ^ 3 * ‖D₃‖) + 2 * (τ ^ 3 * ‖E₃‖)
+```
+
+so that the local error is at most
+`2 (2 + τ μ) τ μ (τ α₁)(2 τ μ + τ α₀) ‖Y₀‖ + 2 τ³ ‖D₃‖ + 2 τ³ ‖E₃‖`
+(`ExtrapolatedEulerBUGStiffDefect.norm_galerkinExtrapolation_sub_le` is the form with `W₁g - W₁`).
+No constant depends on `C`, on `‖CᵀC‖` or on the singular values of `Y₀`; the terms do:
+`α₁ ≤ ‖A Q₁‖`, `E₃` contains `Y₀ A³`, and `D₃` needs the level-two bases. To evaluate the bound
+one needs the K- and L-steps of both levels, which build `Q₁`, `P`, `Q`, and not the three
+Galerkin solves or the solves of the full problem. It is of third order in `τ` only while `α₀`,
+`α₁`, `‖D₃‖`, `‖E₃‖` stay bounded. With the run bound with the factor one above and the defects
+`(13/6) h³ ‖𝓛³ X‖` of the exact flow this gives, on paper only, a second-order bound along runs on
+which the defects stay bounded; no Lean run theorem has the bound inserted.
+
+The `example` of the file has a proper row space: one row and three columns (`m = 1`, `n = 3`,
+every matrix of rank at most one), `M = -1`, `τ = 1`, `μ = 1`, a tridiagonal `CᵀC`, a rank-two
+projector `Q ≠ 1`, `α₀ = α₁ = 2`; the theorem is applied to it, with `ℓ ≠ 0`. There `P = 1`, so
+`W₁g = W₁`, and `‖ℓ‖ = 0.054` against a right-hand side of `645`: the hypotheses hold together
+with a nonzero local error, and the bound is not sharp. No instance with `W₁g ≠ W₁` is in Lean; at
+rank one it needs a level-two space with `m ≥ 5`, or `n ≥ 5` with `m ≥ 3`. Numerically, `700`
+random instances and `400` with `m = 4 … 6`, `n = 3 … 7` (`211` of them with `W₁g ≠ W₁`) have no
+violation, with `‖ℓ‖ / B` at most `0.67` and `0.2`.
+
+Measured, in double precision (one family each, two grid sizes `n = 64`, `1024`, rank `4`, at most
+`80` steps; one seed unless said): for the one-sided heat problem with a smooth start the defects
+are of order one, `α₁` between `1.64` and `2.15` for `‖CᵀC‖ ≈ 2 · 10⁴`, and the sum of the bound,
+the third-derivative terms and the defects of the reference is `96`, `54`, `46` times the error at
+`N = 5`, `20`, `80` (the value at `N = 5` carries a spread of `60 %`). For rows that are not
+smooth the bound says nothing: `τ α₁` reaches `320` and `α₁` about `5300` at `n = 1024`, and for a
+Galerkin problem with a tilted start the sum of the bounds reaches `3.8 · 10²⁶`. In the tilted
+runs the order one of the method is the local error of one step: the leading local error is `O(h)`
+(`1.5 · 10⁻²` at `N = 20`, `4.0 · 10⁻³` at `N = 80`) and all later ones are `10⁻⁶` to `10⁻⁷`,
+because the start is not in the smooth row space; no remedy was tried. For `M = 0` and `τ → 0`,
+`ℓ = -2 τ³ (𝓛̂³ - 𝓛³) Y₀ + o(τ³)` with `𝓛̂ Z = P 𝓛(Z) Q` (constants not tracked), and the measured
+ratio `sup_τ ‖ℓ‖ / (τ³ Σ_{j ≤ 3} ‖Y₀ A^j‖)` grew with `‖A‖`, `0.44`, `0.55`, `0.92`, `2.1`, `4.7`
+for `‖A‖ = 30 … 3000` on one seed; this is evidence, not a proof (one family, `M = 0`), that
+`2 τ³ ‖D₃‖` cannot be replaced by weighted norms of `Y₀` with a constant that does not depend on
+`‖A‖`. In the stiff regime (`τ ‖A‖ ≥ 4`) the ratio stayed at most `1.14` in these runs, and no
+counterexample to a bound in the weighted norms was found there; that question is open.
+
 What is not shown: an a priori bound of the local error of the two-level bases in terms of the
-data; a damping statement (`R(∞) = 0` is not used in the run bound, and on the problem with
-`n = 1024` and `80` steps (the second start) the sum of the local errors is ten times the error,
-so a bound that sums them with the factor one is not sharp there); a second-order statement for
-the low-rank method (it is of order one in the tilted runs); a use of the Galerkin property or a
-quasi-optimality of the Galerkin step; the estimator in factored form, its cost and wall time were
-not implemented. The runs are one problem family each, at most `80` and `160` steps, two grid
+data (the bound above is in the invariance defects of the bases the method builds); a damping
+statement for the low-rank step (the damping above is for the extrapolated step of the full
+problem, under coercivity; and on the problem with `n = 1024` and `80` steps (the second start)
+the sum of the local errors is ten times the error, so a bound that sums them with the factor one
+is not sharp there); a second-order statement for the low-rank method (it is of order one in the
+tilted runs; along runs with bounded defects it is on paper only); the optimal damping factor and
+a run bound with the second factor in Lean; the estimator in factored form, its cost and wall time
+were not implemented. The runs are one problem family each, at most `80` and `160` steps, two grid
 sizes and five seeds. Literature: the comparison with the exact step from the same start value is
 that of [LubichNick2025]; the extrapolated backward Euler step in a low-rank setting is used in
-[MenaEtAl2018]; Hairer and Wanner, von Neumann (1951), Brenner and Thomée (1979) and Zlatev,
-Faragó and Havasi (2010) were not read. No claim of novelty is made.
+[MenaEtAl2018]; the expression of an error through the defect of an approximation in a subspace is
+the device of [JaweckiAuzingerKoch2018, Proposition 1], there for Krylov approximations of the
+matrix exponential; von Neumann's theorem in the form for an operator with numerical range in a
+half plane is [RobertsEtAl2025, Theorem 1]. A local bound of an extrapolated Galerkin step in the
+bases of a BUG-type integrator, third order in `τ` with constants free of `C` and of the singular
+values, was not found in the sources read; the nearest are second-order low-rank integrators with
+stiffness-robust bounds ([ScaloneGuglielmi2026, Theorem 1]; [CarrelVandereycken2023, Theorem 11];
+[LubichNick2025, Theorem 7.1]) and the implicit Galerkin step of [HauckKuschSchotthofer2026,
+Theorem 1], whose constants depend on the Lipschitz constant. Hairer and Wanner, von Neumann
+(1951), Brenner and Thomée (1979) and Zlatev, Faragó and Havasi (2010) were not read. No claim of
+novelty is made.
 
 ## 8. Tensors
 

@@ -6,7 +6,7 @@ read the first two sections of [Getting started](GETTING_STARTED.md); the pages 
 core proves are [Main results](MAIN_RESULTS.md) and [Definitions](DEFINITIONS.md).
 
 Every block of code on this page is copied from a file of the repository; the line above the
-block links to the lines. The blocks were compared with the files at commit 96cf93e (2026-11-30).
+block links to the lines. The blocks were compared with the files at commit b2c8047 (2026-11-30).
 
 ## Contents
 
@@ -324,14 +324,24 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   projector derivative derived in [`Research/TurningFrameConstantRank.lean`](../LeanDLRA/Research/TurningFrameConstantRank.lean),
   [`Research/TurningFrameFactored.lean`](../LeanDLRA/Research/TurningFrameFactored.lean) and
   [`Research/TurningFrameGrowth.lean`](../LeanDLRA/Research/TurningFrameGrowth.lean)); an oblique projector whose discarded part
-  stays in one subspace in [`Research/ParallelKernelErrorBound.lean`](../LeanDLRA/Research/ParallelKernelErrorBound.lean); collisions of
-  a continuous state in [`Research/AntipodalStateGrowth.lean`](../LeanDLRA/Research/AntipodalStateGrowth.lean) and discrete one-step
-  methods in [`Research/DiscreteTurningLowerBound.lean`](../LeanDLRA/Research/DiscreteTurningLowerBound.lean); the weight of the
+  stays in one subspace in [`Research/ParallelKernelErrorBound.lean`](../LeanDLRA/Research/ParallelKernelErrorBound.lean), and the
+  turning that the kernel must have in [`Research/KernelTurningBound.lean`](../LeanDLRA/Research/KernelTurningBound.lean) and
+  [`Research/ShuttleKernelGrowth.lean`](../LeanDLRA/Research/ShuttleKernelGrowth.lean); collisions of a continuous state in
+  [`Research/AntipodalStateGrowth.lean`](../LeanDLRA/Research/AntipodalStateGrowth.lean), the `2 × 2` theorem in Lean with the
+  collision as a hypothesis in [`Research/RankOneStateMatrix.lean`](../LeanDLRA/Research/RankOneStateMatrix.lean),
+  [`Research/RankOneStateGrowth.lean`](../LeanDLRA/Research/RankOneStateGrowth.lean),
+  [`Research/BalancedPairContinuation.lean`](../LeanDLRA/Research/BalancedPairContinuation.lean) and
+  [`Research/CircleArcChords.lean`](../LeanDLRA/Research/CircleArcChords.lean), and the exact continuation for rank `r` in
+  [`Research/SplittingContinuation.lean`](../LeanDLRA/Research/SplittingContinuation.lean); discrete one-step methods in
+  [`Research/DiscreteTurningLowerBound.lean`](../LeanDLRA/Research/DiscreteTurningLowerBound.lean), truncation after the increment in
+  [`Research/TruncatedIncrementEnergy.lean`](../LeanDLRA/Research/TruncatedIncrementEnergy.lean) and
+  [`Research/SplitIncrementGrowth.lean`](../LeanDLRA/Research/SplitIncrementGrowth.lean); the weight of the
   information bound and a method within a factor two in
   [`Research/InformationExponentialPair.lean`](../LeanDLRA/Research/InformationExponentialPair.lean),
   [`Research/InformationPairBound.lean`](../LeanDLRA/Research/InformationPairBound.lean) and
   [`Research/TruncatedEvaluationGrowth.lean`](../LeanDLRA/Research/TruncatedEvaluationGrowth.lean); one-sided Lipschitz fields in
-  [`Research/DissipativeInformationBound.lean`](../LeanDLRA/Research/DissipativeInformationBound.lean); the rank of a tolerance
+  [`Research/DissipativeInformationBound.lean`](../LeanDLRA/Research/DissipativeInformationBound.lean), with the comparison theorem in
+  [`Foundations/OneSidedComparison.lean`](../LeanDLRA/Foundations/OneSidedComparison.lean); the rank of a tolerance
   truncation in time stepping in [`Research/DynamicRecompression.lean`](../LeanDLRA/Research/DynamicRecompression.lean) and, for
   Lyapunov and Sylvester equations, in [`Research/LoewnerRank.lean`](../LeanDLRA/Research/LoewnerRank.lean),
   [`Research/StackedTruncation.lean`](../LeanDLRA/Research/StackedTruncation.lean) (stacked-factor truncation),
@@ -355,7 +365,10 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   run with a certified bound encloses the error of a run from both sides ([section
   7.9](MAIN_RESULTS.md#79-a-certified-companion-encloses-the-error-of-a-run)); an extrapolated
   backward Euler step has a contraction, a run bound and an a posteriori local error in
-  [`Research/ExtrapolatedEulerBUGStiff.lean`](../LeanDLRA/Research/ExtrapolatedEulerBUGStiff.lean) ([section
+  [`Research/ExtrapolatedEulerBUGStiff.lean`](../LeanDLRA/Research/ExtrapolatedEulerBUGStiff.lean), damping under a lower bound of the
+  operator in [`Research/ExtrapolatedEulerDamping.lean`](../LeanDLRA/Research/ExtrapolatedEulerDamping.lean) and a local error in the
+  invariance defects of the bases in
+  [`Research/ExtrapolatedEulerBUGStiffDefect.lean`](../LeanDLRA/Research/ExtrapolatedEulerBUGStiffDefect.lean) ([section
   7.10](MAIN_RESULTS.md#710-an-extrapolated-backward-euler-step)).
   the descent thresholds of federated rounds are in section 10.1 of the same page.
 * **By paper:** [PROVEN.md](catalogue/PROVEN.md) lists every module with the papers it cites.
