@@ -1,7 +1,16 @@
-import Mathlib
+-- First, as under `import Mathlib`: the instances found for statements depend on the load order.
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 import LeanDLRA.Foundations.ODE
 import LeanDLRA.Matrix.Projectors
 import LeanDLRA.LinearAlgebra.Frobenius.Defs
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Order.CompletePartialOrder
+-- Not used in this file; imported for the modules that import it.
+import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
+import Mathlib.Analysis.SpecialFunctions.Arsinh
+import Mathlib.LinearAlgebra.Matrix.IsDiag
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # Gauge-fixed factor ODEs of dynamical low-rank approximation

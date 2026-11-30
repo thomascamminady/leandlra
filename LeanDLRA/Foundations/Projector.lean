@@ -1,6 +1,24 @@
-import Mathlib
+-- First, as under `import Mathlib`: the instances found for statements depend on the load order.
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 import LeanDLRA.LinearAlgebra.Projection.Defs
 import LeanDLRA.FixedRank.Defs
+import Mathlib.Algebra.Order.Star.Real
+-- Not used in this file; imported for the modules that import it.
+import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import Mathlib.Analysis.Calculus.Gradient.Basic
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Data.Matrix.ColumnRowPartitioned
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Henselian
+import Mathlib.RingTheory.HopkinsLevitzki
+import Mathlib.RingTheory.RegularLocalRing.Defs
+import Mathlib.RingTheory.SimpleRing.Principal
+import Mathlib.Topology.Separation.CompletelyRegular
 
 /-!
 # Orthogonal projectors and the tangent-space operator calculus

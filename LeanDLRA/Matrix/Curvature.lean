@@ -1,9 +1,39 @@
-import Mathlib
+-- First, as under `import Mathlib`: the instances found for statements depend on the load order.
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 import LeanDLRA.Foundations.Projector
 import LeanDLRA.Matrix.Projectors
 import LeanDLRA.LinearAlgebra.Frobenius.Defs
 import LeanDLRA.LinearAlgebra.Projection.Defs
 import LeanDLRA.FixedRank.Defs
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Hermitian
+-- Not used in this file; imported for the modules that import it.
+import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Analysis.Convex.Strong
+import Mathlib.Analysis.InnerProductSpace.Trace
+import Mathlib.Analysis.Real.Pi.Wallis
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.Data.Finset.DenselyOrdered
+import Mathlib.Data.Matrix.PEquiv
+import Mathlib.GroupTheory.Nilpotent
+import Mathlib.LinearAlgebra.Matrix.Circulant
+import Mathlib.Probability.BorelCantelli
+import Mathlib.Probability.Distributions.Gaussian.Fernique
+import Mathlib.Probability.Distributions.Gaussian.Multivariate
+import Mathlib.Probability.Independence.InfinitePi
+import Mathlib.RingTheory.Polynomial.Hermite.Basic
+import Mathlib.RingTheory.Polynomial.ShiftedLegendre
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.RingTheory.Unramified.Basic
+import Mathlib.Topology.Algebra.Star.Unitary
+import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+import Mathlib.Topology.MetricSpace.Sequences
+-- For an example of `LeanDLRA.Stiff.CompanionEnclosure`: with the `SMulCommClass` instance
+-- of this module its elaboration stays below the default heartbeat limit, as under
+-- `import Mathlib` (without it the example needs about 207k heartbeats).
+import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 
 /-!
 # Curvature bounds for the manifold of fixed-rank matrices

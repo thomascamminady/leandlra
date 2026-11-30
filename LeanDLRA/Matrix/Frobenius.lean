@@ -1,5 +1,60 @@
-import Mathlib
+-- First, as under `import Mathlib`: the instances found for statements depend on the load order.
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 import LeanDLRA.LinearAlgebra.Frobenius.Defs
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+-- Not used in this file; imported for the modules that import it.
+import Mathlib.Algebra.AffineMonoid.UniqueSums
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Algebra.Order.Field.GeomSum
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Algebra.Ring.IsFormallyReal
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Calculus.BumpFunction.Convolution
+import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Distribution.TemperateGrowth
+import Mathlib.Analysis.Fourier.Inversion
+import Mathlib.Analysis.InnerProductSpace.Laplacian
+import Mathlib.Analysis.InnerProductSpace.TensorProduct
+import Mathlib.Analysis.Matrix.MeasurableSpace
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Data.Sym.Card
+import Mathlib.LinearAlgebra.CrossProduct
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.LinearAlgebra.Matrix.CharP
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.NumberTheory.Real.GoldenRatio
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.Probability.ConditionalExpectation
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+import Mathlib.Probability.Independence.Integration
+import Mathlib.Probability.Process.Filtration
+import Mathlib.RingTheory.Coalgebra.IsFrobenius
+import Mathlib.RingTheory.Etale.Weakly
+import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.HopfAlgebra.Basic
+import Mathlib.RingTheory.SimpleRing.Principal
+import Mathlib.RingTheory.TotallySplit
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Topology.MetricSpace.CoveringNumbers
+import Mathlib.Topology.UniformSpace.Uniformizable
 
 /-!
 # The Frobenius inner product on real matrices

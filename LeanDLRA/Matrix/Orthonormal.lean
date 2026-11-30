@@ -1,5 +1,27 @@
-import Mathlib
+-- First, as under `import Mathlib`: the instances found for statements depend on the load order.
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 import LeanDLRA.LinearAlgebra.LowRank.Defs
+import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Data.Matrix.ColumnRowPartitioned
+-- Not used in this file; imported for the modules that import it.
+import Mathlib.Algebra.MvPolynomial.Funext
+import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Mathlib.Analysis.Calculus.Rademacher
+import Mathlib.Analysis.Fourier.AddCircle
+import Mathlib.Analysis.Fourier.ZMod
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Normed.Operator.Prod
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+import Mathlib.Topology.Algebra.Module.Cardinality
 
 /-!
 # Orthonormal bases capturing a column space ("QR / orth" step)
