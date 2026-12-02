@@ -10,7 +10,7 @@ definitions relate to each other is the subject of [CONCEPTS.md](CONCEPTS.md). F
 structures, instances and notations are not listed; they are in the file of their
 structure or type.
 
-The core has 296 modules with 704 definitions (0 of them without a docstring) and 91 private definitions, which are helpers of one file and are not listed.
+The core has 299 modules with 704 definitions (0 of them without a docstring) and 102 private definitions, which are helpers of one file and are not listed.
 
 ## Numbers by folder
 

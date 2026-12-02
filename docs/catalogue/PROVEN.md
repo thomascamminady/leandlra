@@ -368,11 +368,13 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/PlainCommutingRank`](../../LeanDLRA/Research/PlainCommutingRank.lean) | Ranks of the truncated backward Euler run in two commuting classes | 13 |  |
 | [`Research/PlainRankOneForcing`](../../LeanDLRA/Research/PlainRankOneForcing.lean) | Rank-one forcing of the plain truncated backward Euler scheme in `2 × 2` | 15 |  |
 | [`Research/PlainTruncationRank`](../../LeanDLRA/Research/PlainTruncationRank.lean) | Ranks of the truncated backward Euler run against the untruncated run | 20 |  |
+| [`Research/ProjectedErrorBootstrap`](../../LeanDLRA/Research/ProjectedErrorBootstrap.lean) | The projected equation on `2 × 2` data near rank one: error of order `κ (1 + Λ)` on short data | 10 |  |
 | [`Research/RankInformationUpperBound`](../../LeanDLRA/Research/RankInformationUpperBound.lean) | An upper bound for a method that evaluates the field on low-rank matrices only | 9 |  |
 | [`Research/RankOneGalerkinBarrier`](../../LeanDLRA/Research/RankOneGalerkinBarrier.lean) | No Galerkin step in a fixed rank-one space is of second order | 13 | [2104.05247](https://arxiv.org/abs/2104.05247), [2402.08607](https://arxiv.org/abs/2402.08607) |
 | [`Research/RankOneStateGrowth`](../../LeanDLRA/Research/RankOneStateGrowth.lean) | Methods whose state map has an antipodal collision: two data near rank one with one state | 6 |  |
 | [`Research/RankOneStateMatrix`](../../LeanDLRA/Research/RankOneStateMatrix.lean) | Antipodal collisions of the state map on `2 × 2` matrices: two data with the same state | 8 |  |
 | [`Research/RankStatePrice`](../../LeanDLRA/Research/RankStatePrice.lean) | The loss of a state of rank `r` along a turning frame, and buffer modes | 13 |  |
+| [`Research/RowPairStateGrowth`](../../LeanDLRA/Research/RowPairStateGrowth.lean) | Antipodal collisions of the state map on pairs of rows: two data near rank one, one state | 68 |  |
 | [`Research/SameMinibatchAugmentation`](../../LeanDLRA/Research/SameMinibatchAugmentation.lean) | Stochastic descent of DLRT: same-minibatch augmentation (draft) | 76 | [2410.18720](https://arxiv.org/abs/2410.18720) |
 | [`Research/ShuttleKernelGrowth`](../../LeanDLRA/Research/ShuttleKernelGrowth.lean) | Oblique tangent projectors on a there-and-back arc: error growth at the turning rate of the kernel | 18 |  |
 | [`Research/SplitIncrementGrowth`](../../LeanDLRA/Research/SplitIncrementGrowth.lean) | Normal kicks and exact moves: one data sequence for two integrators | 6 |  |
@@ -396,6 +398,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/TurningFrameFactored`](../../LeanDLRA/Research/TurningFrameFactored.lean) | The error of the projected equation in frame speed times normal part, for factored solutions | 32 |  |
 | [`Research/TurningFrameGrowth`](../../LeanDLRA/Research/TurningFrameGrowth.lean) | A state-dependent instance of the frame-speed bound: growth rate `c` on a turning frame | 16 |  |
 | [`Research/TurningFrameUpperBound`](../../LeanDLRA/Research/TurningFrameUpperBound.lean) | The error of the projected equation along a turning tangent space, without exponential factor | 12 |  |
+| [`Research/TwoRowStateMatrix`](../../LeanDLRA/Research/TwoRowStateMatrix.lean) | Antipodal collisions of the state map on matrices with columns in a plane: two data, one state | 11 |  |
 | [`Research/TwoSidedLeak`](../../LeanDLRA/Research/TwoSidedLeak.lean) | The rank-adaptive BUG step for fields with a two-sided term: a leak bound | 33 |  |
 | [`Research/TwoSidedPadded`](../../LeanDLRA/Research/TwoSidedPadded.lean) | The rank-adaptive BUG step from a start padded with the images of a two-sided term | 11 | [2104.05247](https://arxiv.org/abs/2104.05247), [2402.05347](https://arxiv.org/abs/2402.05347) |
 
