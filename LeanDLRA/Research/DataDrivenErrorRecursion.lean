@@ -73,7 +73,7 @@ The idea (I2-1) is proved as stated, with these refinements.
   for `A(t) ∈ M_r`. The library has this as `Exactness.ksl_exact_multistep` and
   `Exactness.bug_exact_multistep`. The present recursion is the inexact version: exactness is the
   special case `d n = 0`, `e 0 = 0`.
-* The robust error bounds (Kieri–Lubich–Walach arXiv:1507.07953, Ceruti–Lubich
+* The robust error bounds (Kieri–Lubich–Walach [KieriLubichWalach2016], Ceruti–Lubich
   [CerutiLubich2022]), and the high-order projector-splitting analysis of Zhang–Hu
   [ZhangHu2026b], accumulate local errors *linearly* via Lady Windermere's fan / Grönwall
   (`lady_windermere` in this library).  For data-driven problems, `norm_sq_err_le` replaces this
