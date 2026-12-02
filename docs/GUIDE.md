@@ -6,7 +6,7 @@ read the first two sections of [Getting started](GETTING_STARTED.md); the pages 
 core proves are [Main results](MAIN_RESULTS.md) and [Definitions](DEFINITIONS.md).
 
 Every block of code on this page is copied from a file of the repository; the line above the
-block links to the lines. The blocks were compared with the files at commit 4a9b9a5 (2026-11-30).
+block links to the lines. The blocks were compared with the files at commit 4fdaf5c (2026-12-02).
 
 ## Contents
 
