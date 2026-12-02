@@ -197,11 +197,13 @@ import LeanDLRA.Research.PerturbedSylvester
 import LeanDLRA.Research.PlainCommutingRank
 import LeanDLRA.Research.PlainRankOneForcing
 import LeanDLRA.Research.PlainTruncationRank
+import LeanDLRA.Research.ProjectedErrorBootstrap
 import LeanDLRA.Research.RankInformationUpperBound
 import LeanDLRA.Research.RankOneGalerkinBarrier
 import LeanDLRA.Research.RankOneStateGrowth
 import LeanDLRA.Research.RankOneStateMatrix
 import LeanDLRA.Research.RankStatePrice
+import LeanDLRA.Research.RowPairStateGrowth
 import LeanDLRA.Research.SameMinibatchAugmentation
 import LeanDLRA.Research.ShuttleKernelGrowth
 import LeanDLRA.Research.SplitIncrementGrowth
@@ -225,6 +227,7 @@ import LeanDLRA.Research.TurningFrameConstantRank
 import LeanDLRA.Research.TurningFrameFactored
 import LeanDLRA.Research.TurningFrameGrowth
 import LeanDLRA.Research.TurningFrameUpperBound
+import LeanDLRA.Research.TwoRowStateMatrix
 import LeanDLRA.Research.TwoSidedLeak
 import LeanDLRA.Research.TwoSidedPadded
 import LeanDLRA.Stability.Conservation
