@@ -203,6 +203,7 @@ import LeanDLRA.Research.RankOneGalerkinBarrier
 import LeanDLRA.Research.RankOneStateGrowth
 import LeanDLRA.Research.RankOneStateMatrix
 import LeanDLRA.Research.RankStatePrice
+import LeanDLRA.Research.RowLockError
 import LeanDLRA.Research.RowPairStateGrowth
 import LeanDLRA.Research.SameMinibatchAugmentation
 import LeanDLRA.Research.ShuttleKernelGrowth
