@@ -257,8 +257,14 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   collision as a hypothesis in @file(LeanDLRA/Research/RankOneStateMatrix.lean),
   @file(LeanDLRA/Research/RankOneStateGrowth.lean),
   @file(LeanDLRA/Research/BalancedPairContinuation.lean) and
-  @file(LeanDLRA/Research/CircleArcChords.lean), and the exact continuation for rank `r` in
-  @file(LeanDLRA/Research/SplittingContinuation.lean); discrete one-step methods in
+  @file(LeanDLRA/Research/CircleArcChords.lean), rank one with data in two rows, any number of
+  columns, in @file(LeanDLRA/Research/RowPairStateGrowth.lean) and
+  @file(LeanDLRA/Research/TwoRowStateMatrix.lean), and the exact continuation for rank `r` in
+  @file(LeanDLRA/Research/SplittingContinuation.lean); the error of the projected equation on
+  `2 × 2` data of length up to about `ε^{-1 / 2}` in
+  @file(LeanDLRA/Research/ProjectedErrorBootstrap.lean); a method that keeps one row of the data,
+  with an error bound for every length on a subclass, in
+  @file(LeanDLRA/Research/RowLockError.lean); discrete one-step methods in
   @file(LeanDLRA/Research/DiscreteTurningLowerBound.lean), truncation after the increment in
   @file(LeanDLRA/Research/TruncatedIncrementEnergy.lean) and
   @file(LeanDLRA/Research/SplitIncrementGrowth.lean); the weight of the
