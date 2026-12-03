@@ -374,6 +374,7 @@ only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 | [`Research/RankOneStateGrowth`](../../LeanDLRA/Research/RankOneStateGrowth.lean) | Methods whose state map has an antipodal collision: two data near rank one with one state | 6 |  |
 | [`Research/RankOneStateMatrix`](../../LeanDLRA/Research/RankOneStateMatrix.lean) | Antipodal collisions of the state map on `2 × 2` matrices: two data with the same state | 8 |  |
 | [`Research/RankStatePrice`](../../LeanDLRA/Research/RankStatePrice.lean) | The loss of a state of rank `r` along a turning frame, and buffer modes | 13 |  |
+| [`Research/RowLockError`](../../LeanDLRA/Research/RowLockError.lean) | A state that keeps one row of the data: error bound without a restriction on the length | 7 |  |
 | [`Research/RowPairStateGrowth`](../../LeanDLRA/Research/RowPairStateGrowth.lean) | Antipodal collisions of the state map on pairs of rows: two data near rank one, one state | 68 |  |
 | [`Research/SameMinibatchAugmentation`](../../LeanDLRA/Research/SameMinibatchAugmentation.lean) | Stochastic descent of DLRT: same-minibatch augmentation (draft) | 76 | [2410.18720](https://arxiv.org/abs/2410.18720) |
 | [`Research/ShuttleKernelGrowth`](../../LeanDLRA/Research/ShuttleKernelGrowth.lean) | Oblique tangent projectors on a there-and-back arc: error growth at the turning rate of the kernel | 18 |  |
