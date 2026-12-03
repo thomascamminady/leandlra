@@ -6,7 +6,7 @@ read the first two sections of [Getting started](GETTING_STARTED.md); the pages 
 core proves are [Main results](MAIN_RESULTS.md) and [Definitions](DEFINITIONS.md).
 
 Every block of code on this page is copied from a file of the repository; the line above the
-block links to the lines. The blocks were compared with the files at commit 97ac30d (2026-12-03).
+block links to the lines. The blocks were compared with the files at commit e81ac5a (2026-12-03).
 
 ## Contents
 
@@ -331,8 +331,14 @@ not in [Definitions](DEFINITIONS.md), it may be in the catalogue; see section 8.
   collision as a hypothesis in [`Research/RankOneStateMatrix.lean`](../LeanDLRA/Research/RankOneStateMatrix.lean),
   [`Research/RankOneStateGrowth.lean`](../LeanDLRA/Research/RankOneStateGrowth.lean),
   [`Research/BalancedPairContinuation.lean`](../LeanDLRA/Research/BalancedPairContinuation.lean) and
-  [`Research/CircleArcChords.lean`](../LeanDLRA/Research/CircleArcChords.lean), and the exact continuation for rank `r` in
-  [`Research/SplittingContinuation.lean`](../LeanDLRA/Research/SplittingContinuation.lean); discrete one-step methods in
+  [`Research/CircleArcChords.lean`](../LeanDLRA/Research/CircleArcChords.lean), rank one with data in two rows, any number of
+  columns, in [`Research/RowPairStateGrowth.lean`](../LeanDLRA/Research/RowPairStateGrowth.lean) and
+  [`Research/TwoRowStateMatrix.lean`](../LeanDLRA/Research/TwoRowStateMatrix.lean), and the exact continuation for rank `r` in
+  [`Research/SplittingContinuation.lean`](../LeanDLRA/Research/SplittingContinuation.lean); the error of the projected equation on
+  `2 × 2` data of length up to about `ε^{-1 / 2}` in
+  [`Research/ProjectedErrorBootstrap.lean`](../LeanDLRA/Research/ProjectedErrorBootstrap.lean); a method that keeps one row of the data,
+  with an error bound for every length on a subclass, in
+  [`Research/RowLockError.lean`](../LeanDLRA/Research/RowLockError.lean); discrete one-step methods in
   [`Research/DiscreteTurningLowerBound.lean`](../LeanDLRA/Research/DiscreteTurningLowerBound.lean), truncation after the increment in
   [`Research/TruncatedIncrementEnergy.lean`](../LeanDLRA/Research/TruncatedIncrementEnergy.lean) and
   [`Research/SplitIncrementGrowth.lean`](../LeanDLRA/Research/SplitIncrementGrowth.lean); the weight of the
