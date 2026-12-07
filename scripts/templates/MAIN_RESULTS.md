@@ -2213,9 +2213,13 @@ have `a` of the size of the offset of the state from the midpoint of the pair. A
 a proof): a method with a positively homogeneous first-order term must be linear in the increment
 up to `O(ε)` (a triangle loop moves the state by `|g|` per loop with `σ₂ ≤ ε` throughout), a
 linear one is an oblique projection with a tilt that must be `≲ 1 / Λ`, and what remains is the
-projected equation, which fails; its steps are not proved. Methods without a first-order
-expansion, with a state that is not a rank-one matrix, or not consistent under subdivision of a
-segment are outside the sketch, and for them only `c ε Λ` is known and no upper bound.
+projected equation, which fails; its steps are not proved, and the second one is false as stated:
+a radial tilt `c u vᵀ` with `|c| < 1` has a linear part that preserves the norm of the error, and
+it fails only at second order (on an involute with `sign(det) = sign(c)` the error reaches `0.2`
+at a length of order `(|c| ε)^{-1 / 2}`; numerics and a computation on paper). Methods without a
+first-order expansion, with a state that is not a rank-one matrix, or not consistent under
+subdivision of a segment are outside the sketch, and for them only `c ε Λ` is known and no upper
+bound.
 
 A datum fixed in advance breaks the projected equation (numerics and an averaged equation, not a
 proof): `A(t) = R(t) diag(1, ε) R(r t)`, with constant singular values `1` and `ε` and the two
