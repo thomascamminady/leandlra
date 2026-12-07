@@ -12,7 +12,7 @@ other is the subject of [CONCEPTS.md](CONCEPTS.md).
 
 **How to read an entry.** Each entry gives the full Lean name, a link to the file and the lines,
 the statement, one paragraph in words, and the source. The statements are copied from the source
-files and were compared with them at commit e81ac5a (2026-12-03). A theorem is quoted from its
+files and were compared with them at commit 7fef8ff (2026-12-07). A theorem is quoted from its
 keyword to the `:=` that starts its proof; a definition or structure is quoted completely.
 Arguments that a file declares once for a whole section (with the keyword `variable`), for example
 the field `F`, the constants `L B ε` or the index types `m n` of matrices, are not repeated in the
@@ -3879,9 +3879,13 @@ have `a` of the size of the offset of the state from the midpoint of the pair. A
 a proof): a method with a positively homogeneous first-order term must be linear in the increment
 up to `O(ε)` (a triangle loop moves the state by `|g|` per loop with `σ₂ ≤ ε` throughout), a
 linear one is an oblique projection with a tilt that must be `≲ 1 / Λ`, and what remains is the
-projected equation, which fails; its steps are not proved. Methods without a first-order
-expansion, with a state that is not a rank-one matrix, or not consistent under subdivision of a
-segment are outside the sketch, and for them only `c ε Λ` is known and no upper bound.
+projected equation, which fails; its steps are not proved, and the second one is false as stated:
+a radial tilt `c u vᵀ` with `|c| < 1` has a linear part that preserves the norm of the error, and
+it fails only at second order (on an involute with `sign(det) = sign(c)` the error reaches `0.2`
+at a length of order `(|c| ε)^{-1 / 2}`; numerics and a computation on paper). Methods without a
+first-order expansion, with a state that is not a rank-one matrix, or not consistent under
+subdivision of a segment are outside the sketch, and for them only `c ε Λ` is known and no upper
+bound.
 
 A datum fixed in advance breaks the projected equation (numerics and an averaged equation, not a
 proof): `A(t) = R(t) diag(1, ε) R(r t)`, with constant singular values `1` and `ε` and the two
